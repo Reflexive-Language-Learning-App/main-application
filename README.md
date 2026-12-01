@@ -1,0 +1,32 @@
+<h1 align="center"><b>Reflexive Language Learning App</b></h1>
+
+## What It Is
+
+A multi-script language learning platform that pairs free-form, user-driven immersion with a high-speed typing/vocabulary reflex arena. Learners build vocabulary at their own pace, then push what they've studied into timed sprints that train recall speed as well as recognition — across 10+ writing systems, with a custom in-browser key-mapper so no OS keyboard switching is required.
+
+The concept, scope, and feature set are described in detail in [`Documentation/Foundational/initial Idea.md`](Documentation/Foundational/initial%20Idea.md). That document is an early concept blueprint, not a finalized spec — the tech stack, schema, and several feature details are still under review and subject to change as the project develops.
+
+## Features
+
+- **Non-linear immersion track** — self-directed vocabulary acquisition, spaced review, sentence/cloze exercises, and media-to-vocabulary tools (lyrics/text extraction, daily culture drills).
+- **Reflex arena** — a Quantify/Zetamac-style timed typing sprint across multiple prompt modes (text, image, audio, arithmetic), scoped to studied vocabulary or opened up to the full dictionary.
+- **Multi-script input layer** — a QWERTY key-mapper and dual-legend virtual keyboard intended to support typing in multiple native scripts without relying on OS-level IMEs.
+- **Accounts & leaderboards** — planned support for guest play, saved progress, and per-language ranked leaderboards.
+
+Feature scope, priority, and technical approach are still being worked out — see the [Documentation](Documentation/) folder for current thinking.
+
+## Status
+
+>[!WARNING]
+>This project is in early planning. No application code exists yet.
+>
+>The foundational concept and project axioms are written, but the tech stack, data model, and implementation details are still under review and may change significantly before build work begins.
+
+## Documentation
+
+- [Documentation Index](Documentation/) — foundational concept docs, implementation notes, and proposals.
+- [Source Code](Source-code/) — backend, frontend, and test scaffolding.
+
+## License
+
+Licensed under the [Apache License 2.0](LICENSE).

@@ -27,6 +27,14 @@ Feature scope, priority, and technical approach are still being worked out — s
 - [Documentation Index](Documentation/) — foundational concept docs, implementation notes, and proposals.
 - [Source Code](Source-code/) — backend, frontend, and test scaffolding.
 
+## Contributors
+
+Reflexive Language Learning App wouldn't be possible without these incredible contributors.
+
+<a href="https://github.com/Reflexive-Language-Learning-App/main-application/graphs/contributors">
+  <img src="./CONTRIBUTORS.svg?v=2" alt="Contributors" width="1000" />
+</a>
+
 ## License
 
 Licensed under the [Apache License 2.0](LICENSE).

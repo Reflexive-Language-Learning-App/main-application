@@ -4,9 +4,10 @@ Ideas, planned features, and open questions that are documented but **not being 
 
 | Doc | Kind | Holds |
 |---|---|---|
-| _none yet_ | — | — |
+| [`tech_stack.md`](tech_stack.md) | Stack proposal | Concrete V1 stack: Vue 3 + Vite PWA frontend, FastAPI modular-monolith backend, Postgres via Neon, Cloudflare R2, $0/month hosting tier. Pending developer sign-off before promotion to `Foundational/`. |
+| [`pre_implementation_decisions.md`](pre_implementation_decisions.md) | Open questions | Decisions that are expensive to change once code exists (scoring wire contract, anti-cheat timing, hosting cold-starts, auth, pooling, concurrency model, platform choice, and more), ordered by priority. Each item resolves by promotion into `Foundational/` or explicit deferral — not by being discovered mid-implementation. |
 
-Candidates waiting to be written up here include the tech stack, data schema, and several feature details sketched in [`../Foundational/initial Idea.md`](../Foundational/initial%20Idea.md) — none of that is settled yet, and each needs its own proposal before it can graduate to [`../Foundational/`](../Foundational/README.md).
+Remaining candidates for this folder: data schema and the other still-unreviewed feature details sketched in [`../Foundational/initial Idea.md`](../Foundational/initial%20Idea.md) — none of that is settled yet, and each needs its own proposal before it can graduate to [`../Foundational/`](../Foundational/README.md).
 
 **Rules for this folder**
 

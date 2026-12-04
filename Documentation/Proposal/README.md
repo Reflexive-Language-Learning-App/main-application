@@ -4,10 +4,10 @@ Ideas, planned features, and open questions that are documented but **not being 
 
 | Doc | Kind | Holds |
 |---|---|---|
-| [`tech_stack.md`](tech_stack.md) | Stack proposal | Concrete V1 stack: Vue 3 + Vite PWA frontend, FastAPI modular-monolith backend, Postgres via Neon, Cloudflare R2, $0/month hosting tier. Pending developer sign-off before promotion to `Foundational/`. |
-| [`pre_implementation_decisions.md`](pre_implementation_decisions.md) | Open questions | Decisions that are expensive to change once code exists (scoring wire contract, anti-cheat timing, hosting cold-starts, auth, pooling, concurrency model, platform choice, and more), ordered by priority. Each item resolves by promotion into `Foundational/` or explicit deferral — not by being discovered mid-implementation. |
+| [`reflex_arena.md`](reflex_arena.md) | Feature proposal | Track B mechanics & Track C scoring/leaderboard rules: `grapheme_count` vs. `effort_units`, context disambiguation, Japanese Romaji/JIS setup, `Net Score` + `Typing Accuracy %` + proportional skip penalty, struggling-word rolling baseline, 30-word rolling prefetch & Endless mode, 10 curated language leaderboards, private Profile stats, and the end-of-sprint wire/anti-cheat contract. |
+| [`pre_implementation_decisions.md`](pre_implementation_decisions.md) | Open questions | Decisions that are expensive to change once code exists (hosting cold-starts, cross-origin auth, Neon pooling, job idempotency, word-ID stability, GenAI QC, observability, concurrency model, platform choice, and more), ordered by priority. Each item resolves by promotion into `Foundational/` or explicit deferral — not by being discovered mid-implementation. |
 
-Remaining candidates for this folder: data schema and the other still-unreviewed feature details sketched in [`../Foundational/initial Idea.md`](../Foundational/initial%20Idea.md) — none of that is settled yet, and each needs its own proposal before it can graduate to [`../Foundational/`](../Foundational/README.md).
+Remaining candidates for this folder: Track A (Immersion) feature specs and the full relational data schema sketched in [`../Foundational/initial Idea.md`](../Foundational/initial%20Idea.md) — none of those are settled yet, and each needs its own proposal before it can graduate to [`../Foundational/`](../Foundational/README.md).
 
 **Rules for this folder**
 

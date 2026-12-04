@@ -104,13 +104,10 @@ jobs:
       with:
         node-version: '20'
 
-    # `npm install`, not `npm ci`: no package-lock.json is committed yet
-    # (this is scaffolding - see Source-code/Frontend/README.md). Switch to
-    # `npm ci` once a lockfile is committed, for the usual reproducible-install
-    # reasons.
+    # `npm ci` for a reproducible install from the committed package-lock.json.
     - name: Install frontend dependencies
       working-directory: Source-code/Frontend
-      run: npm install
+      run: npm ci
 
     # `test:ci` (package.json) runs the same Vitest suite as `test:unit` but
     # with the built-in junit reporter, so its output is a JUnit-XML file

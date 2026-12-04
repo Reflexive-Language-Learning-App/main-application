@@ -1,5 +1,14 @@
 <h1 align="center"><b>Reflexive Language Learning App</b></h1>
 
+<p align="center">
+  <a href="https://vuejs.org/"><img src="https://img.shields.io/badge/Vue.js-35495E?logo=vuedotjs&logoColor=4FC08D&style=flat" alt="Vue 3" /></a>
+  <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white&style=flat" alt="TypeScript" /></a>
+  <a href="https://vitejs.dev/"><img src="https://img.shields.io/badge/Vite-646CFF?logo=vite&logoColor=white&style=flat" alt="Vite" /></a>
+  <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white&style=flat" alt="Python" /></a>
+  <a href="https://fastapi.tiangolo.com/"><img src="https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white&style=flat" alt="FastAPI" /></a>
+  <a href="https://www.postgresql.org/"><img src="https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white&style=flat" alt="PostgreSQL" /></a>
+</p>
+
 ## What It Is
 
 A multi-script language learning platform that pairs free-form, user-driven immersion with a high-speed typing/vocabulary reflex arena. Learners build vocabulary at their own pace, then push what they've studied into timed sprints that train recall speed as well as recognition — across 10+ writing systems, with a custom in-browser key-mapper so no OS keyboard switching is required.
@@ -18,7 +27,7 @@ Feature scope, priority, and technical approach are still being worked out — s
 ## Status
 
 >[!WARNING]
->This project is in early planning. No application code exists yet.
+>This project is in early planning. Only backend, frontend, and test scaffolding exists; no features are implemented yet.
 >
 >The project axioms, system architecture, and V1 tech stack are settled, while the data model and feature proposals remain under review before build work begins.
 

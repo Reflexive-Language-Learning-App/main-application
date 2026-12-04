@@ -1,13 +1,10 @@
 <h1 align="center"><b>Reflexive Language Learning App</b></h1>
 
-<p align="center">
-  <a href="https://vuejs.org/"><img src="https://img.shields.io/badge/Vue.js-35495E?logo=vuedotjs&logoColor=4FC08D&style=flat" alt="Vue 3" /></a>
-  <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white&style=flat" alt="TypeScript" /></a>
-  <a href="https://vitejs.dev/"><img src="https://img.shields.io/badge/Vite-646CFF?logo=vite&logoColor=white&style=flat" alt="Vite" /></a>
-  <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white&style=flat" alt="Python" /></a>
-  <a href="https://fastapi.tiangolo.com/"><img src="https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white&style=flat" alt="FastAPI" /></a>
-  <a href="https://www.postgresql.org/"><img src="https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white&style=flat" alt="PostgreSQL" /></a>
-</p>
+<div align="center">
+
+[![Vue 3][Vue]][Vue-url] [![TypeScript][TypeScript]][TypeScript-url] [![Vite][Vite]][Vite-url] [![Python][Python]][Python-url] [![FastAPI][FastAPI]][FastAPI-url] [![PostgreSQL][PostgreSQL]][PostgreSQL-url]
+
+</div>
 
 ## What It Is
 
@@ -47,3 +44,18 @@ Reflexive Language Learning App wouldn't be possible without these incredible co
 ## License
 
 Licensed under the [Apache License 2.0](LICENSE).
+
+<!-- MARKDOWN LINKS & IMAGES -->
+<!-- https://www.markdownguide.org/basic-syntax/#reference-style-links -->
+[Vue]: https://img.shields.io/badge/Vue.js-35495E?logo=vuedotjs&logoColor=4FC08D&style=flat
+[Vue-url]: https://vuejs.org/
+[TypeScript]: https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white&style=flat
+[TypeScript-url]: https://www.typescriptlang.org/
+[Vite]: https://img.shields.io/badge/Vite-646CFF?logo=vite&logoColor=white&style=flat
+[Vite-url]: https://vitejs.dev/
+[Python]: https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white&style=flat
+[Python-url]: https://www.python.org/
+[FastAPI]: https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white&style=flat
+[FastAPI-url]: https://fastapi.tiangolo.com/
+[PostgreSQL]: https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white&style=flat
+[PostgreSQL-url]: https://www.postgresql.org/

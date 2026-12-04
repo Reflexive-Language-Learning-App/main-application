@@ -4,7 +4,7 @@
 
 A multi-script language learning platform that pairs free-form, user-driven immersion with a high-speed typing/vocabulary reflex arena. Learners build vocabulary at their own pace, then push what they've studied into timed sprints that train recall speed as well as recognition — across 10+ writing systems, with a custom in-browser key-mapper so no OS keyboard switching is required.
 
-The concept, scope, and feature set are described in detail in [`Documentation/Foundational/initial Idea.md`](Documentation/Foundational/initial%20Idea.md). That document is an early concept blueprint, not a finalized spec — the tech stack, schema, and several feature details are still under review and subject to change as the project develops.
+The concept, scope, and feature set are described in detail in [`Documentation/Foundational/initial Idea.md`](Documentation/Foundational/initial%20Idea.md). That document is an early concept blueprint, not a finalized spec — the V1 architecture and tech stack are now settled in [`Documentation/Foundational/`](Documentation/Foundational/README.md), while the data schema and individual feature specs are still under review in [`Documentation/Proposal/`](Documentation/Proposal/README.md).
 
 ## Features
 
@@ -20,7 +20,7 @@ Feature scope, priority, and technical approach are still being worked out — s
 >[!WARNING]
 >This project is in early planning. No application code exists yet.
 >
->The foundational concept and project axioms are written, but the tech stack, data model, and implementation details are still under review and may change significantly before build work begins.
+>The project axioms, system architecture, and V1 tech stack are settled, while the data model and feature proposals remain under review before build work begins.
 
 ## Documentation
 

@@ -1,19 +1,19 @@
-# Tech Stack Proposal
+# Tech Stack
 
-> **Status:** Proposal (Pending Developer Review & Promotion to `Foundational/`)  
-> **Location:** `Documentation/Proposal/tech_stack.md`  
-> **Date:** 2026-12-01  
+> **Kind:** foundational · **Status:** decided, pre-implementation — no code exists yet  
+> **Location:** `Documentation/Foundational/tech_stack.md`  
+> **Date:** 2026-12-04  
 > **Aligned With:** `Documentation/Foundational/project_axioms.md`, `Documentation/Foundational/architecture.md`
 
 ---
 
 ## 1. Executive Summary
 
-This proposal defines the concrete V1 technology stack for the **Multi-Script Language Reflex & Immersion Platform**. It is designed to operate on a **$0/month development and demo tier** while upholding the settled **modular monolith** backend architecture, enabling zero-latency multi-script typing in the browser, and preserving a clean enterprise scaling path.
+This document defines the settled V1 technology stack for the **Multi-Script Language Reflex & Immersion Platform**. It is designed to operate on a **$0/month development and demo tier** while upholding the settled **modular monolith** backend architecture, enabling zero-latency multi-script typing in the browser, and preserving a clean enterprise scaling path.
 
 ---
 
-## 2. Proposed Stack Breakdown
+## 2. Settled Stack Breakdown
 
 ### 2.1 Frontend (Web-First PWA)
 * **Framework:** **Vue 3** (Composition API + `<script setup>`) with **TypeScript**
@@ -29,7 +29,7 @@ This proposal defines the concrete V1 technology stack for the **Multi-Script La
 * **Physical Key Interception:** Native Browser `KeyboardEvent.code` (`keydown`/`keyup`)
 * **Keyboard Layouts:** `simple-keyboard-layouts` JSON maps for 9 Tier-1 languages + a **custom Tamil layout JSON** (since Tamil is not bundled by default)
 * **Script Engines:**
-  * **Japanese:** `wanakana` (Romaji-to-Kana IME + Direct JIS Kana toggle)
+  * **Japanese:** `wanakana` (Romaji-to-Kana IME + Direct ANSI-adapted JIS Kana toggle)
   * **Korean:** `hangul-js` (or `es-hangul`) for Jamo-to-syllable block composition
   * **Indic (Hindi/Tamil) & Arabic:** Native browser Unicode shaping, combining matras, and CSS `dir="rtl"`
 * **Answer Grading Normalization:** Native `String.prototype.normalize("NFC")`
@@ -88,12 +88,3 @@ To keep local testing fast and prevent production drift between Local Docker Pos
 | **Axiom 4: Scope Discipline & Complete-Then-Test** | Single-runtime Python modular monolith + official Vue tooling (`Vite`, `Pinia`, `Vue Router`) eliminates polyglot DevOps overhead and third-party decision fatigue. |
 | **Axiom 5: Explicit Permission for Test Changes** | Clear separation of `pytest`, `Vitest`, and `Playwright` suites under `Source-code/Tests/` makes test boundaries explicit and auditable before any modification. |
 | **Axiom 6: Verify Baseline Before New Work** | Fast offline Local Docker Postgres + `pytest`/`Vitest` ensures developers can run the full baseline test suite in seconds before starting any new feature. |
-
----
-
-## 5. Promotion Criteria
-
-Before moving this document to `Documentation/Foundational/tech_stack.md`:
-- [ ] Developer sign-off on all stack selections above.
-- [ ] Update `Documentation/Foundational/architecture.md` to record the settled Frontend Architecture (Vue 3 Composition API / Composables) and function-oriented Python vertical-slice convention.
-- [ ] Fix the minor lowercase path reference on line 4 of `Documentation/Foundational/project_axioms.md`.

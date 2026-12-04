@@ -1,7 +1,7 @@
 # Project Axioms & Core Philosophy
 
 > **Status:** Foundational Truth (Locked)
-> **Location:** `document/foundational/project_axioms.md`
+> **Location:** `Documentation/Foundational/project_axioms.md`
 > **Authority:** Every feature proposal, architectural decision, pull request, and AI-assisted development session must be verified against these axioms without exception.
 
 ---

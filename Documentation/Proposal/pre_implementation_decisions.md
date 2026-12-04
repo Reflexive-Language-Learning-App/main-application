@@ -1,8 +1,8 @@
 # Pre-Implementation Decisions
 
-> **Status:** Proposal (open questions — not decisions yet)
-> **Companion to:** `Documentation/Foundational/architecture.md`, `Documentation/Proposal/tech_stack.md`
-> **Date:** 2026-12-02
+> **Status:** Proposal (open questions — partially resolved)
+> **Companion to:** `Documentation/Foundational/architecture.md`, `Documentation/Foundational/tech_stack.md`
+> **Date:** 2026-12-04
 
 These are open questions whose answers are expensive to change once code exists — they get decided here (or promoted into `Foundational/architecture.md` / `tech_stack.md` once settled), not discovered mid-implementation. Ordered by priority: items that gate the API/data shape of Milestone 1–2 first, items that are real but locally fixable later last.
 
@@ -11,17 +11,14 @@ These are open questions whose answers are expensive to change once code exists 
 ## Priority 1 — gates the API shape; wrong now means a rebuild later
 
 ### 1. What crosses the wire for scoring
-`ReflexArena`'s "server-side scoring/anti-cheat" doesn't specify the unit of truth.
-- **Final-answers-only submission** — cheap, but trusts client-side correctness-checking and timing until submit.
-- **Streamed per-keystroke/per-answer submission** — expensive, but gives the server ground truth throughout, and is the only path that doesn't require a redesign when the per-key latency heatmap (post-V1) is built.
+> **Status:** Proposed / Resolved in [`reflex_arena.md`](reflex_arena.md#8-wire-contract--layered-anti-cheat-resolves-decisions-1--2)
 
-This is likely the single highest-leverage decision for Axiom 2 ("scale without fundamental rewrites") as it applies to Milestone 2.
+`ReflexArena` adopts **local 0ms auto-advance** paired with a **single end-of-sprint event-log submission (`POST /sprints/{session_id}/submit`)** containing per-word `{word_id, typed_answer, reaction_ms, deleted_units, is_skipped}` records and inter-keystroke interval stats. The server independently verifies every answer against the issued session batches and recomputes `Net Score`, `Typing Accuracy %`, and `is_struggling` flags. This avoids per-keystroke network lag and free-tier WebSocket drops while staying extensible to post-V1 keystroke heatmaps without a contract rewrite.
 
 ### 2. Anti-cheat / authoritative time source
-`score × 250ms ≤ sprint_duration_ms` only works if `sprint_duration_ms` is **server-measured**, not client-reported. Currently unspecified.
-- Client-reported duration (`Date.now()` deltas) is trivially spoofable, and also subject to wall-clock/NTP adjustment and backward jumps.
-- Options: server issues a signed start token with its own monotonic timestamp and computes elapsed time at submit; or a WebSocket/SSE channel where server receipt-time stamps each keystroke.
-- This choice also determines what crosses the wire for scoring (§1) — get it wrong and the Reflex Arena's submission contract needs rebuilding before the per-key heatmap feature can ever be added without a rewrite.
+> **Status:** Proposed / Resolved in [`reflex_arena.md`](reflex_arena.md#8-wire-contract--layered-anti-cheat-resolves-decisions-1--2)
+
+Authoritative sprint duration is enforced via a server-side `sprint_session` row (`started_at = NOW()`, `expires_at = NOW() + duration + 2.5s` network grace window, plus `sum(reaction_ms) <= duration + 500ms`), keeping the backend stateless across multiple instances. Combined with single-use session idempotency, batch-bound `word_id` verification, realistic unit-speed ceilings (replacing the loose `score × 250ms` heuristic), and inter-keystroke cadence variance checks.
 
 ### 3. Render cold-start vs. the reflex-timing core loop
 Render's free tier spins down after ~15 min idle and takes 30–50+ seconds to wake. For most apps that's an annoyance; for an app whose core loop is "open it, sprint immediately," a cold first request directly undercuts the product's own value proposition.
@@ -29,7 +26,7 @@ Render's free tier spins down after ~15 min idle and takes 30–50+ seconds to w
 - Doesn't get fixed later without either a cost decision or a UX decision (loading-state design) — it's a product decision, not a config tweak.
 
 ### 4. Cross-origin auth between frontend and backend hosts
-Frontend on Vercel/Cloudflare Pages, backend on Render/HF Spaces — different origins. Neon Auth's session cookie needs `SameSite=None; Secure` cross-site, which has real implications for Safari/iOS ITP (same family of constraint as the iOS PWA caveats in §9) and for guest-mode session continuity.
+Frontend on Vercel/Cloudflare Pages, backend on Render/HF Spaces — different origins. Neon Auth's session cookie needs `SameSite=None; Secure` cross-site, which has real implications for Safari/iOS ITP (same family of constraint as the iOS PWA caveats in §10) and for guest-mode session continuity.
 - Unspecified today; wrong now means re-architecting the auth handshake later, not adjusting a config value.
 
 ---
@@ -46,11 +43,12 @@ Three pooling layers must agree and currently don't have a stated contract:
 ### 6. Job idempotency and delivery semantics
 Background jobs (Lyric Lab extraction, daily drill generation) will be redelivered under normal crash-and-retry failure modes unless explicitly designed against.
 - At-least-once vs. at-most-once delivery must be chosen, and handlers designed accordingly (e.g., upsert keyed on a job UUID) to avoid silent duplicate inserts or duplicate GenAI billing.
-- Interacts directly with the concurrency-model choice (§8): if the transcription worker process crashes mid-job (plausible under the stated tight VRAM/RAM budget), does the orchestrator retry safely?
+- Interacts directly with the concurrency-model choice (§11): if the transcription worker process crashes mid-job (plausible under the stated tight VRAM/RAM budget), does the orchestrator retry safely?
 
 ### 7. Content/word-ID stability across re-seeding
 `seed_language.py` is rerunnable against live data sources (`wordfreq`, Kaikki snapshots change over time). If re-seeding changes word IDs, every user's `missed_word_ids`, FSRS state, and leaderboard history silently orphans.
 - Needs an explicit stable-ID strategy (content-hash-based IDs, or versioned decks) decided before the first seed run touches a database anyone has real progress in.
+- **Disambiguation constraint (from [`reflex_arena.md`](reflex_arena.md#31-preventing-ambiguous-prompts-axiom-1)):** Any deterministic word-ID hash must be computed over `(language_code, target_word, reading, sense_tag)` rather than `target_word` alone so homographs (e.g., Japanese `辛い` as *karai* vs. *tsurai*) never collide during seeding.
 
 ### 8. GenAI output quality control for language-learning correctness
 The LLM swappable adapter generates learning content (drills, possibly translations/explanations). A hallucinated translation or wrong grammatical note is a direct hit to Axiom 1 (genuine learning utility), not just a UI bug.
@@ -76,7 +74,7 @@ Nothing in the stack addresses error tracking, request tracing, or job-failure a
 | iOS PWA constraints | Web Push only on iOS 16.4+, with background execution and storage-eviction caveats under ITP. | Native/Capacitor shell sidesteps platform-specific carve-outs. |
 
 **Counterweights:**
-- Anti-cheat tolerance (`score × 250ms ≤ duration`) is wide enough that current scoring is fine on JS — the risk concentrates in roadmapped precision features (per-key latency heatmaps), not V1.
+- Current V1 scoring and server-side anti-cheat tolerance (`reflex_arena.md` §8) work cleanly on JS — the timing precision risk concentrates in roadmapped features (per-key latency heatmaps), not V1.
 - A full native rewrite forfeits the $0/month hosting story and Vue's hiring/iteration-speed advantage — a real cost against Axiom 4 and Axiom 6, especially pre-implementation.
 - Capacitor-wrapping the existing Vite SPA (already the stated Phase-2 path) buys native shell + push + background execution without a rewrite — but does **not** fix the `event.code`-on-mobile gap, since it's still a WebView running web input APIs.
 - Flutter's `HardwareKeyboard`/`KeyEvent.physicalKey` is a legitimate direct comparison point if scancode-level input is the actual requirement.
@@ -131,7 +129,7 @@ A reflex-typing core loop is inherently hostile to screen-reader users and anyon
 ## Using this doc
 
 Each item above resolves one of two ways:
-- **Promoted** — the answer becomes a stated decision in `Foundational/architecture.md` or `Foundational/tech_stack.md` (moved there per the normal [lifecycle rule](README.md)).
+- **Promoted** — the answer becomes a stated decision in `Foundational/architecture.md`, `Foundational/tech_stack.md`, or a dedicated feature proposal (moved per the normal [lifecycle rule](README.md)).
 - **Deferred** — explicitly marked out of scope for V1 here, with the reasoning kept (not silently dropped), so a later contributor doesn't have to rediscover the tradeoff.
 
 Nothing here should be "discovered" mid-implementation — if work on a module starts before its relevant item is resolved one way or the other, that's a process break per Axiom 6.

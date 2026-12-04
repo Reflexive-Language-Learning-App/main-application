@@ -5,8 +5,9 @@ Permanent, settled knowledge: what the project is, how it is meant to be built, 
 | Doc | Status | Holds |
 |---|---|---|
 | [`project_axioms.md`](project_axioms.md) | Locked | The six core axioms every feature, design, and build decision is checked against. |
-| [`architecture.md`](architecture.md) | Decided, pre-implementation | The backend shape: modular-monolith deployment, vertical-slice code organization per module, request/response + internal event-driven data flow. Frontend architecture is explicitly undecided. |
-| [`initial Idea.md`](initial%20Idea.md) | Origin draft — not locked | The original concept blueprint: product vision and feature breakdown. Kept as the project's starting point, but its tech stack, schema, and several feature details are still under review and must pass through [`../Proposal/`](../Proposal/README.md) before being treated as settled. |
+| [`architecture.md`](architecture.md) | Decided, pre-implementation | System shape: modular-monolith backend with function-oriented vertical slices, request/response + internal event-driven data flow, and Vue 3 Composition API SPA/PWA frontend. |
+| [`tech_stack.md`](tech_stack.md) | Decided, pre-implementation | Concrete V1 stack: Vue 3 + Vite PWA frontend, Python/FastAPI backend, Neon Postgres + Local Docker Postgres 18, Neon Auth, Cloudflare R2, and `pytest`/`Vitest`/`Playwright` testing stack. |
+| [`initial Idea.md`](initial%20Idea.md) | Origin draft — not locked | The original concept blueprint: product vision and feature breakdown. Kept as the project's starting point, but its schema and several feature details are still under review and must pass through [`../Proposal/`](../Proposal/README.md) before being treated as settled. |
 
 **Rules for this folder**
 

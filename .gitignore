@@ -1,2 +1,17 @@
 *.txt
 *.patch
+
+# Python (Source-code/Backend)
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Node (Source-code/Frontend)
+node_modules/
+dist/
+
+# Test report output the tests.yml workflow generates locally/in CI
+backend-test-results.xml
+backend-test-output.log
+frontend-test-output.log
+Source-code/Frontend/vitest-report.xml

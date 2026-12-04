@@ -1,0 +1,139 @@
+name: Tests
+
+# Runs both suites described in Source-code/Tests/README.md on every push and
+# pull request: pytest against Source-code/Backend (FastAPI), Vitest against
+# Source-code/Frontend (Vue 3). No branch filter - this project is still
+# pre-Implementation (Documentation/Implementation/README.md's ladder is
+# empty), so there's no "the branches anything merges into yet" to restrict
+# to; every push runs this.
+#
+# Structured after a sibling Anthropic project's Android CI (pipefail
+# defaults, a Publish Test Report step per suite, a fork-PR guard on that
+# step, logs uploaded only on failure) - adapted here for pytest/Vitest
+# instead of Gradle/JUnit, since this repo has no Gradle, no Android code,
+# and no `gradlew` to run against.
+on:
+  push:
+  pull_request:
+
+jobs:
+  backend-tests:
+    runs-on: ubuntu-latest
+    # checks: write is what lets the "Publish Backend Test Report" step below
+    # create its own check run (a red X on the specific failing test, not
+    # just the job's overall cross) - contents: read is the default this
+    # would otherwise fall back to, kept explicit now that the job declares
+    # a permissions block at all.
+    permissions:
+      contents: read
+      checks: write
+    # Without this, the default `run:` shell is `bash -e {0}` - NOT
+    # `-o pipefail` - so `pytest ... | tee backend-test-output.log` would
+    # report success based on `tee`'s exit code, not pytest's. Setting
+    # pipefail job-wide makes that piped step fail correctly when pytest
+    # itself fails.
+    defaults:
+      run:
+        shell: bash -o pipefail -e {0}
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up Python 3.11
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+
+    # Only the subset of Source-code/Backend/pyproject.toml's dependencies
+    # that app/main.py actually imports today (per Axiom 4: no vertical
+    # slice exists yet, so sqlalchemy/alembic/asyncpg/py-fsrs/apscheduler
+    # aren't reachable code yet either). Widen this list as slices land and
+    # start importing them for real, rather than installing the full
+    # eventual dependency set now for code that doesn't use it.
+    - name: Install backend test dependencies
+      run: pip install fastapi "uvicorn[standard]" pydantic pydantic-settings httpx pytest
+
+    # Run from Source-code/Backend so `app.main` resolves the same way
+    # Tests/Backend/test_health.py's own sys.path insert expects. Output
+    # written above the Source-code tree so it doesn't need its own
+    # .gitignore entry or get mistaken for a tracked fixture.
+    - name: Run backend tests
+      working-directory: Source-code/Backend
+      run: pytest ../Tests/Backend --junitxml=../../backend-test-results.xml --verbose 2>&1 | tee ../../backend-test-output.log
+
+    - name: Publish Backend Test Report
+      uses: dorny/test-reporter@v1
+      # Always runs so a real test failure still shows up as its own check,
+      # not just a red job. Guarded to same-repo runs only: dorny/test-reporter
+      # needs checks: write on GITHUB_TOKEN, which GitHub strips on a
+      # pull_request run whose head is a fork regardless of this file's own
+      # permissions: block - unguarded, this step wouldn't skip on a fork PR,
+      # it would fail, for a token-permission reason unrelated to whether the
+      # tests themselves passed. A fork PR's results are still visible via
+      # backend-test-output.log in the failure-only log upload below.
+      if: always() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+      with:
+        name: Backend Test Results
+        path: backend-test-results.xml
+        reporter: java-junit
+        fail-on-error: true
+
+    - name: Upload backend logs on failure
+      if: failure()
+      uses: actions/upload-artifact@v4
+      with:
+        name: backend-test-logs
+        path: |
+          backend-test-output.log
+          backend-test-results.xml
+
+  frontend-tests:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      checks: write
+    defaults:
+      run:
+        shell: bash -o pipefail -e {0}
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up Node 20
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20'
+
+    # `npm install`, not `npm ci`: no package-lock.json is committed yet
+    # (this is scaffolding - see Source-code/Frontend/README.md). Switch to
+    # `npm ci` once a lockfile is committed, for the usual reproducible-install
+    # reasons.
+    - name: Install frontend dependencies
+      working-directory: Source-code/Frontend
+      run: npm install
+
+    # `test:ci` (package.json) runs the same Vitest suite as `test:unit` but
+    # with the built-in junit reporter, so its output is a JUnit-XML file
+    # dorny/test-reporter can read the same way it reads pytest's below -
+    # `test:unit`'s default reporter is terminal-only and produces no file.
+    - name: Run frontend tests
+      working-directory: Source-code/Frontend
+      run: npm run test:ci 2>&1 | tee ../../frontend-test-output.log
+
+    - name: Publish Frontend Test Report
+      uses: dorny/test-reporter@v1
+      if: always() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+      with:
+        name: Frontend Test Results
+        path: Source-code/Frontend/vitest-report.xml
+        reporter: java-junit
+        fail-on-error: true
+
+    - name: Upload frontend logs on failure
+      if: failure()
+      uses: actions/upload-artifact@v4
+      with:
+        name: frontend-test-logs
+        path: |
+          frontend-test-output.log
+          Source-code/Frontend/vitest-report.xml

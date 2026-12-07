@@ -85,7 +85,9 @@ Users select their Japanese input mode before a sprint starts (locked during Ran
 ### 5.1 IME-Safe `Typing Accuracy %`
 Under auto-advance, intermediate IME characters are not errors. Accuracy is therefore measured via **`deleted_units`** (characters removed via Backspace, Delete, or `Ctrl+A` $\rightarrow$ Delete):
 
-$$\text{Typing Accuracy} = \frac{\text{solved\_units}}{\text{solved\_units} + \text{deleted\_units}}$$
+```math
+\text{Typing Accuracy} = \frac{\text{solved\_units}}{\text{solved\_units} + \text{deleted\_units}}
+```
 
 * **Japanese Romaji smoothing:** Deleting a committed Kana counts as `1.0` deleted unit; deleting an uncommitted Latin consonant in the `wanakana` buffer counts as `0.5` deleted units. This keeps Romaji and Direct JIS Kana aligned without making consonant slips free.
 
@@ -94,13 +96,17 @@ In Ranked sprints, pressing `Tab` triggers:
 1. **Mandatory `1.0s` Answer-Reveal Lockout:** Briefly displays the correct answer before advancing (prevents rapid skip-spam and supports Axiom 1).
 2. **Proportional Score Deduction (Backend-Enforced):**
 
-$$\text{skip\_penalty} = \max\big(2,\; \lceil 0.5 \times \text{word.effort\_units} \rceil\big)$$
+```math
+\text{skip\_penalty} = \max\big(2,\; \lceil 0.5 \times \text{word.effort\_units} \rceil\big)
+```
 
 *(In Unranked / Endless modes, keep the answer reveal with no score deduction.)*
 
 ### 5.3 Primary Ranked `Net Score` & Tie-Breaker Chain
 
-$$\text{Net Score} = \max\Big(0,\; \text{round}\big((\text{solved\_units} \times \text{Typing Accuracy}) - \sum \text{skip\_penalties}\big)\Big)$$
+```math
+\text{Net Score} = \max\Big(0,\; \text{round}\big((\text{solved\_units} \times \text{Typing Accuracy}) - \sum \text{skip\_penalties}\big)\Big)
+```
 
 If two runs tie on `Net Score`, break ties in order:
 1. Higher `Typing Accuracy %`
@@ -117,14 +123,16 @@ Struggling-word detection is mathematically independent from `Net Score`, but co
 ### 6.1 Personal Rolling Baseline Formula
 Rather than comparing learners against an artificial native-speaker dataset, maintain a **separate rolling median** (over the user's last 50 solved words) per `(language_code, modality)`:
 
-$$\text{ms\_per\_unit} = \frac{\text{reaction\_ms}}{\text{effort\_units}}$$
+```math
+\text{ms\_per\_unit} = \frac{\text{reaction\_ms}}{\text{effort\_units}}
+```
 
 *(Separating Audio into its own rolling median naturally absorbs clip playback duration without producing negative values when fast users type mid-clip.)*
 
 A word is flagged **`is_struggling = true`** if **any** of the following triggers fire:
 * **Skipped** (`Tab`)
-* **Heavy backspaces:** $\text{deleted\_units} \ge \max(2,\; \lceil 0.3 \times \text{effort\_units} \rceil)$
-* **Slow recall:** $\text{ms\_per\_unit} > 1.5 \times \text{user\_rolling\_median}$ *(active after a **15-word cold-start** per `(language, modality)`; before 15 words, only Skips and Heavy Backspaces flag)*
+* **Heavy backspaces:** $`\text{deleted\_units} \ge \max(2,\; \lceil 0.3 \times \text{effort\_units} \rceil)`$
+* **Slow recall:** $`\text{ms\_per\_unit} > 1.5 \times \text{user\_rolling\_median}`$ *(active after a **15-word cold-start** per `(language, modality)`; before 15 words, only Skips and Heavy Backspaces flag)*
 
 **Mode Exclusion:** **Arithmetic Mode is strictly excluded** from vocabulary struggling detection and Track A FSRS (math hesitation is not vocabulary failure).
 

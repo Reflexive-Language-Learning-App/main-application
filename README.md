@@ -32,6 +32,7 @@ Feature scope, priority, and technical approach are still being worked out — s
 
 - [Documentation Index](Documentation/) — foundational concept docs, implementation notes, and proposals.
 - [Source Code](Source-code/) — backend, frontend, and test scaffolding.
+- [AGENTS.md](AGENTS.md) — rules for any AI agent working in this repo.
 
 ## Contributors
 

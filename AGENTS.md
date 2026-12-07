@@ -20,7 +20,7 @@ This is Axiom 4 (scope discipline, complete-then-test) and Axiom 6 (verify basel
 
 ## When to shell out to project context
 
-There are times when the information being talked about isn't present in the repo or it's better to check at least once in a session. This mentions the github projects, issues, milestones and other coordination tools as well. At the start of the conversation do it once. then repeat as needed for information which may exist there.
+There are times when the information being talked about isn't present in the repo or it's better to check at least once in a session, repo is public so no GitHub api needed. This mentions the github projects, issues, milestones and other coordination tools as well. At the start of the conversation do it once. then repeat as needed for information which may exist there.
 
 ## Teach not just decided by yourself 
 

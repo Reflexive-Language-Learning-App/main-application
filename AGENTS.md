@@ -17,3 +17,7 @@ This is Axiom 4 (scope discipline, complete-then-test) and Axiom 6 (verify basel
 - If a task is handed to you with no falsifiable question attached, surface the ambiguity and propose one rather than defaulting to "produce something plausible."
 - Analysis, proposals, and documentation are real work and can be the right next step — but do not let volume of reasoning substitute for the one experiment (a running build, a user trying it, a test against real data) that would actually falsify or confirm the idea.
 - Flag it explicitly if a conversation's own momentum is pulling toward more documents/more scaffolding when the open question is better answered by a small, runnable test.
+
+## When to shell out to project context
+
+There are times when the information being talked about isn't present in the repo or it's better to check at least once in a session. This mentions the github projects, issues, milestones and other coordination tools as well. At the start of the conversation do it once. then repeat as needed for information which may exist there.

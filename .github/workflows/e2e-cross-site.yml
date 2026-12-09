@@ -1,0 +1,213 @@
+name: E2E Cross-Site Auth
+
+# Identity & Auth Stage 2's actual falsifiable question (AGENTS.md):
+# does register -> login -> whoami -> logout survive a REAL cross-site
+# cookie round trip (SameSite=None; Secure, CORS with credentials) across
+# two genuinely different registrable domains - not two localhost ports,
+# which share a registrable domain and never exercise cross-site cookie
+# blocking at all (see Source-code/Tests/E2E/tests/cross-site-auth.spec.ts).
+#
+# Heavier than tests.yml's unit-test jobs (real Postgres, a built
+# frontend, three browser engines), so this only runs when something on
+# the actual cross-site auth path changed, rather than on every push.
+on:
+  pull_request:
+    paths: &e2e-paths
+      - "Source-code/Backend/app/core/csrf.py"
+      - "Source-code/Backend/app/core/config.py"
+      - "Source-code/Backend/app/main.py"
+      - "Source-code/Backend/app/modules/identity/**"
+      - "Source-code/Frontend/src/store/auth.ts"
+      - "Source-code/Frontend/src/lib/api/**"
+      - "Source-code/Frontend/src/views/identity/**"
+      - "Source-code/Frontend/src/router/**"
+      - "Source-code/Frontend/vite.config.ts"
+      - "Source-code/Tests/E2E/**"
+      - ".github/workflows/e2e-cross-site.yml"
+  push:
+    branches: [main]
+    paths: *e2e-paths
+
+jobs:
+  e2e-cross-site:
+    runs-on: ubuntu-latest
+    # checks: write lets "Publish E2E Test Report" create its own check run,
+    # same convention as tests.yml's backend/frontend jobs.
+    permissions:
+      contents: read
+      checks: write
+    defaults:
+      run:
+        shell: bash -o pipefail -e {0}
+
+    # Same Postgres convention as tests.yml's backend-tests job: pinned
+    # image, port 5433, health-gated.
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: reflexive
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      FRONTEND_ORIGIN: https://app.reflexive.local:4443
+      BACKEND_ORIGIN: https://api.reflexive.local:8443
+      CERT_DIR: /tmp/e2e-certs
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # Two distinct hostnames, not two ports - SameSite is computed on
+      # the registrable domain, so two localhost ports would silently
+      # test nothing about SameSite=None (see AGENTS.md's falsifiable
+      # question above).
+      - name: Add cross-site hostnames to /etc/hosts
+        run: echo "127.0.0.1 app.reflexive.local api.reflexive.local" | sudo tee -a /etc/hosts
+
+      # Self-signed, not mkcert: cookie_secure=True (Backend
+      # identity/auth.py) needs real HTTPS, but cert *trust* has no
+      # bearing on the SameSite=None question this suite exists to
+      # answer. playwright.config.ts sets ignoreHTTPSErrors: true to
+      # match - installing a CA into three browsers' trust stores would
+      # be extra CI surface for a question this suite doesn't ask.
+      - name: Generate a self-signed cert for both origins
+        run: |
+          mkdir -p "$CERT_DIR"
+          openssl req -x509 -newkey rsa:2048 \
+            -keyout "$CERT_DIR/key.pem" -out "$CERT_DIR/cert.pem" \
+            -days 1 -nodes -subj "/CN=reflexive.local" \
+            -addext "subjectAltName=DNS:app.reflexive.local,DNS:api.reflexive.local"
+
+      - name: Set up Python 3.14
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: "pip"
+          cache-dependency-path: Source-code/Backend/pyproject.toml
+
+      - name: Install backend dependencies
+        run: pip install -e "Source-code/Backend[dev]"
+
+      - name: Set up Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install frontend dependencies
+        working-directory: Source-code/Frontend
+        run: npm ci
+
+      # Built against the real HTTPS backend origin, matching what a
+      # Vercel build would point at in prod - not vite dev's on-the-fly
+      # transform pipeline.
+      - name: Build frontend against the HTTPS backend origin
+        working-directory: Source-code/Frontend
+        env:
+          VITE_API_BASE_URL: ${{ env.BACKEND_ORIGIN }}
+          VITE_HTTPS_CERT_FILE: ${{ env.CERT_DIR }}/cert.pem
+          VITE_HTTPS_KEY_FILE: ${{ env.CERT_DIR }}/key.pem
+        run: npm run build
+
+      - name: Install E2E dependencies
+        working-directory: Source-code/Tests/E2E
+        run: npm ci
+
+      # Playwright's "webkit" is Apple's WebKit engine built for Linux CI
+      # - genuinely useful for catching WebKit-specific cookie/storage
+      # behavior, but it is not Safari itself; --with-deps pulls the
+      # system libraries all three need on a bare ubuntu-latest runner.
+      - name: Install Playwright browsers
+        working-directory: Source-code/Tests/E2E
+        run: npx playwright install --with-deps chromium firefox webkit
+
+      # debug_app.py (Tests/E2E/server/) is the only thing that imports
+      # app.main for this job - adds the throwaway /_debug/whoami route
+      # the spec uses to prove the cookie actually resolves to a user,
+      # never run in production. CORS_ALLOWED_ORIGINS points the
+      # allowlist at the frontend's HTTPS origin, not config.py's
+      # localhost:5173 dev default.
+      - name: Start backend (HTTPS)
+        working-directory: Source-code/Backend
+        env:
+          CORS_ALLOWED_ORIGINS: '["${{ env.FRONTEND_ORIGIN }}"]'
+          DATABASE_URL: postgresql+asyncpg://postgres:postgres@localhost:5433/reflexive
+        run: |
+          python -m uvicorn debug_app:app \
+            --app-dir "$GITHUB_WORKSPACE/Source-code/Tests/E2E/server" \
+            --host api.reflexive.local --port 8443 \
+            --ssl-certfile "$CERT_DIR/cert.pem" --ssl-keyfile "$CERT_DIR/key.pem" \
+            > "$GITHUB_WORKSPACE/backend-e2e.log" 2>&1 &
+          echo $! > /tmp/backend-e2e.pid
+
+      # `vite preview` serves the prebuilt dist/ - what Vercel actually
+      # ships - not the dev server.
+      - name: Start frontend (HTTPS)
+        working-directory: Source-code/Frontend
+        env:
+          VITE_HTTPS_CERT_FILE: ${{ env.CERT_DIR }}/cert.pem
+          VITE_HTTPS_KEY_FILE: ${{ env.CERT_DIR }}/key.pem
+        run: |
+          npx vite preview --host app.reflexive.local --port 4443 \
+            > "$GITHUB_WORKSPACE/frontend-e2e.log" 2>&1 &
+          echo $! > /tmp/frontend-e2e.pid
+
+      - name: Wait for both origins to accept connections
+        run: |
+          for url in "$BACKEND_ORIGIN/health" "$FRONTEND_ORIGIN/"; do
+            for i in $(seq 1 30); do
+              if curl -sk -o /dev/null "$url"; then
+                echo "ready: $url"
+                break
+              fi
+              if [ "$i" -eq 30 ]; then
+                echo "timed out waiting for $url"
+                cat "$GITHUB_WORKSPACE"/backend-e2e.log "$GITHUB_WORKSPACE"/frontend-e2e.log 2>/dev/null || true
+                exit 1
+              fi
+              sleep 1
+            done
+          done
+
+      - name: Run Playwright E2E suite
+        working-directory: Source-code/Tests/E2E
+        run: npx playwright test
+
+      - name: Stop backend/frontend
+        if: always()
+        run: |
+          kill "$(cat /tmp/backend-e2e.pid)" 2>/dev/null || true
+          kill "$(cat /tmp/frontend-e2e.pid)" 2>/dev/null || true
+
+      # Same fork-PR guard as tests.yml: dorny/test-reporter needs
+      # checks: write on GITHUB_TOKEN, which GitHub strips on a
+      # pull_request run whose head is a fork, regardless of this file's
+      # own permissions: block.
+      - name: Publish E2E Test Report
+        uses: dorny/test-reporter@v1
+        if: always() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+        with:
+          name: E2E Cross-Site Test Results
+          path: Source-code/Tests/E2E/e2e-report.xml
+          reporter: java-junit
+          fail-on-error: true
+
+      - name: Upload E2E artifacts on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-cross-site-artifacts
+          path: |
+            Source-code/Tests/E2E/playwright-report/
+            Source-code/Tests/E2E/test-results/
+            Source-code/Tests/E2E/e2e-report.xml
+            backend-e2e.log
+            frontend-e2e.log
+          retention-days: 7

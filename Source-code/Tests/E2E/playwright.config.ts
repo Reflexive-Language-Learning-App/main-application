@@ -21,6 +21,15 @@ export default defineConfig({
     baseURL: FRONTEND_ORIGIN,
     trace: "retain-on-failure",
     video: "retain-on-failure",
+    // Both origins run on a self-signed cert covering app.reflexive.local
+    // and api.reflexive.local (scripts/run-cross-site-dev.sh / the CI job
+    // generate it fresh each run) — a real cert isn't the point here.
+    // What Stage 2 needs proven is the Secure + SameSite=None cookie
+    // surviving a genuinely cross-site round trip, which cert *trust* has
+    // no bearing on; using mkcert instead would only add a second moving
+    // part (installing a CA into three browsers' trust stores) without
+    // changing what this suite actually verifies.
+    ignoreHTTPSErrors: true,
   },
 
   projects: [

@@ -1,0 +1,130 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens for the Identity & Auth slice (intro, login, signup,
+ * password reset, verify-email, home, settings). Tailwind v4's `@theme`
+ * directive turns each of these into real utilities (e.g. `--color-accent`
+ * below gives you `bg-accent`, `text-accent`, `border-accent`), so views
+ * use plain Tailwind classes rather than inline styles or a separate
+ * tailwind.config.js (not needed in v4).
+ *
+ * Palette: a near-black ink/cool-paper pair (not the warm-cream-+-serif
+ * default) with one accent — a vivid indigo, standing in for a keystroke
+ * flash/cursor, which is the actual subject matter of this app (reflex
+ * typing across scripts). `--font-mono` is load-bearing, not decorative:
+ * it's used on the password-reset/verify token fields, where the content
+ * really is a code to be typed precisely.
+ */
+@theme {
+  --color-ink: #11141a;
+  --color-paper: #f3f4f0;
+  --color-surface: #ffffff;
+  --color-line: #d8dad2;
+  --color-muted: #656c60;
+  --color-accent: #5b4bff;
+  --color-accent-strong: #4536e6;
+  --color-danger: #c0392b;
+  --color-success: #1f7a4d;
+
+  /*
+   * "Night" surface family for the auth card (see `.auth-card` below).
+   * Not a generic dark-mode palette — values are drawn from the actual
+   * login-logout-background.jpg (Earth at night: near-black navy land/
+   * ocean, warm gold city lights), so the card reads as part of that
+   * photo rather than a foreign dark theme pasted over it.
+   */
+  --color-night-surface: #141a33;
+  --color-night-surface-raised: #1d2444;
+  --color-night-line: #323a63;
+  --color-night-muted: #9aa3c7;
+  --color-night-danger: #ff8a75;
+  --color-night-success: #5fd9a4;
+
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", monospace;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+}
+
+body {
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+}
+
+/*
+ * Shared backdrop for every /auth/* screen (login, register, forgot/reset
+ * password, verify-email, check-email) — one class, applied once in
+ * AuthLayout.vue, rather than per view. This is also the page a logout
+ * action lands back on (AppLayout.vue pushes to `login`), so it's the
+ * same "login and logout" surface in practice even though logout itself
+ * is a guarded action, not a route of its own (see router/guards.ts).
+ *
+ * `--color-paper` (the flat near-white) was the backdrop here before;
+ * the tint under the photo is `--color-ink` at ~60% so `bg-surface`'s
+ * solid white form card stays the thing your eye lands on, not the photo.
+ */
+.auth-backdrop {
+  background-image: linear-gradient(rgba(17, 20, 26, 0.6), rgba(17, 20, 26, 0.6)),
+    url("./assets/login-logout-background.jpg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+/*
+ * The card itself: solid, opaque "night surface" colors (see tokens
+ * above), not translucency/blur over the photo — a lit window, not
+ * frosted glass. Every identity view (login, register, forgot/reset
+ * password, verify-email, check-email) renders inside this card via
+ * <RouterView /> in AuthLayout.vue, so these overrides are written once
+ * here rather than re-picked per view. Scoped to the exact token
+ * utilities those views actually use (`text-ink`, `text-muted`,
+ * `text-danger`, `text-success`, `border-line`) — `text-accent` and the
+ * `bg-accent` buttons are untouched because the existing indigo already
+ * reads clearly on this surface.
+ */
+.auth-card {
+  background-color: var(--color-night-surface);
+  border-color: var(--color-night-line);
+}
+
+.auth-card .text-ink {
+  color: var(--color-paper);
+}
+
+.auth-card .text-muted {
+  color: var(--color-night-muted);
+}
+
+.auth-card .text-danger {
+  color: var(--color-night-danger);
+}
+
+.auth-card .text-success {
+  color: var(--color-night-success);
+}
+
+.auth-card .border-line {
+  border-color: var(--color-night-line);
+}
+
+.auth-card input {
+  background-color: var(--color-night-surface-raised);
+  color: var(--color-paper);
+}
+
+.auth-card input::placeholder {
+  color: var(--color-night-muted);
+}

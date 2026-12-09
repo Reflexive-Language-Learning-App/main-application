@@ -1,3 +1,23 @@
+# It is simply refered as py-fsrs in docs, according to pypi
+# It is pip instal [fsrs](https://pypi.org/project/fsrs/)
+
+# setuptools' default flat-layout auto-discovery looks at every
+# top-level directory here and, finding both `app/` (the real package)
+# and `alembic/` (just Alembic's env.py/script.py.mako/versions/ — not
+# a Python package, no `__init__.py`, never meant to be importable),
+# refuses to guess which one you meant:
+#   error: Multiple top-level packages discovered in a flat-layout
+# `[tool.setuptools.packages.find]` below tells it explicitly: only
+# `app` and its subpackages (`app.core`, `app.modules`, `app.modules.*`,
+# ...) are the installable package — `alembic/`, `README.md`, and
+# anything else here are left alone.
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
 [project]
 name = "reflexive-backend"
 version = "0.0.1"
@@ -11,8 +31,11 @@ dependencies = [
     "sqlalchemy[asyncio]>=2.0",
     "alembic>=1.13",
     "asyncpg>=0.29",
-    "py-fsrs>=2.0",
+    "fsrs>=2.0", 
     "apscheduler>=3.10",
+    # Identity & Auth Stage 1 — see
+    # Documentation/Implementation/Identity & Auth — Initial Implementation on fastapi-users.md
+    "fastapi-users[sqlalchemy]>=15.0",
 ]
 
 [project.optional-dependencies]
@@ -25,3 +48,10 @@ dev = [
 [tool.pytest.ini_options]
 testpaths = ["../Tests/Backend"]
 asyncio_mode = "auto"
+# Pin fixtures to the same per-test event loop as the test itself.
+# Needed once an async DB fixture exists (test_identity_stage1.py):
+# without this, pytest-asyncio >=0.23's default ("fixture" scope) gives
+# the fixture and the test different loops, and asyncpg's connection —
+# opened in the fixture's loop — errors with "attached to a different
+# loop" the moment the app tries to use it mid-test.
+asyncio_default_fixture_loop_scope = "function"

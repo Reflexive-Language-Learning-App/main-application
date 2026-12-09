@@ -39,7 +39,7 @@ Feature scope, priority, and technical approach are still being worked out — s
 Reflexive Language Learning App wouldn't be possible without these incredible contributors.
 
 <a href="https://github.com/Reflexive-Language-Learning-App/main-application/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=Reflexive-Language-Learning-App/main-application" alt="Contributors" width="100" />
+  <img src="CONTRIBUTORS.svg" alt="Contributors" width="1000" />
 </a>
 
 ## License

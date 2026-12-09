@@ -35,7 +35,7 @@ This document defines the settled V1 technology stack for the **Multi-Script Lan
 * **Answer Grading Normalization:** Native `String.prototype.normalize("NFC")`
 
 ### 2.3 Backend (Single-Runtime Modular Monolith)
-* **Runtime & Framework:** **Python 3.11+** + **FastAPI** (1 process, 1 deploy)
+* **Runtime & Framework:** **Python 3.14+** + **FastAPI** (1 process, 1 deploy)
 * **Coding Paradigm:** **Function-oriented vertical slices** by default.
   * Plain functions handle feature logic, validation, and queries inside each module (`Identity`, `Immersion`, `ReflexArena`, `Social`, `Content`).
   * **Pydantic v2** models / `dataclass` are used strictly as typed data containers.

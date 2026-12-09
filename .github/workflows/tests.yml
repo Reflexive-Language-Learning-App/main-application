@@ -36,30 +36,65 @@ jobs:
       run:
         shell: bash -o pipefail -e {0}
 
+    # Identity & Auth Stage 1 (`conftest.py`) runs its DB-backed tests
+    # against real Postgres per `tech_stack.md` §3, not sqlite or a mock -
+    # pinned to `postgres:18` and port 5433 to match that doc's own
+    # guardrails #1 and #2, so `TEST_DATABASE_URL`'s default
+    # (postgresql+asyncpg://postgres:postgres@localhost:5433/reflexive)
+    # resolves here with no override needed. A health check gates the
+    # "Run backend tests" step so it can't start before Postgres is
+    # actually accepting connections.
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: reflexive
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
     steps:
     - uses: actions/checkout@v4
 
-    - name: Set up Python 3.11
+    - name: Set up Python 3.14
       uses: actions/setup-python@v5
       with:
-        python-version: '3.11'
+        python-version: '3.14'
+        cache: 'pip'
+        cache-dependency-path: Source-code/Backend/pyproject.toml
 
-    # Only the subset of Source-code/Backend/pyproject.toml's dependencies
-    # that app/main.py actually imports today (per Axiom 4: no vertical
-    # slice exists yet, so sqlalchemy/alembic/asyncpg/py-fsrs/apscheduler
-    # aren't reachable code yet either). Widen this list as slices land and
-    # start importing them for real, rather than installing the full
-    # eventual dependency set now for code that doesn't use it.
-    - name: Install backend test dependencies
-      run: pip install fastapi "uvicorn[standard]" pydantic pydantic-settings httpx pytest
+    # Editable install straight from Source-code/Backend/pyproject.toml's
+    # own `[project.dependencies]` plus its `dev` extra (pytest,
+    # pytest-asyncio, httpx) - this is the fix for the ModuleNotFoundError
+    # backend-test-logs.zip showed (conftest.py's `from sqlalchemy.ext.asyncio
+    # import ...` wasn't reachable because the old pip install line here
+    # hand-curated a subset of packages that had drifted behind
+    # conftest.py's imports once Identity & Auth Stage 1 landed). Installing
+    # from the project file instead of maintaining a second, parallel list
+    # here means this step can't drift out of sync with pyproject.toml again.
+    - name: Install backend dependencies
+      run: pip install -e "Source-code/Backend[dev]"
 
     # Run from Source-code/Backend so `app.main` resolves the same way
     # Tests/Backend/test_health.py's own sys.path insert expects. Output
     # written above the Source-code tree so it doesn't need its own
     # .gitignore entry or get mistaken for a tracked fixture.
+    # `-c pyproject.toml` is required, not cosmetic: pytest picks its config
+    # from the common ancestor of the path arguments, and `../Tests/Backend`
+    # sits outside Source-code/Backend, so without it Backend/pyproject.toml's
+    # `[tool.pytest.ini_options]` is silently ignored (rootdir lands on
+    # Source-code, no configfile). pytest-asyncio then runs in strict mode
+    # and `async def` tests/fixtures aren't handled: "requested an async
+    # fixture '_schema', with no plugin or hook that handled it".
     - name: Run backend tests
       working-directory: Source-code/Backend
-      run: pytest ../Tests/Backend --junitxml=../../backend-test-results.xml --verbose 2>&1 | tee ../../backend-test-output.log
+      run: pytest -c pyproject.toml ../Tests/Backend --junitxml=../../backend-test-results.xml --verbose 2>&1 | tee ../../backend-test-output.log
 
     - name: Publish Backend Test Report
       uses: dorny/test-reporter@v1

@@ -1,5 +1,15 @@
 # Backend Readme
 
+<div align="center" >
+
+![Python](https://img.shields.io/badge/Python_3.11-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)
+![SQLAlchemy](https://img.shields.io/badge/SQLAlchemy_2.0-D71F00?style=for-the-badge&logo=sqlalchemy&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
+![Alembic](https://img.shields.io/badge/Alembic-6BA81E?style=for-the-badge&logo=alembic&logoColor=white)
+
+</div>
+
 FastAPI modular monolith. One process, one deploy; internally split by domain module (`Identity`, `Immersion`, `ReflexArena`, `Social`, `Content`), each organized as function-oriented vertical slices. See [`Documentation/Foundational/architecture.md`](../../Documentation/Foundational/architecture.md) for the full rationale and [`Documentation/Foundational/tech_stack.md`](../../Documentation/Foundational/tech_stack.md) for the concrete dependency choices.
 
 ```

@@ -1,0 +1,45 @@
+version: 2
+updates:
+  # Frontend (Vue 3): Source-code/Frontend/package.json + package-lock.json
+  - package-ecosystem: "npm"
+    directory: "/Source-code/Frontend"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"
+
+  # E2E suite (Playwright): Source-code/Tests/E2E/package.json + lockfile
+  - package-ecosystem: "npm"
+    directory: "/Source-code/Tests/E2E"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 3
+
+  # Backend (FastAPI): Source-code/Backend/pyproject.toml
+  # NOTE: dependencies use ">=" lower bounds with no lockfile, so this
+  # entry may open few or no version PRs until versions are pinned.
+  - package-ecosystem: "pip"
+    directory: "/Source-code/Backend"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"
+
+  # GitHub Actions used in .github/workflows (all SHA-pinned with
+  # version comments; Dependabot updates both the SHA and the comment)
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    groups:
+      actions:
+        patterns:
+          - "*"

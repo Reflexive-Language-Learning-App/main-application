@@ -211,7 +211,7 @@ jobs:
       # own permissions: block.
       - name: Publish E2E Test Report
         uses: dorny/test-reporter@d1b5dff021aa968b288b02285a8bf47471c5928a # v3.2.0
-        if: always() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+        if: always() && github.actor != 'dependabot[bot]' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
         with:
           name: E2E Cross-Site Test Results
           path: Source-code/Tests/E2E/e2e-report.xml

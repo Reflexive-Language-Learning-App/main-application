@@ -106,7 +106,7 @@ jobs:
       # it would fail, for a token-permission reason unrelated to whether the
       # tests themselves passed. A fork PR's results are still visible via
       # backend-test-output.log in the failure-only log upload below.
-      if: always() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+      if: always() && github.actor != 'dependabot[bot]' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
       with:
         name: Backend Test Results
         path: backend-test-results.xml
@@ -157,7 +157,7 @@ jobs:
 
     - name: Publish Frontend Test Report
       uses: dorny/test-reporter@d1b5dff021aa968b288b02285a8bf47471c5928a # v3.2.0
-      if: always() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+      if: always() && github.actor != 'dependabot[bot]' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
       with:
         name: Frontend Test Results
         path: Source-code/Frontend/vitest-report.xml

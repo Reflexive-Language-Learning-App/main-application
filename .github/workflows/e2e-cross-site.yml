@@ -25,7 +25,7 @@ on:
       - "Source-code/Tests/E2E/**"
       - ".github/workflows/e2e-cross-site.yml"
   push:
-    branches: [main]
+    branches: [main, rajkumar-work]
     paths: *e2e-paths
   workflow_dispatch:
 

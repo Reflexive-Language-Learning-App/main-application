@@ -31,6 +31,11 @@ dependencies = [
     "sqlalchemy[asyncio]>=2.0",
     "alembic>=1.13",
     "asyncpg>=0.29",
+    # Stage 3 (Identity & Auth Implementation doc §4, §9 #6; registration.md
+    # §4): score-based password strength on register/reset/password-change,
+    # via UserManager.validate_password. The PyPI package is `zxcvbn`
+    # (4.5.0+) -- NOT the older, separate `zxcvbn-python` release.
+    "zxcvbn>=4.5.0",
     "fsrs>=2.0", 
     "apscheduler>=3.10",
     # Identity & Auth Stage 1 — see

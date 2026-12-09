@@ -4,13 +4,16 @@ Deployment topology, module boundaries, and vertical-slice code
 organization are settled in `Documentation/Foundational/architecture.md`.
 Each module below owns its own routes; this file only wires them together.
 
-No module has real endpoints yet — this is scaffolding only, per
-`Documentation/Implementation/README.md` (nothing here is a shipped stage).
+Identity & Auth Stage 2 (Implementation doc, Build Ladder) lives here as
+two middlewares, not a module: both govern every route, not just
+`/api/identity/*`, so they don't belong inside that module.
 """
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import get_settings
+from app.core.csrf import OriginAllowlistMiddleware
 from app.modules.content.routes import router as content_router
 from app.modules.identity.routes import router as identity_router
 from app.modules.immersion.routes import router as immersion_router
@@ -20,6 +23,23 @@ from app.modules.social.routes import router as social_router
 settings = get_settings()
 
 app = FastAPI(title=settings.app_name)
+
+# Order matters: the middleware added *last* ends up outermost (Starlette
+# builds the stack from the end of `user_middleware` inward), so it runs
+# first on the way in. CSRF rejection should happen before CORS's own
+# header dance, not after — so CORSMiddleware goes first, the allowlist
+# check second.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.cors_allowed_origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+app.add_middleware(
+    OriginAllowlistMiddleware,
+    allowed_origins=settings.cors_allowed_origins,
+)
 
 app.include_router(identity_router, prefix="/api/identity", tags=["Identity"])
 app.include_router(immersion_router, prefix="/api/immersion", tags=["Immersion"])

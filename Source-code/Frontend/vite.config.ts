@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { fileURLToPath, URL } from "node:url";
 
 import tailwindcss from "@tailwindcss/vite";
@@ -5,6 +6,21 @@ import vue from "@vitejs/plugin-vue";
 import { defineConfig } from "vitest/config";
 
 const here = (p: string) => fileURLToPath(new URL(p, import.meta.url));
+
+/**
+ * Identity & Auth Stage 2's cross-site cookie proof (Tests/E2E/) needs
+ * this app served over HTTPS on a real hostname — `cookie_secure=True`
+ * (Backend `identity/auth.py`) means the browser drops the session
+ * cookie outright over plain HTTP, mkcert-trusted or not. Everyday
+ * `npm run dev` / `vitest` is untouched: this only activates when both
+ * env vars are set, which only the E2E dev script and CI job do.
+ */
+const httpsCertFile = process.env.VITE_HTTPS_CERT_FILE;
+const httpsKeyFile = process.env.VITE_HTTPS_KEY_FILE;
+const httpsConfig =
+  httpsCertFile && httpsKeyFile
+    ? { cert: readFileSync(httpsCertFile), key: readFileSync(httpsKeyFile) }
+    : undefined;
 
 // PWA plugin is added once its corresponding Proposal item settles —
 // see Documentation/Foundational/tech_stack.md §2.1.
@@ -30,9 +46,16 @@ export default defineConfig({
     environment: "jsdom",
   },
   server: {
+    https: httpsConfig,
     fs: {
       // Specs are loaded from the sibling Tests folder, outside this root.
       allow: [here("..")],
     },
+  },
+  // `vite preview` serves the real built `dist/` — the E2E suite uses
+  // this, not `dev`, to match what Vercel actually ships (prebuilt
+  // static assets), not the dev server's on-the-fly transform pipeline.
+  preview: {
+    https: httpsConfig,
   },
 });

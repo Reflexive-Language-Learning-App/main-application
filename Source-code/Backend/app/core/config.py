@@ -28,6 +28,18 @@ class Settings(BaseSettings):
     # MUST be overridden via env var outside local development.
     secret_key: str = "insecure-dev-secret-change-me"
 
+    # Stage 2 (Identity & Auth Implementation doc, §2 of the Build Ladder
+    # table, §8 "CSRF origin-allowlist"). The *only* list of origins allowed
+    # to (a) read cross-origin responses with credentials (CORSMiddleware,
+    # app/main.py) and (b) send unsafe-method requests that carry the
+    # session cookie (OriginAllowlistMiddleware, app/core/csrf.py) — the
+    # cookie is `SameSite=None` (identity/auth.py), so this allowlist is
+    # the real access control, not CORS's browser-side header dance.
+    # Pydantic-settings parses this from a JSON array string when set via
+    # env (e.g. CORS_ALLOWED_ORIGINS='["https://app.example.com"]');
+    # the default below covers local Vite dev only.
+    cors_allowed_origins: list[str] = ["http://localhost:5173"]
+
 
 @lru_cache
 def get_settings() -> Settings:

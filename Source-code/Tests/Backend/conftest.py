@@ -91,6 +91,13 @@ async def async_client(db_session):
     onto `db_session` so a whole request chain (register, login,
     logout, whatever reads `current_user`) shares the one transaction
     that gets rolled back afterwards.
+
+    Default `Origin` header: Stage 2's `OriginAllowlistMiddleware`
+    (`app/core/csrf.py`) now rejects any mutating request whose `Origin`
+    isn't on `Settings.cors_allowed_origins` — this fixture stands in for
+    the real frontend, which always sends one, so it needs to too, or
+    every POST/PUT/DELETE test here (not just the CSRF-specific ones in
+    `test_cors_csrf.py`) would 403 before reaching the route at all.
     """
 
     async def _override_get_async_session():
@@ -99,7 +106,11 @@ async def async_client(db_session):
     app.dependency_overrides[get_async_session] = _override_get_async_session
     try:
         transport = ASGITransport(app=app)
-        async with AsyncClient(transport=transport, base_url="https://testserver") as client:
+        async with AsyncClient(
+            transport=transport,
+            base_url="https://testserver",
+            headers={"Origin": "http://localhost:5173"},
+        ) as client:
             yield client
     finally:
         app.dependency_overrides.pop(get_async_session, None)

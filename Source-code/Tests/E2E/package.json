@@ -1,0 +1,14 @@
+{
+  "name": "reflexive-e2e",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Identity & Auth Stage 2 — cross-site session cookie proof. Playwright, against two genuinely distinct hostnames, not two localhost ports (see README.md for why that distinction is the whole point).",
+  "type": "module",
+  "scripts": {
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0"
+  }
+}

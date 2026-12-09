@@ -85,9 +85,16 @@ jobs:
     # Tests/Backend/test_health.py's own sys.path insert expects. Output
     # written above the Source-code tree so it doesn't need its own
     # .gitignore entry or get mistaken for a tracked fixture.
+    # `-c pyproject.toml` is required, not cosmetic: pytest picks its config
+    # from the common ancestor of the path arguments, and `../Tests/Backend`
+    # sits outside Source-code/Backend, so without it Backend/pyproject.toml's
+    # `[tool.pytest.ini_options]` is silently ignored (rootdir lands on
+    # Source-code, no configfile). pytest-asyncio then runs in strict mode
+    # and `async def` tests/fixtures aren't handled: "requested an async
+    # fixture '_schema', with no plugin or hook that handled it".
     - name: Run backend tests
       working-directory: Source-code/Backend
-      run: pytest ../Tests/Backend --junitxml=../../backend-test-results.xml --verbose 2>&1 | tee ../../backend-test-output.log
+      run: pytest -c pyproject.toml ../Tests/Backend --junitxml=../../backend-test-results.xml --verbose 2>&1 | tee ../../backend-test-output.log
 
     - name: Publish Backend Test Report
       uses: dorny/test-reporter@v1

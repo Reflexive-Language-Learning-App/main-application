@@ -1,15 +1,19 @@
 import { fileURLToPath, URL } from "node:url";
 
+import tailwindcss from "@tailwindcss/vite";
 import vue from "@vitejs/plugin-vue";
 import { defineConfig } from "vitest/config";
 
 const here = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 
-// PWA plugin, Tailwind, and env-driven API base URL are added once the
-// corresponding Proposal items settle — see
-// Documentation/Foundational/tech_stack.md §2.1 and §2.5.
+// PWA plugin is added once its corresponding Proposal item settles —
+// see Documentation/Foundational/tech_stack.md §2.1.
+//
+// Tailwind v4 (Implementation/.../Identity & Auth doc, "speed-oriented
+// additions" list): the Vite plugin needs no separate config file —
+// `src/style.css`'s `@import "tailwindcss"` is the only other wiring.
 export default defineConfig({
-  plugins: [vue()],
+  plugins: [vue(), tailwindcss()],
   resolve: {
     alias: {
       "@": here("./src"),

@@ -31,3 +31,10 @@ dev = [
 [tool.pytest.ini_options]
 testpaths = ["../Tests/Backend"]
 asyncio_mode = "auto"
+# Pin fixtures to the same per-test event loop as the test itself.
+# Needed once an async DB fixture exists (test_identity_stage1.py):
+# without this, pytest-asyncio >=0.23's default ("fixture" scope) gives
+# the fixture and the test different loops, and asyncpg's connection —
+# opened in the fixture's loop — errors with "attached to a different
+# loop" the moment the app tries to use it mid-test.
+asyncio_default_fixture_loop_scope = "function"

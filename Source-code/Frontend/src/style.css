@@ -1,0 +1,50 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens for the Identity & Auth slice (intro, login, signup,
+ * password reset, verify-email, home, settings). Tailwind v4's `@theme`
+ * directive turns each of these into real utilities (e.g. `--color-accent`
+ * below gives you `bg-accent`, `text-accent`, `border-accent`), so views
+ * use plain Tailwind classes rather than inline styles or a separate
+ * tailwind.config.js (not needed in v4).
+ *
+ * Palette: a near-black ink/cool-paper pair (not the warm-cream-+-serif
+ * default) with one accent — a vivid indigo, standing in for a keystroke
+ * flash/cursor, which is the actual subject matter of this app (reflex
+ * typing across scripts). `--font-mono` is load-bearing, not decorative:
+ * it's used on the password-reset/verify token fields, where the content
+ * really is a code to be typed precisely.
+ */
+@theme {
+  --color-ink: #11141a;
+  --color-paper: #f3f4f0;
+  --color-surface: #ffffff;
+  --color-line: #d8dad2;
+  --color-muted: #656c60;
+  --color-accent: #5b4bff;
+  --color-accent-strong: #4536e6;
+  --color-danger: #c0392b;
+  --color-success: #1f7a4d;
+
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", monospace;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+}
+
+body {
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+}

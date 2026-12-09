@@ -42,7 +42,7 @@ TEST_DATABASE_URL = os.environ.get(
 test_engine = create_async_engine(TEST_DATABASE_URL, future=True, poolclass=NullPool)
 
 
-@pytest.fixture(autouse=True)
+@pytest.fixture
 async def _schema():
     """Create Stage 1's tables if they aren't already there (`checkfirst`
     is `create_all`'s default, so this is a cheap catalog check once the
@@ -50,17 +50,17 @@ async def _schema():
     substitute for `alembic upgrade head` — it won't catch the migration
     drifting from the models.
 
-    Function-scoped (reruns, cheaply, before every test) rather than
-    session-scoped: `asyncio_default_fixture_loop_scope = "function"`
-    in `pyproject.toml` means every async fixture here needs to share
-    the per-test loop, and a session-scoped fixture can't.
+    Scoped to `db_session` (rather than `autouse=True`) so synchronous
+    non-DB tests do not trigger an async fixture without an event loop.
+    Function-scoped because `asyncio_default_fixture_loop_scope = "function"`
+    in `pyproject.toml` requires async fixtures to share the per-test loop.
     """
     async with test_engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
 
 
 @pytest.fixture
-async def db_session():
+async def db_session(_schema):
     """One real Postgres transaction per test, rolled back at teardown.
 
     `tech_stack.md` §3 guardrail #3: every `commit()` a request handler
@@ -97,7 +97,9 @@ async def async_client(db_session):
         yield db_session
 
     app.dependency_overrides[get_async_session] = _override_get_async_session
-    transport = ASGITransport(app=app)
-    async with AsyncClient(transport=transport, base_url="https://testserver") as client:
-        yield client
-    app.dependency_overrides.pop(get_async_session, None)
+    try:
+        transport = ASGITransport(app=app)
+        async with AsyncClient(transport=transport, base_url="https://testserver") as client:
+            yield client
+    finally:
+        app.dependency_overrides.pop(get_async_session, None)

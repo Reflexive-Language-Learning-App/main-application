@@ -23,7 +23,26 @@ test.describe("Identity & Auth Stage 2 — cross-site session cookie", () => {
   test("register, login, cookie survives cross-site, logout revokes it", async ({
     page,
     context,
+    browserName,
   }) => {
+    // WebKit's Intelligent Tracking Prevention fully blocks third-party
+    // (cross-site) cookies by default, with *no* exception for
+    // `SameSite=None; Secure` — "ITP by default blocks all third-party
+    // cookies. There are no exceptions to this blocking."
+    // (https://webkit.org/blog/10218/full-third-party-cookie-blocking-and-more/).
+    // Playwright's webkit build inherits this and exposes no API to turn
+    // it off (see e.g. https://bugs.webkit.org/show_bug.cgi?id=216922).
+    // So `reflexive_session` never reaching the browser's cookie jar here
+    // is WebKit behaving exactly as documented, not a server-side bug —
+    // no CORS/cookie-flag/middleware change on our end can make WebKit
+    // accept a third-party cookie. This spec's cross-site-cookie proof
+    // only holds in Chromium and Firefox; the CSRF spec below still runs
+    // on WebKit since it doesn't depend on the cookie surviving.
+    test.skip(
+      browserName === "webkit",
+      "WebKit blocks all third-party cookies unconditionally (full ITP) — SameSite=None has no effect; not fixable server-side",
+    );
+
     const email = freshEmail();
 
     await page.goto("/auth/register");

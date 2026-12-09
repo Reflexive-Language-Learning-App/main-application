@@ -20,6 +20,14 @@ class Settings(BaseSettings):
     # See Documentation/Proposal/pre_implementation_decisions.md §5.
     database_url: str = "postgresql+asyncpg://postgres:postgres@localhost:5433/reflexive"
 
+    # Signs the (currently unused) reset-password / email-verification JWTs
+    # that `fastapi_users.manager.BaseUserManager` requires at class-definition
+    # time — those flows aren't wired until Stage 4/5, but the attribute is
+    # mandatory regardless. Session auth itself (Stage 1) does not depend on
+    # this value: tokens are opaque and DB-backed (§3), not JWTs.
+    # MUST be overridden via env var outside local development.
+    secret_key: str = "insecure-dev-secret-change-me"
+
 
 @lru_cache
 def get_settings() -> Settings:

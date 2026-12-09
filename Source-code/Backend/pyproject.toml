@@ -16,6 +16,9 @@ dependencies = [
     "asyncpg>=0.29",
     "fsrs>=2.0", 
     "apscheduler>=3.10",
+    # Identity & Auth Stage 1 — see
+    # Documentation/Implementation/Identity & Auth — Initial Implementation on fastapi-users.md
+    "fastapi-users[sqlalchemy]>=15.0",
 ]
 
 [project.optional-dependencies]

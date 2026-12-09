@@ -48,3 +48,23 @@ h2,
 h3 {
   font-family: var(--font-display);
 }
+
+/*
+ * Shared backdrop for every /auth/* screen (login, register, forgot/reset
+ * password, verify-email, check-email) — one class, applied once in
+ * AuthLayout.vue, rather than per view. This is also the page a logout
+ * action lands back on (AppLayout.vue pushes to `login`), so it's the
+ * same "login and logout" surface in practice even though logout itself
+ * is a guarded action, not a route of its own (see router/guards.ts).
+ *
+ * `--color-paper` (the flat near-white) was the backdrop here before;
+ * the tint under the photo is `--color-ink` at ~60% so `bg-surface`'s
+ * solid white form card stays the thing your eye lands on, not the photo.
+ */
+.auth-backdrop {
+  background-image: linear-gradient(rgba(17, 20, 26, 0.6), rgba(17, 20, 26, 0.6)),
+    url("./assets/login-logout-background.jpg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}

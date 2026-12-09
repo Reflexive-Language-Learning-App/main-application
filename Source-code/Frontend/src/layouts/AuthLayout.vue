@@ -3,12 +3,16 @@
 // only, no component library — vuestic-admin's equivalent layout pulls in
 // the whole vuestic-ui kit for this, which would reverse that decision
 // rather than speed anything up.
+//
+// `.auth-backdrop` (style.css) replaces the old flat `bg-paper` fill with
+// the login/register/reset photo backdrop — one class, applied once here,
+// not reimplemented per view.
 </script>
 
 <template>
-  <div class="flex min-h-full items-center justify-center bg-paper px-4 py-12">
+  <div class="auth-backdrop flex min-h-full items-center justify-center px-4 py-12">
     <div class="w-full max-w-sm">
-      <RouterLink to="/" class="mb-8 block font-display text-lg font-semibold text-ink">
+      <RouterLink to="/" class="mb-8 block font-display text-lg font-semibold text-white">
         Reflexive
       </RouterLink>
       <div class="rounded-xl border border-line bg-surface p-6 shadow-sm">

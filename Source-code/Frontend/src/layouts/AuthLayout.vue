@@ -7,6 +7,10 @@
 // `.auth-backdrop` (style.css) replaces the old flat `bg-paper` fill with
 // the login/register/reset photo backdrop — one class, applied once here,
 // not reimplemented per view.
+//
+// `.auth-card` replaces the flat white `bg-surface` panel with a solid,
+// opaque "night surface" drawn from the photo's own palette (style.css)
+// — not a translucent/blurred panel over the image.
 </script>
 
 <template>
@@ -15,7 +19,7 @@
       <RouterLink to="/" class="mb-8 block font-display text-lg font-semibold text-white">
         Reflexive
       </RouterLink>
-      <div class="rounded-xl border border-line bg-surface p-6 shadow-sm">
+      <div class="auth-card rounded-xl border p-6 shadow-xl">
         <RouterView />
       </div>
     </div>

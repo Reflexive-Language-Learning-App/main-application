@@ -26,6 +26,20 @@
   --color-danger: #c0392b;
   --color-success: #1f7a4d;
 
+  /*
+   * "Night" surface family for the auth card (see `.auth-card` below).
+   * Not a generic dark-mode palette — values are drawn from the actual
+   * login-logout-background.jpg (Earth at night: near-black navy land/
+   * ocean, warm gold city lights), so the card reads as part of that
+   * photo rather than a foreign dark theme pasted over it.
+   */
+  --color-night-surface: #141a33;
+  --color-night-surface-raised: #1d2444;
+  --color-night-line: #323a63;
+  --color-night-muted: #9aa3c7;
+  --color-night-danger: #ff8a75;
+  --color-night-success: #5fd9a4;
+
   --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
   --font-body: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", monospace;
@@ -67,4 +81,50 @@ h3 {
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
+}
+
+/*
+ * The card itself: solid, opaque "night surface" colors (see tokens
+ * above), not translucency/blur over the photo — a lit window, not
+ * frosted glass. Every identity view (login, register, forgot/reset
+ * password, verify-email, check-email) renders inside this card via
+ * <RouterView /> in AuthLayout.vue, so these overrides are written once
+ * here rather than re-picked per view. Scoped to the exact token
+ * utilities those views actually use (`text-ink`, `text-muted`,
+ * `text-danger`, `text-success`, `border-line`) — `text-accent` and the
+ * `bg-accent` buttons are untouched because the existing indigo already
+ * reads clearly on this surface.
+ */
+.auth-card {
+  background-color: var(--color-night-surface);
+  border-color: var(--color-night-line);
+}
+
+.auth-card .text-ink {
+  color: var(--color-paper);
+}
+
+.auth-card .text-muted {
+  color: var(--color-night-muted);
+}
+
+.auth-card .text-danger {
+  color: var(--color-night-danger);
+}
+
+.auth-card .text-success {
+  color: var(--color-night-success);
+}
+
+.auth-card .border-line {
+  border-color: var(--color-night-line);
+}
+
+.auth-card input {
+  background-color: var(--color-night-surface-raised);
+  color: var(--color-paper);
+}
+
+.auth-card input::placeholder {
+  color: var(--color-night-muted);
 }

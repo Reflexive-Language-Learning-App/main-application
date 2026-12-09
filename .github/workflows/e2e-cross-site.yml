@@ -97,6 +97,21 @@ jobs:
       - name: Install backend dependencies
         run: pip install -e "Source-code/Backend[dev]"
 
+      # The postgres service above starts empty - unlike tests.yml's
+      # backend-tests job (conftest.py's `_schema` fixture calls
+      # `Base.metadata.create_all`), nothing here has ever created the
+      # Stage 1 tables, so every request that touches the DB (register,
+      # login, ...) 500s with "relation \"user\" does not exist" and the
+      # frontend swallows it into a generic error, which is why the specs
+      # below never leave /auth/register. Run the real migration instead
+      # of create_all so this job also exercises the same migration
+      # tests.yml's schema fixture explicitly does not stand in for.
+      - name: Apply database migrations
+        working-directory: Source-code/Backend
+        env:
+          DATABASE_URL: postgresql+asyncpg://postgres:postgres@localhost:5433/reflexive
+        run: alembic upgrade head
+
       # Node 22, not 20: this job's npm ci/build (Source-code/Frontend)
       # resolves the same package.json as tests.yml, whose vitest 5 requires
       # Node ^22.12.0 || ^24.0.0 || >=26.0.0 and no longer runs on Node 20.

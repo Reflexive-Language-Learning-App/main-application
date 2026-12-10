@@ -38,6 +38,14 @@ async def _verified_only(user=Depends(current_verified_user)) -> dict[str, str]:
     return {"id": str(user.id), "email": user.email}
 
 
+def _auth(access_token: str) -> dict[str, str]:
+    """Updated 2026-12-11: `/login` has been the bearer route since §12
+    (`200` + JSON token pair, no cookie), so the two soft-gate tests
+    below now attach the access token explicitly. They still expected
+    the pre-§12 cookie `204` and had failed since `8d356c8`."""
+    return {"Authorization": f"Bearer {access_token}"}
+
+
 def _extract_token(caplog) -> str:
     """Pull the verification token out of the console-log stand-in
     (`UserManager.on_after_request_verify`) rather than hard-coding or
@@ -165,9 +173,11 @@ async def test_soft_gate_unverified_user_can_still_fully_register_and_login(
     login = await async_client.post(
         "/api/identity/login", data={"username": email, "password": password}
     )
-    assert login.status_code == 204, login.text
+    assert login.status_code == 200, login.text
 
-    whoami = await async_client.get("/_debug/verified-only")
+    whoami = await async_client.get(
+        "/_debug/verified-only", headers=_auth(login.json()["access_token"])
+    )
     assert whoami.status_code == 403, whoami.text
     assert whoami.json()["detail"] == {"error": "email_not_verified"}
 
@@ -187,8 +197,10 @@ async def test_current_verified_user_allows_a_verified_user_through(
     login = await async_client.post(
         "/api/identity/login", data={"username": email, "password": password}
     )
-    assert login.status_code == 204, login.text
+    assert login.status_code == 200, login.text
 
-    response = await async_client.get("/_debug/verified-only")
+    response = await async_client.get(
+        "/_debug/verified-only", headers=_auth(login.json()["access_token"])
+    )
     assert response.status_code == 200, response.text
     assert response.json()["email"] == email

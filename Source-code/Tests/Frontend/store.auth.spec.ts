@@ -6,6 +6,7 @@
 import { createPinia, setActivePinia } from "pinia";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import * as client from "../../Frontend/src/lib/api/client";
 import * as identityApi from "../../Frontend/src/lib/api/identity";
 import { useAuthStore } from "../../Frontend/src/store/auth";
 
@@ -13,6 +14,9 @@ vi.mock("../../Frontend/src/lib/api/identity", () => ({
   login: vi.fn(),
   register: vi.fn(),
   logout: vi.fn(),
+  // §13 (2026-12-11): the store now also calls these two.
+  cookiesAvailable: vi.fn(),
+  switchTransport: vi.fn(),
 }));
 
 describe("useAuthStore", () => {
@@ -26,6 +30,7 @@ describe("useAuthStore", () => {
     expect(store.status).toBe("unknown");
     expect(store.isAuthenticated).toBe(false);
     expect(store.email).toBeNull();
+    expect(store.transport).toBeNull();
   });
 
   it("login() calls the API and marks the store authenticated with the email", async () => {
@@ -82,5 +87,67 @@ describe("useAuthStore", () => {
 
     expect(store.status).toBe("unauthenticated");
     expect(store.email).toBeNull();
+  });
+
+  // --- §13 hybrid transport (added 2026-12-11, with sign-off) -------------
+
+  it("login() reads the transport actually in use back from the client", async () => {
+    // identity.login() decides cookie vs bearer itself; the store must
+    // report what it chose, not assume.
+    vi.mocked(identityApi.login).mockImplementationOnce(async () => {
+      client.setTransport("bearer");
+    });
+    const store = useAuthStore();
+
+    await store.login("person@example.com", "hunter2");
+
+    expect(store.transport).toBe("bearer");
+    expect(store.usesBoth).toBe(false);
+    client.setTransport(null);
+  });
+
+  it("logout() clears the transport too", async () => {
+    vi.mocked(identityApi.logout).mockResolvedValueOnce(undefined);
+    const store = useAuthStore();
+    store.$patch({ status: "authenticated", email: "person@example.com", transport: "both" });
+
+    await store.logout();
+
+    expect(store.transport).toBeNull();
+  });
+
+  it("setUseBoth(true) switches, saves the preference and reports 'both'", async () => {
+    localStorage.clear();
+    vi.mocked(identityApi.switchTransport).mockImplementationOnce(async () => {
+      client.setTransport("both");
+    });
+    const store = useAuthStore();
+
+    await store.setUseBoth(true);
+
+    expect(identityApi.switchTransport).toHaveBeenCalledWith("both");
+    expect(localStorage.getItem("reflexive_use_both")).toBe("1");
+    expect(store.usesBoth).toBe(true);
+    client.setTransport(null);
+  });
+
+  it("setUseBoth() leaves state and preference untouched when the switch fails", async () => {
+    localStorage.clear();
+    vi.mocked(identityApi.switchTransport).mockRejectedValueOnce(new Error("COOKIES_UNAVAILABLE"));
+    const store = useAuthStore();
+    store.$patch({ transport: "bearer" });
+
+    await expect(store.setUseBoth(true)).rejects.toThrow();
+
+    expect(store.transport).toBe("bearer");
+    expect(localStorage.getItem("reflexive_use_both")).toBeNull();
+  });
+
+  it("checkCookieSupport() delegates to the real probe", async () => {
+    vi.mocked(identityApi.cookiesAvailable).mockResolvedValueOnce(false);
+    const store = useAuthStore();
+
+    expect(await store.checkCookieSupport()).toBe(false);
+    expect(identityApi.cookiesAvailable).toHaveBeenCalledOnce();
   });
 });

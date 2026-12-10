@@ -62,6 +62,8 @@ POST /api/identity/password-reset/confirm     [rate-limited]
   400  → { error: "password_too_weak" }        # same zxcvbn check as registration.md §4
 ```
 
+**Implementation note (interim, anticipated — this slice is Stage 5, not yet built; `Documentation/Implementation/Identity & Auth — Initial Implementation on fastapi-users.md` §7):** when built on `fastapi-users`, `get_reset_password_router()`'s own source (verified directly) already diverges from this contract the same way email verification's sibling flow did: `/forgot-password` returns `202`, not this doc's `200`, and `/reset-password` errors come back as `{detail: "RESET_PASSWORD_BAD_TOKEN"}` / `{detail: {code: "RESET_PASSWORD_INVALID_PASSWORD", reason: "..."}}`, not `{error: "invalid_or_expired_token"}` / `{error: "password_too_weak"}`. Noted ahead of Stage 5 so this isn't discovered per-feature later (Axiom 6) — same `detail`-vs-`error` gap as every other endpoint in this folder, tracked once, centrally, in the Implementation doc.
+
 ## 8. Open Items
 
 1. **Confirm the password-strength check reuses `registration.md` §4's `zxcvbn` threshold** rather than a separate policy — one password-strength rule, not two.

@@ -57,6 +57,8 @@ POST /api/identity/verify-email/confirm      [rate-limited: verify-attempt cap, 
   400  → { error: "invalid_code" } | { error: "expired_code" }
 ```
 
+**Implementation note (interim, as built — `Documentation/Implementation/Identity & Auth — Initial Implementation on fastapi-users.md` §7, full detail there):** this slice (Stage 4) adopted the library's stateless-JWT mechanism (§4 above, "accept default") rather than the magic-code pattern, and the wire contract above doesn't survive that choice unchanged: `send` is `202`, unauthenticated, with `email` required in the body (not this doc's authenticated/no-body `200`); `confirm` takes `token`, not `code`, succeeds with the full user object, and fails with `{detail: "VERIFY_USER_BAD_TOKEN"}` or `{detail: "VERIFY_USER_ALREADY_VERIFIED"}` — no invalid-vs-expired distinction, and a third case (`VERIFY_USER_ALREADY_VERIFIED`) this doc didn't anticipate. Also unresolved, still: §4's rate limits (issuance cap, verify-attempt cap) are **not built** — both routes ship with no rate limiting at all (deferred to Stage 7), so the `[rate-limited: ...]` annotations above are aspirational, not current.
+
 ## 7. Open Items
 
 1. **Decide hard vs. soft gate (§5)** — explicitly a product/developer decision, not resolved by this doc. Recommendation given, not assumed.

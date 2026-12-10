@@ -85,6 +85,8 @@ GET  /api/identity/oauth/github/callback?code&state  [rate-limited]
   401 → { error: "oauth_provider_unverified_email" } | { error: "oauth_provider_error" }
 ```
 
+**Implementation note (interim, anticipated — this slice is Stage 9, not yet built; `Documentation/Implementation/Identity & Auth — Initial Implementation on fastapi-users.md` §6):** the success case already inherits `login-and-sessions.md`'s own note above — a `204`/cookie, not a `200` body. For errors, `fastapi_users.get_oauth_router()`'s own `ErrorCode` entries (`OAUTH_NOT_AVAILABLE_EMAIL`, `OAUTH_USER_ALREADY_EXISTS`, `OAUTH_INVALID_STATE`) come back as `{detail: "..."}`, not this doc's `{error: "oauth_provider_unverified_email"}` / `{error: "oauth_provider_error"}` — and the verified-primary-email check itself (§5 above) is the custom override this doc already calls out as non-negotiable, so its specific rejection code isn't one of the library's own `ErrorCode` values at all; it has to be added, and its wire shape decided, as part of that override. Noted ahead of Stage 9 so this isn't discovered per-feature later (Axiom 6).
+
 ## 9. Open Items
 
 1. **Register a GitHub OAuth App** and decide where `client_id`/`client_secret` live (env vars vs. secrets manager) — external prerequisite, not a code task.

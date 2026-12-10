@@ -91,8 +91,11 @@ async function onToggle(event: Event) {
     </section>
 
     <!--
-      Update / deactivate land with Stage 6 (`/api/identity/users/me`, "queued").
-      Deliberately no inert buttons until there is an endpoint behind them.
+      Stage 6 (`GET/PATCH/DELETE /api/identity/users/me`, `POST
+      /users/me/password`) is already mounted server-side (`account.py`,
+      wired in `routes.py`) — this view just doesn't call it yet.
+      Deliberately no inert buttons until this UI is actually built
+      against it.
     -->
     <p class="mt-4 max-w-md text-sm text-muted">
       Changing your email or password, and deleting your account, arrive with the next identity stage.

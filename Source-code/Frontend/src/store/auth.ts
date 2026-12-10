@@ -4,15 +4,21 @@
  * see `Source-code/Frontend/README.md` — wins over that doc's own
  * `stores/` where the two differ.
  *
- * Known, deliberate gap: there is no `GET /api/identity/users/me` yet
- * (Stage 6, "queued"), so there is no endpoint this store can call on
- * app load to ask "is the browser's cookie still valid?". `status`
- * therefore starts `"unknown"` and only ever becomes `"authenticated"`
- * from an explicit login/register *in this tab*. A hard refresh while
- * genuinely logged in (valid cookie, server-side) resets `status` to
- * `"unknown"`, which the router guard (`router/guards.ts`) treats the
- * same as logged-out and sends to `/login` — a real, known UX gap, not
- * a bug, until Stage 6 lands a profile endpoint to rehydrate from.
+ * `status` still starts `"unknown"` and only becomes `"authenticated"`
+ * from an explicit login/register *in this tab* — this store does not
+ * yet call anything on app load to ask "is the browser's session still
+ * valid?", so a hard refresh while genuinely logged in still resets
+ * `status` to `"unknown"` today, and the router guard (`router/
+ * guards.ts`) still treats that the same as logged-out.
+ *
+ * This is no longer blocked on a missing endpoint, though: `GET
+ * /api/identity/session` (`session.py`) already answers exactly this —
+ * 200 with `{email, transport}` for a live session, 401 otherwise — and
+ * `client.ts`'s `apiRequest` already refreshes an expired credential
+ * before giving up, for all three transports (the §13 "reload gap" is
+ * fixed: `tryCookieRefresh` no longer depends on `transport` surviving a
+ * reload). Calling it on boot is a `store`-and-`router` wiring task, not
+ * an API gap, and is still open.
  */
 import { defineStore } from "pinia";
 

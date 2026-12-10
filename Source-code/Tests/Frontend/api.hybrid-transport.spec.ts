@@ -276,20 +276,48 @@ describe("refresh on 401 routes by transport", () => {
     expect(calls.filter((c) => c.key === "GET /api/thing")).toHaveLength(1);
   });
 
-  // Known gap, documented in §13 "Reload gap": after a page reload a cookie
-  // session has nothing in sessionStorage, so `transport` restarts as null
-  // and a 401 never reaches /cookie/refresh even though the refresh cookie
-  // is still valid. `it.fails` passes while the gap exists and will start
-  // failing the day it's fixed — at which point drop `.fails`.
-  it.fails("after a reload, a cookie session still refreshes through /cookie/refresh", async () => {
+  // §13 "Reload gap", fixed: after a page reload a cookie session has
+  // nothing in sessionStorage, so `transport` restarts as `null` — that
+  // must not be treated as "no session" the way it legitimately is for
+  // bearer. `tryRefresh` now routes a `null` transport to
+  // `tryCookieRefresh` instead of giving up before ever asking the
+  // server. This was `it.fails` while the gap existed; it now asserts
+  // for real.
+  it("after a reload, a cookie session still refreshes through /cookie/refresh", async () => {
     serve({
       "GET /api/thing": [() => json({}, 401), () => json({ ok: true })],
       "POST /api/identity/cookie/refresh": () => noContent(),
     });
     const { client } = await load(); // fresh module = reloaded page, empty sessionStorage
 
-    await client.apiRequest("/api/thing").catch(() => undefined); // judge by the calls, not the throw
-    expect(calls.map((c) => c.key)).toContain("POST /api/identity/cookie/refresh");
+    const res = await client.apiRequest("/api/thing");
+
+    expect(await res.json()).toEqual({ ok: true });
+    expect(calls.map((c) => c.key)).toEqual([
+      "GET /api/thing",
+      "POST /api/identity/cookie/refresh",
+      "GET /api/thing",
+    ]);
+    expect(client.getTransport()).toBe("cookie"); // learned from the response, not assumed beforehand
+  });
+
+  // Same gap, "both" half: the in-memory bearer proof is also gone after
+  // a reload, not just the `transport` label. `tryCookieRefresh` must
+  // recover it from the response body (`access_token`) rather than from
+  // a `transport === "both"` check it has no way to pass post-reload.
+  it("after a reload, a 'both' session recovers its bearer proof through /cookie/refresh", async () => {
+    serve({
+      "GET /api/thing": [() => json({}, 401), () => json({ ok: true })],
+      "POST /api/identity/cookie/refresh": () => json({ access_token: "proof-recovered" }),
+    });
+    const { client } = await load(); // fresh module = reloaded page, no transport, no proof in memory
+
+    await client.apiRequest("/api/thing");
+
+    expect(client.getTransport()).toBe("both");
+    expect(client.getAuthToken()).toBe("proof-recovered");
+    expect(header(calls[2].init, "Authorization")).toBe("Bearer proof-recovered");
+    expect(sessionStorage.getItem("reflexive_access_token")).toBeNull(); // still memory-only
   });
 });
 

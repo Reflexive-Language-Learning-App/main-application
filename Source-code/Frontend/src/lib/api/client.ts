@@ -17,11 +17,11 @@
  * so a page reload within the same tab doesn't immediately require
  * re-login — they are still the same opaque, DB-backed, revocable
  * tokens Stage 1 (access) and §12 (refresh, `tokens.py`) built, not
- * JWTs, and `store/auth.ts`'s own note about `status` resetting on
- * reload still applies equally here (there is no `users/me` yet to
- * revalidate the restored access token against — Stage 6, "queued").
- * `sessionStorage` (not `localStorage`) so neither token outlives the
- * browser tab/window.
+ * JWTs. `sessionStorage` (not `localStorage`) so neither token outlives
+ * the browser tab/window — this is bearer-only; §13's cookie and "both"
+ * sessions hold nothing here by design (see the hybrid note below and
+ * `tryCookieRefresh`'s doc comment for how those two recover after a
+ * reload without it).
  *
  * On a 401, `apiRequest` itself tries one `/api/identity/refresh`
  * (§12, `tokens.consume_and_rotate`) before giving up — this is the
@@ -199,17 +199,33 @@ async function doFetch(path: string, init: ApiRequestOptions): Promise<Response>
   });
 }
 
-/** One `/api/identity/refresh` attempt. Returns `true` and updates both
- * stored tokens on success; on any failure (no refresh token held,
- * network error, or the 401 `REFRESH_TOKEN_INVALID` `routes.py` raises
- * for "unknown, reused, expired, or revoked" — `tokens.py`'s
+/** One refresh attempt, dispatched by transport. Reload gap (`Identity &
+ * Auth — Initial Implementation on fastapi-users.md`, §13), fixed here:
+ * `cookie` and `both` sessions keep no evidence in `sessionStorage`, so a
+ * fresh page load always restarts `transport` as `null` — that is *not*
+ * proof there's no session the way a missing `refreshToken` is for
+ * bearer, only proof this tab hasn't learned the answer yet. So `null`
+ * (like `"cookie"` and `"both"`) is routed to `tryCookieRefresh`, which
+ * self-describes from the response instead of trusting a guess reload
+ * just erased. Only `"bearer"` short-circuits on `refreshToken`, because
+ * that evidence does survive a reload (`sessionStorage`). */
+async function tryRefresh(): Promise<boolean> {
+  if (transport === "bearer") {
+    if (!refreshToken) return false;
+    return tryBearerRefresh();
+  }
+  return tryCookieRefresh();
+}
+
+/** Returns `true` and updates both stored tokens on success; on any
+ * failure (no refresh token held, network error, or the 401
+ * `REFRESH_TOKEN_INVALID` `routes.py` raises for "unknown, reused,
+ * expired, or revoked" — `tokens.py`'s
  * `RefreshTokenInvalid`/`RefreshTokenReused`) it clears both tokens and
  * returns `false`, since none of those leave anything left to retry
  * with.
  */
-async function tryRefresh(): Promise<boolean> {
-  if (transport === "cookie" || transport === "both") return tryCookieRefresh();
-  if (!refreshToken) return false;
+async function tryBearerRefresh(): Promise<boolean> {
   try {
     const response = await doFetch("/api/identity/refresh", {
       method: "POST",
@@ -234,8 +250,14 @@ async function tryRefresh(): Promise<boolean> {
 }
 
 /** Cookie / "both" refresh: the refresh token is an `HttpOnly` cookie, so
- * there is nothing to send. In "both" mode the response carries the new
- * bearer half, which replaces the old one in memory. */
+ * there is nothing client-side to send — and, unlike bearer, nothing
+ * client-side needed to decide whether it's worth trying (see
+ * `tryRefresh` above). Which kind of session this was is read back off
+ * the response itself, the same way `session.py`'s `cookie_refresh`
+ * route reads it off the refresh token's own prefix rather than
+ * anything the caller claims: a `204` is a plain cookie session; a body
+ * with `access_token` is a bound ("both") session handing back the
+ * bearer half a reload wipes from memory. */
 async function tryCookieRefresh(): Promise<boolean> {
   try {
     const response = await doFetch("/api/identity/cookie/refresh", {
@@ -246,10 +268,15 @@ async function tryCookieRefresh(): Promise<boolean> {
       clearTokens();
       return false;
     }
-    if (transport === "both") {
-      const body = (await response.json()) as { access_token: string };
-      setAuthToken(body.access_token, false);
+    if (response.status !== 204) {
+      const body = (await response.json()) as { access_token?: string };
+      if (body.access_token) {
+        setAuthToken(body.access_token, false);
+        setTransport("both");
+        return true;
+      }
     }
+    setTransport("cookie");
     return true;
   } catch {
     return false; // same reasoning as the bearer refresh above

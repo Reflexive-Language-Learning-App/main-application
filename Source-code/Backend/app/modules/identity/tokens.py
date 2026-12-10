@@ -115,7 +115,7 @@ class RotationResult:
 
 
 async def issue_refresh_family(
-    session: AsyncSession, user_id: uuid.UUID, access_token_raw: str
+    session: AsyncSession, user_id: uuid.UUID, access_token_raw: str, *, prefix: str = ""
 ) -> str:
     """First refresh token of a new login — starts a new `family_id`.
 
@@ -125,7 +125,7 @@ async def issue_refresh_family(
     token — without the frontend also having to send the refresh token
     on logout.
     """
-    raw = _raw_token()
+    raw = prefix + _raw_token()
     now = datetime.now(timezone.utc)
     row = RefreshToken(
         token=hash_token(raw),
@@ -196,14 +196,18 @@ async def consume_and_rotate(session: AsyncSession, raw_refresh_token: str) -> R
 
 
 async def issue_rotation(
-    session: AsyncSession, rotation: RotationResult, access_token_raw: str
+    session: AsyncSession,
+    rotation: RotationResult,
+    access_token_raw: str,
+    *,
+    prefix: str = "",
 ) -> str:
     """The next link in `rotation.family_id`'s chain — see
     `consume_and_rotate`'s docstring for why this is a second call.
     `family_expires_at` is copied forward unchanged, never extended
     (RFC 9700 §4.14.2's third MUST, restated in `models.py`).
     """
-    raw = _raw_token()
+    raw = prefix + _raw_token()
     row = RefreshToken(
         token=hash_token(raw),
         family_id=rotation.family_id,

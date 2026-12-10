@@ -32,6 +32,24 @@
  * under normal use. `skipAuthRetry` breaks the recursion for the
  * refresh call itself and for the one retry already taken.
  */
+/**
+ * **Hybrid (2026-12-11, §13):** cookie is the default transport again,
+ * bearer is the fallback, and "both" is the Settings toggle.
+ *
+ * - `cookie`: nothing in JS at all — the tokens are `HttpOnly` cookies the
+ *   browser attaches itself (hence `credentials: "include"` is back).
+ * - `bearer`: exactly the §12 behaviour above, used only when the browser
+ *   blocks cross-site cookies (`identity.ts` finds out by actually trying).
+ * - `both`: the cookie *and* a derived bearer value, which is kept in
+ *   memory only — deliberately not in `sessionStorage` — so the one thing
+ *   injected JS can read is a short-lived value that is useless without
+ *   the cookie it can't read.
+ *
+ * `transport` is what tells `tryRefresh` which refresh route to use; it is
+ * `null` when there is no session (nothing to refresh).
+ */
+export type SessionTransport = "cookie" | "both" | "bearer";
+
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? "http://localhost:8000";
 
 const TOKEN_STORAGE_KEY = "reflexive_access_token";
@@ -62,10 +80,43 @@ function writeStorage(key: string, value: string | null): void {
 
 let authToken: string | null = readStorage(TOKEN_STORAGE_KEY);
 let refreshToken: string | null = readStorage(REFRESH_TOKEN_STORAGE_KEY);
+// A bearer session restored from `sessionStorage` after a reload is the
+// only kind that can survive one; cookie/both sessions have nothing here.
+let transport: SessionTransport | null = authToken || refreshToken ? "bearer" : null;
 
-export function setAuthToken(token: string | null): void {
+export function getTransport(): SessionTransport | null {
+  return transport;
+}
+
+export function setTransport(next: SessionTransport | null): void {
+  transport = next;
+}
+
+/** `persist: false` keeps the token in memory only (the "both" bearer half). */
+export function setAuthToken(token: string | null, persist = true): void {
   authToken = token;
-  writeStorage(TOKEN_STORAGE_KEY, token);
+  writeStorage(TOKEN_STORAGE_KEY, persist ? token : null);
+}
+
+// The "extra security" (use both) choice. Per-browser, like the cookie
+// capability it depends on; it is a preference, not a credential.
+const USE_BOTH_KEY = "reflexive_use_both";
+
+export function getUseBothPreference(): boolean {
+  try {
+    return localStorage.getItem(USE_BOTH_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+export function setUseBothPreference(enabled: boolean): void {
+  try {
+    if (enabled) localStorage.setItem(USE_BOTH_KEY, "1");
+    else localStorage.removeItem(USE_BOTH_KEY);
+  } catch {
+    // Same reasoning as `writeStorage`: the in-memory session still works.
+  }
 }
 
 export function getAuthToken(): string | null {
@@ -88,6 +139,7 @@ export function getRefreshToken(): string | null {
 export function clearTokens(): void {
   setAuthToken(null);
   setRefreshToken(null);
+  transport = null;
 }
 
 export class ApiError extends Error {
@@ -136,9 +188,9 @@ async function doFetch(path: string, init: ApiRequestOptions): Promise<Response>
   const isFormBody = init.body instanceof URLSearchParams;
   return fetch(`${API_BASE_URL}${path}`, {
     ...init,
-    // No cookie to carry, so `credentials: "include"` has nothing to do
-    // for this backend anymore — left out entirely rather than kept as
-    // a no-op, so nothing here still implies a cookie-based session.
+    // Back (§13): cookie and "both" sessions ride on it. Harmless for a
+    // bearer session — there is simply no cookie to send.
+    credentials: "include",
     headers: {
       ...(init.body && !isFormBody ? { "Content-Type": "application/json" } : {}),
       ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}),
@@ -156,6 +208,7 @@ async function doFetch(path: string, init: ApiRequestOptions): Promise<Response>
  * with.
  */
 async function tryRefresh(): Promise<boolean> {
+  if (transport === "cookie" || transport === "both") return tryCookieRefresh();
   if (!refreshToken) return false;
   try {
     const response = await doFetch("/api/identity/refresh", {
@@ -177,6 +230,29 @@ async function tryRefresh(): Promise<boolean> {
     // be valid; the caller's original request (also just failed, or
     // about to) is the more useful error to surface than this one.
     return false;
+  }
+}
+
+/** Cookie / "both" refresh: the refresh token is an `HttpOnly` cookie, so
+ * there is nothing to send. In "both" mode the response carries the new
+ * bearer half, which replaces the old one in memory. */
+async function tryCookieRefresh(): Promise<boolean> {
+  try {
+    const response = await doFetch("/api/identity/cookie/refresh", {
+      method: "POST",
+      skipAuthRetry: true,
+    });
+    if (!response.ok) {
+      clearTokens();
+      return false;
+    }
+    if (transport === "both") {
+      const body = (await response.json()) as { access_token: string };
+      setAuthToken(body.access_token, false);
+    }
+    return true;
+  } catch {
+    return false; // same reasoning as the bearer refresh above
   }
 }
 

@@ -192,3 +192,33 @@ The reference template's backend was cloned and read against this doc (frontend 
 - **Not adopted:** its session model (stateless HS256 JWT, 8 days, no logout or revocation) and its reset token (email + expiry only, not tied to the current password, so reusable until it expires). §3 and §7 use `fastapi-users`' database sessions and password-fingerprinted reset token instead.
 - **Taken from it:** the account-lifecycle shape (`/users/me` update, deactivate/delete, rejecting a duplicate email on update with a 409), added as Stage 6.
 - **Absent from it entirely:** email verification, rate limiting, CSRF handling, OAuth and guest mode — nothing in the template backs those parts of this doc.
+
+## 12. Session Transport: Cookie → Bearer (2026-12-10)
+
+> *Reconstructed from the code comments (`auth.py`, `tokens.py`, `client.ts`), which cite this section by number — the section itself was never written into this doc when the bearer commits landed. Correct anything here that misstates the decision.*
+
+WebKit's Intelligent Tracking Prevention blocks all third-party cookies unconditionally, with no exception for `SameSite=None; Secure`, so no cookie-flag combination keeps a cross-site session alive in Safari (Stage 2's E2E skips WebKit for this reason). The session moved to an `Authorization: Bearer` header. Unchanged: the opaque, hashed, DB-backed, revocable token (§3). Added: a 15-minute access token plus a rotating refresh token with reuse detection and a fixed 14-day family expiry (`tokens.py`, `RefreshToken`). Residual risk, flagged in `tokens.py`: both tokens are readable by injected JS.
+
+## 13. Hybrid Transport: Cookie Default, Bearer Fallback, "Both" Toggle (2026-12-11)
+
+**Why.** Cookies are the stronger default where they work — an `HttpOnly` token cannot be read or exfiltrated by injected JS, which closes §12's residual risk. Bearer stays as the fallback because it is the only thing that works in Safari.
+
+**Modes** (same token table, same rotation/revocation in all three):
+
+| Mode | Credential | When |
+|---|---|---|
+| `cookie` | `HttpOnly` access + refresh cookies; JS holds nothing | default, if the browser keeps cross-site cookies |
+| `bearer` | §12 header scheme, unchanged | fallback when it doesn't |
+| `both` | the cookie **and** a bearer value, both required | Settings → "Use both cookie and bearer token" |
+
+**Detecting the fallback.** `POST` then `GET /api/identity/session/cookie-probe` sets a throwaway cookie and asks whether it came back — an actual round trip, not user-agent sniffing, and it creates no session, so a "no" leaves nothing behind. Login uses the cookie route only if the probe passes.
+
+**`both`.** The bearer half is `HMAC(SECRET_KEY, cookie token)` — derived, not stored, so no migration. One-way: a bearer lifted by XSS reveals nothing about the cookie, and the cookie alone (e.g. a forged cross-site request) cannot supply the header. The refresh token stays an `HttpOnly` cookie, and the bearer half lives in memory only (never `sessionStorage`).
+
+**Downgrade guard.** All backends read one table, so a `both` token would otherwise authenticate on the plain cookie backend and skip the bearer half. `both` tokens carry a `b.` prefix (part of the hashed value) that the plain strategies refuse; the bearer `/refresh` route refuses a `b.` refresh token without consuming it.
+
+**New routes** (`session.py`): `POST /cookie/login`, `POST /cookie/refresh`, `GET|POST /session/cookie-probe`, `GET /session` (who/which transport), `POST /session/transport` (`cookie` | `both`; mints the new session before revoking the old). Existing `/login`, `/refresh`, `/logout` contracts are unchanged; `/logout` now also clears cookies. The Stage 4 `verify-email/*` routes and `current_verified_user`, deleted by accident in `8d356c8`, are restored from `8d92e62`.
+
+**What this does not do.** It does not stop a script running *in* the page from making requests while it runs, and does not help against a stolen password. Rotating `SECRET_KEY` invalidates `both` sessions only.
+
+**Known limits / open.** The toggle is remembered per browser (`localStorage`), not per account — a per-account setting needs `users/me` (Stage 6). The refresh route is still not rate-limited. Not yet exercised in a real cross-site browser run (the Stage 2 E2E harness would be the place).

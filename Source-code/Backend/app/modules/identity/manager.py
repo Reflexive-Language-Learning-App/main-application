@@ -176,7 +176,9 @@ class UserManager(UUIDIDMixin, BaseUserManager[User, UUID]):
         caller that does, rather than letting a `None.body` access
         throw somewhere unrelated to what actually went wrong.
         """
-        if response is None:
+        # Cookie logins (`session.py`) build their own refresh cookie and
+        # hand over a body-less 204 — nothing for this hook to splice into.
+        if response is None or not response.body:
             return
 
         body: dict[str, str] = json.loads(bytes(response.body))

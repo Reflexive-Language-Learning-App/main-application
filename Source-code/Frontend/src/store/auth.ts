@@ -17,22 +17,29 @@
 import { defineStore } from "pinia";
 
 import * as identityApi from "@/lib/api/identity";
+import { getTransport, setUseBothPreference, type SessionTransport } from "@/lib/api/client";
 
 type AuthStatus = "unknown" | "authenticated" | "unauthenticated";
 
 interface AuthState {
   status: AuthStatus;
   email: string | null;
+  /** Which transport the live session actually uses (§13). Read back from
+   * `client.ts` after login/switch rather than assumed, because `login()`
+   * falls back to bearer on its own when cookies are unavailable. */
+  transport: SessionTransport | null;
 }
 
 export const useAuthStore = defineStore("auth", {
   state: (): AuthState => ({
     status: "unknown",
     email: null,
+    transport: null,
   }),
 
   getters: {
     isAuthenticated: (state) => state.status === "authenticated",
+    usesBoth: (state) => state.transport === "both",
   },
 
   actions: {
@@ -40,6 +47,7 @@ export const useAuthStore = defineStore("auth", {
       await identityApi.login(email, password);
       this.status = "authenticated";
       this.email = email;
+      this.transport = getTransport();
     },
 
     async register(email: string, password: string) {
@@ -58,7 +66,23 @@ export const useAuthStore = defineStore("auth", {
         // staying in "authenticated" locally is the right fallback.
         this.status = "unauthenticated";
         this.email = null;
+        this.transport = null;
       }
+    },
+
+    /** Can this browser hold a cross-site cookie? Settings uses it to
+     * disable the toggle (with a reason) instead of letting it fail. */
+    checkCookieSupport(): Promise<boolean> {
+      return identityApi.cookiesAvailable();
+    },
+
+    /** The "use both" toggle. Remembers the choice per browser so the next
+     * login starts in the same mode; throws (leaving state untouched) if
+     * the switch fails, e.g. `COOKIES_UNAVAILABLE`. */
+    async setUseBoth(enabled: boolean) {
+      await identityApi.switchTransport(enabled ? "both" : "cookie");
+      setUseBothPreference(enabled);
+      this.transport = getTransport();
     },
   },
 });

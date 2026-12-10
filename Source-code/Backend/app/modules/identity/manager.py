@@ -13,13 +13,35 @@ through Stage 1 — `BaseUserManager.validate_password` is called from
 `create()` (register) and from `_update()` whenever `password` is in the
 update dict (password change / `reset_password()`), so one override
 here covers all three call sites, not just registration.
+
+Stage 4 (doc §7, §9 #8; `email-verification.md`): email verification.
+`request_verify()`/`verify()` are the library's own stateless-JWT
+mechanism (doc §7 "Accept default for V1" row) — not `email-
+verification.md` §4's custom magic-code design, which was written
+against a hand-rolled flow this project isn't building. The three hooks
+below (`on_after_register`, `on_after_request_verify`, `on_after_verify`)
+are all no-ops in `BaseUserManager`; overriding them is the entire
+Stage 4 surface on the manager side:
+
+- `on_after_register` calls `request_verify()` itself so a new
+  email/password account gets its first verification token the moment
+  it's created (`email-verification.md`'s header: "registration.md
+  triggers the initial verification send") — `fastapi-users` does not
+  do this automatically; the base register router only creates the
+  user.
+- `on_after_request_verify` / `on_after_verify` are the delivery point.
+  Open item #8 (doc §9): no email provider is chosen yet, so both log
+  the token/outcome via the standard `logging` module instead of
+  sending real email — loud enough to read in a dev console, and
+  `caplog`-testable, without `print()`.
 """
 
+import logging
 from typing import TYPE_CHECKING
 from uuid import UUID
 
 import zxcvbn
-from fastapi import Depends
+from fastapi import Depends, Request
 from fastapi_users import BaseUserManager, UUIDIDMixin, exceptions, models, schemas
 from fastapi_users_db_sqlalchemy import SQLAlchemyUserDatabase
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -32,6 +54,8 @@ if TYPE_CHECKING:
     from fastapi_users_db_sqlalchemy import SQLAlchemyUserDatabase as UserDB
 
 settings = get_settings()
+
+logger = logging.getLogger("app.identity.email")
 
 # registration.md §4: score-based (zxcvbn), not rule-based — "Passw0rd!"
 # satisfies any fixed rule set and cracks in seconds; a long plain-English
@@ -77,6 +101,44 @@ class UserManager(UUIDIDMixin, BaseUserManager[User, UUID]):
             raise exceptions.InvalidPasswordException(
                 reason="That password is too easy to guess. Try a longer, less common phrase."
             )
+
+    async def on_after_register(
+        self, user: User, request: Request | None = None
+    ) -> None:
+        """Send the first verification token immediately on sign-up.
+
+        `email-verification.md`'s header names `registration.md` as the
+        trigger for the initial send; `fastapi-users`' own register
+        router never calls `request_verify()` on its own, so without
+        this override a freshly-registered account would sit unverified
+        with no token ever issued until the user separately hits
+        `verify-email/send`.
+        """
+        await self.request_verify(user, request)
+
+    async def on_after_request_verify(
+        self, user: User, token: str, request: Request | None = None
+    ) -> None:
+        """Delivery point for the verification token (doc §9 #8).
+
+        No email provider is chosen yet — log it instead of sending
+        real email so Stage 4 (and Stage 5's password reset) can be
+        built and tested now. Replace this body, not its call site,
+        once a provider (SMTP/Resend/etc.) is picked; the token/url
+        shape downstream does not change.
+        """
+        logger.info(
+            "verification email (console-log stand-in, open item #8): "
+            "to=%s token=%s",
+            user.email,
+            token,
+        )
+
+    async def on_after_verify(self, user: User, request: Request | None = None) -> None:
+        """Confirms the flip for the dev console; no email is sent on
+        success per the wire contract (`email-verification.md` §6 only
+        documents a `200` response, not a follow-up notification)."""
+        logger.info("email verified: user_id=%s email=%s", user.id, user.email)
 
 
 async def get_user_manager(user_db: "UserDB" = Depends(get_user_db)):

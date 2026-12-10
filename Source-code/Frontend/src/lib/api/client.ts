@@ -12,46 +12,82 @@
  * because it isn't an ambient credential the browser is deciding whether
  * to carry.
  *
- * The token itself is held in a module-level variable here (set by
- * `store/auth.ts` after login/register-then-login, cleared on logout)
- * and persisted to `sessionStorage` only so a page reload within the
- * same tab doesn't immediately require re-login — it is still the same
- * opaque, DB-backed, revocable token Stage 1 built (`auth.py`), not a
- * JWT, and `store/auth.ts`'s own note about `status` resetting on
+ * Both halves of the pair (`identity.ts`'s `login`/`refresh`) are held
+ * in module-level variables here and persisted to `sessionStorage` only
+ * so a page reload within the same tab doesn't immediately require
+ * re-login — they are still the same opaque, DB-backed, revocable
+ * tokens Stage 1 (access) and §12 (refresh, `tokens.py`) built, not
+ * JWTs, and `store/auth.ts`'s own note about `status` resetting on
  * reload still applies equally here (there is no `users/me` yet to
- * revalidate the restored token against — Stage 6, "queued").
- * `sessionStorage` (not `localStorage`) so the token does not outlive
- * the browser tab/window.
+ * revalidate the restored access token against — Stage 6, "queued").
+ * `sessionStorage` (not `localStorage`) so neither token outlives the
+ * browser tab/window.
+ *
+ * On a 401, `apiRequest` itself tries one `/api/identity/refresh`
+ * (§12, `tokens.consume_and_rotate`) before giving up — this is the
+ * client-side half of the rotation contract the backend enforces: the
+ * refresh token is single-use, so a silent retry here (rather than
+ * pushing that onto every caller) is what makes a short, 15-minute
+ * access-token lifetime (`auth.py`) invisible to the rest of the app
+ * under normal use. `skipAuthRetry` breaks the recursion for the
+ * refresh call itself and for the one retry already taken.
  */
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? "http://localhost:8000";
 
 const TOKEN_STORAGE_KEY = "reflexive_access_token";
+const REFRESH_TOKEN_STORAGE_KEY = "reflexive_refresh_token";
 
-let authToken: string | null = null;
-try {
-  authToken = sessionStorage.getItem(TOKEN_STORAGE_KEY);
-} catch {
-  // Storage can throw in locked-down contexts (private browsing in some
-  // engines, sandboxed iframes). Falling back to in-memory-only for the
-  // session is strictly better than letting that throw break the app.
-  authToken = null;
+function readStorage(key: string): string | null {
+  try {
+    return sessionStorage.getItem(key);
+  } catch {
+    // Storage can throw in locked-down contexts (private browsing in some
+    // engines, sandboxed iframes). Falling back to in-memory-only for the
+    // session is strictly better than letting that throw break the app.
+    return null;
+  }
 }
 
-export function setAuthToken(token: string | null): void {
-  authToken = token;
+function writeStorage(key: string, value: string | null): void {
   try {
-    if (token) {
-      sessionStorage.setItem(TOKEN_STORAGE_KEY, token);
+    if (value) {
+      sessionStorage.setItem(key, value);
     } else {
-      sessionStorage.removeItem(TOKEN_STORAGE_KEY);
+      sessionStorage.removeItem(key);
     }
   } catch {
     // Same reasoning as above — the in-memory copy is still set either way.
   }
 }
 
+let authToken: string | null = readStorage(TOKEN_STORAGE_KEY);
+let refreshToken: string | null = readStorage(REFRESH_TOKEN_STORAGE_KEY);
+
+export function setAuthToken(token: string | null): void {
+  authToken = token;
+  writeStorage(TOKEN_STORAGE_KEY, token);
+}
+
 export function getAuthToken(): string | null {
   return authToken;
+}
+
+export function setRefreshToken(token: string | null): void {
+  refreshToken = token;
+  writeStorage(REFRESH_TOKEN_STORAGE_KEY, token);
+}
+
+export function getRefreshToken(): string | null {
+  return refreshToken;
+}
+
+/** Drops both halves of the pair — logout, or a refresh that itself
+ * came back invalid (the refresh token was reused/expired/revoked;
+ * see `tokens.py`'s `RefreshTokenInvalid`), leaves nothing to retry
+ * with. */
+export function clearTokens(): void {
+  setAuthToken(null);
+  setRefreshToken(null);
 }
 
 export class ApiError extends Error {
@@ -87,9 +123,18 @@ async function readErrorCode(response: Response): Promise<string | null> {
   return null;
 }
 
-export async function apiRequest(path: string, init: RequestInit = {}): Promise<Response> {
+interface ApiRequestOptions extends RequestInit {
+  /** Set on the `/api/identity/refresh` call itself, and on the one
+   * retry `apiRequest` takes after a successful refresh — without
+   * this, a refresh token that's *also* stale (or a second 401 right
+   * after rotating) would recurse into `tryRefresh` again instead of
+   * surfacing the real 401 to the caller. */
+  skipAuthRetry?: boolean;
+}
+
+async function doFetch(path: string, init: ApiRequestOptions): Promise<Response> {
   const isFormBody = init.body instanceof URLSearchParams;
-  const response = await fetch(`${API_BASE_URL}${path}`, {
+  return fetch(`${API_BASE_URL}${path}`, {
     ...init,
     // No cookie to carry, so `credentials: "include"` has nothing to do
     // for this backend anymore — left out entirely rather than kept as
@@ -100,6 +145,50 @@ export async function apiRequest(path: string, init: RequestInit = {}): Promise<
       ...init.headers,
     },
   });
+}
+
+/** One `/api/identity/refresh` attempt. Returns `true` and updates both
+ * stored tokens on success; on any failure (no refresh token held,
+ * network error, or the 401 `REFRESH_TOKEN_INVALID` `routes.py` raises
+ * for "unknown, reused, expired, or revoked" — `tokens.py`'s
+ * `RefreshTokenInvalid`/`RefreshTokenReused`) it clears both tokens and
+ * returns `false`, since none of those leave anything left to retry
+ * with.
+ */
+async function tryRefresh(): Promise<boolean> {
+  if (!refreshToken) return false;
+  try {
+    const response = await doFetch("/api/identity/refresh", {
+      method: "POST",
+      body: JSON.stringify({ refresh_token: refreshToken }),
+      skipAuthRetry: true,
+    });
+    if (!response.ok) {
+      clearTokens();
+      return false;
+    }
+    const pair = (await response.json()) as { access_token: string; refresh_token: string };
+    setAuthToken(pair.access_token);
+    setRefreshToken(pair.refresh_token);
+    return true;
+  } catch {
+    // Network failure mid-refresh — nothing rotated server-side for a
+    // request that never completed, so the existing pair would still
+    // be valid; the caller's original request (also just failed, or
+    // about to) is the more useful error to surface than this one.
+    return false;
+  }
+}
+
+export async function apiRequest(path: string, init: ApiRequestOptions = {}): Promise<Response> {
+  const response = await doFetch(path, init);
+
+  if (response.status === 401 && !init.skipAuthRetry) {
+    const refreshed = await tryRefresh();
+    if (refreshed) {
+      return apiRequest(path, { ...init, skipAuthRetry: true });
+    }
+  }
 
   if (!response.ok) {
     throw new ApiError(response.status, await readErrorCode(response));

@@ -16,7 +16,7 @@
  * digit-code UI — these functions and the views that call them follow
  * that settled deviation, not the superseded proposal.
  */
-import { apiRequest } from "./client";
+import { apiRequest, clearTokens, setAuthToken, setRefreshToken } from "./client";
 
 export interface AuthUser {
   id: string;
@@ -35,13 +35,33 @@ export async function register(email: string, password: string): Promise<AuthUse
 // fastapi-users' get_auth_router expects OAuth2PasswordRequestForm —
 // form-urlencoded `username`/`password`, not a JSON body. `username` is
 // the form field name the library uses even though the value is an email.
+//
+// §12 (2026-12-10): the response body is now `{"access_token",
+// "refresh_token", "token_type"}` (`routes.py`/`manager.py`), not an
+// empty `204`. Both halves have to be captured here and handed to
+// `client.ts` — this was the one step the bearer-token migration
+// missed: without it, every request after login still carries no
+// `Authorization` header at all, because nothing ever told `client.ts`
+// what the token was.
 export async function login(email: string, password: string): Promise<void> {
   const body = new URLSearchParams({ username: email, password });
-  await apiRequest("/api/identity/login", { method: "POST", body });
+  const response = await apiRequest("/api/identity/login", { method: "POST", body });
+  const pair = (await response.json()) as { access_token: string; refresh_token: string };
+  setAuthToken(pair.access_token);
+  setRefreshToken(pair.refresh_token);
 }
 
 export async function logout(): Promise<void> {
-  await apiRequest("/api/identity/logout", { method: "POST" });
+  try {
+    await apiRequest("/api/identity/logout", { method: "POST" });
+  } finally {
+    // Same reasoning as `store/auth.ts`'s own `finally`: an access
+    // token that's already dead server-side (or a request that failed
+    // outright) still shouldn't be kept client-side — there's no path
+    // where holding onto either token locally after this call is the
+    // right fallback.
+    clearTokens();
+  }
 }
 
 // --- Not live yet (Stage 5, "queued") ---

@@ -5,13 +5,11 @@
  * `Documentation/Implementation/Identity & Auth — Initial Implementation
  * on fastapi-users.md` is the only stage marked "done" as of this build.
  *
- * `requestPasswordReset`, `confirmPasswordReset`, and `confirmVerifyEmail`
- * call the paths §5's wire-contract table commits the backend to, but
- * those routers aren't mounted yet (Stages 4–5, "queued") — calling them
- * today 404s. They're written now, against that committed contract, so
- * the views below don't need to change once those stages ship. Per §7
- * ("Known Deviations"), both reset and verify will use a stateless,
- * single-use *link token* (fastapi-users' default), not the original
+ * `requestPasswordReset`, `confirmPasswordReset` (Stage 5) and
+ * `confirmVerifyEmail` (Stage 4) are live too, on the paths §5's
+ * wire-contract table commits the backend to. Per §7 ("Known
+ * Deviations"), both reset and verify use a stateless, single-use *link
+ * token* (fastapi-users' default), not the original
  * `password-reset.md`/`email-verification.md` proposal's separate
  * digit-code UI — these functions and the views that call them follow
  * that settled deviation, not the superseded proposal.
@@ -141,7 +139,7 @@ export async function logout(): Promise<void> {
   }
 }
 
-// --- Not live yet (Stage 5, "queued") ---
+// --- Stage 5 (live 2026-12-11): request → 202 always; confirm → 204 ---
 
 export async function requestPasswordReset(email: string): Promise<void> {
   await apiRequest("/api/identity/password-reset/request", {

@@ -35,6 +35,22 @@ Stage 4 surface on the manager side:
   sending real email — loud enough to read in a dev console, and
   `caplog`-testable, without `print()`.
 
+Stage 5 (doc §7, §9 #8; `password-reset.md`): password reset. Same
+shape as Stage 4 — the library's own stateless-JWT `forgot_password()`/
+`reset_password()` (doc §7 "Accept default for V1"), with three hooks:
+
+- `on_after_forgot_password` is the delivery point: the same console-
+  log stand-in as verification (open item #8), on the same logger.
+- `on_after_reset_password` revokes every session the user has
+  (`tokens.revoke_all_sessions_for_user`) — doc §7's "Sessions after
+  password reset/change" row. The library never touches the token
+  tables itself.
+- `on_after_update` does the same when `password` is in the update
+  dict. Nothing calls `update()` yet (`users/me` is Stage 6); it is
+  here so the rule exists before that route does. Note it ends the
+  caller's own session too — whether a self-service password change
+  should keep the current session is a Stage 6 decision.
+
 §12 (updated 2026-12-10): `on_after_login` mints the refresh half of
 the access+refresh pair (`tokens.py`) and splices it into the response
 `BearerTransport.get_login_response` already built, rather than a
@@ -88,8 +104,9 @@ async def get_user_db(session: AsyncSession = Depends(get_async_session)):
 
 
 class UserManager(UUIDIDMixin, BaseUserManager[User, UUID]):
-    # Unused until Stage 4/5 (email verification, password reset) — the
-    # base class requires these attributes regardless (doc §9, top note).
+    # Stage 4 (verification) and Stage 5 (reset) tokens. Separate JWT
+    # audiences keep one kind from being accepted as the other. Reset
+    # tokens live 1 hour (library default, `password-reset.md`).
     reset_password_token_secret = settings.secret_key
     verification_token_secret = settings.secret_key
 
@@ -151,6 +168,33 @@ class UserManager(UUIDIDMixin, BaseUserManager[User, UUID]):
         success per the wire contract (`email-verification.md` §6 only
         documents a `200` response, not a follow-up notification)."""
         logger.info("email verified: user_id=%s email=%s", user.id, user.email)
+
+    async def on_after_forgot_password(
+        self, user: User, token: str, request: Request | None = None
+    ) -> None:
+        """Delivery point for the reset token (doc §9 #8) — console-log
+        stand-in, same logger and format as `on_after_request_verify`, so
+        swapping in a real provider is one change for both emails."""
+        logger.info(
+            "password reset email (console-log stand-in, open item #8): "
+            "to=%s token=%s",
+            user.email,
+            token,
+        )
+
+    async def on_after_reset_password(
+        self, user: User, request: Request | None = None
+    ) -> None:
+        session: AsyncSession = self.user_db.session  # type: ignore[attr-defined]
+        await tokens.revoke_all_sessions_for_user(session, user.id)
+        logger.info("password reset: user_id=%s email=%s, all sessions revoked", user.id, user.email)
+
+    async def on_after_update(
+        self, user: User, update_dict: dict, request: Request | None = None
+    ) -> None:
+        if "password" in update_dict:
+            session: AsyncSession = self.user_db.session  # type: ignore[attr-defined]
+            await tokens.revoke_all_sessions_for_user(session, user.id)
 
     async def on_after_login(
         self,

@@ -60,7 +60,7 @@ import uuid
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 
-from sqlalchemy import select, update
+from sqlalchemy import delete, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 # `hash_token` lives in `auth.py`; this module depends on that one,
@@ -70,7 +70,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 # was a circular import. Keeping the dependency one-directional is why
 # that constant moved to `auth.py` instead.
 from app.modules.identity.auth import hash_token
-from app.modules.identity.models import RefreshToken
+from app.modules.identity.models import AccessToken, RefreshToken
 
 # RFC 10017 §6.3.2.3's own worked example uses a family several times
 # the access-token lifetime; 14 days is this app's V1 call (tune against
@@ -240,5 +240,25 @@ async def revoke_family_by_access_token(session: AsyncSession, access_token_raw:
         update(RefreshToken)
         .where(RefreshToken.family_id == family_id, RefreshToken.revoked_at.is_(None))
         .values(revoked_at=datetime.now(timezone.utc))
+    )
+    await session.commit()
+
+
+async def revoke_all_sessions_for_user(session: AsyncSession, user_id: uuid.UUID) -> None:
+    """Stage 5 (doc §7 "Sessions after password reset/change" row): end
+    every session the user has, in every transport.
+
+    Bearer, cookie and "both" sessions all live in the one `AccessToken`
+    table (§13), so one delete covers all three; refresh families are
+    revoked (`revoked_at`), not deleted, for the same reason
+    `consume_and_rotate` keeps rotated rows — a later replay of one of
+    them stays distinguishable from an unknown token.
+    """
+    now = datetime.now(timezone.utc)
+    await session.execute(delete(AccessToken).where(AccessToken.user_id == user_id))
+    await session.execute(
+        update(RefreshToken)
+        .where(RefreshToken.user_id == user_id, RefreshToken.revoked_at.is_(None))
+        .values(revoked_at=now)
     )
     await session.commit()

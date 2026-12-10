@@ -251,3 +251,58 @@ async def current_verified_user(
             detail={"error": "email_not_verified"},
         )
     return user
+
+
+# --- Stage 5: password reset (doc §5 wire contract, §7) --------------------
+# Same pattern as `verify-email/*` above: the library's
+# `get_reset_password_router()` logic, re-mounted under the proposal's
+# paths (`/forgot-password` → `/password-reset/request`,
+# `/reset-password` → `/password-reset/confirm`). Error codes are the
+# library's own, which `ResetPasswordView.vue` already switches on.
+
+
+@router.post(
+    "/password-reset/request",
+    status_code=status.HTTP_202_ACCEPTED,
+    name="reset:forgot_password",
+)
+async def password_reset_request(
+    request: Request,
+    email: EmailStr = Body(..., embed=True),
+    user_manager=Depends(get_user_manager),
+) -> None:
+    try:
+        user = await user_manager.get_by_email(email)
+        await user_manager.forgot_password(user, request)
+    except (exceptions.UserNotExists, exceptions.UserInactive):
+        # Same 202 either way — no enumeration (`password-reset.md` §3).
+        pass
+
+
+@router.post(
+    "/password-reset/confirm",
+    status_code=status.HTTP_204_NO_CONTENT,
+    name="reset:reset_password",
+)
+async def password_reset_confirm(
+    request: Request,
+    token: str = Body(...),
+    password: str = Body(...),
+    user_manager=Depends(get_user_manager),
+) -> None:
+    try:
+        await user_manager.reset_password(token, password, request)
+    except (
+        exceptions.InvalidResetPasswordToken,
+        exceptions.UserNotExists,
+        exceptions.UserInactive,
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=ErrorCode.RESET_PASSWORD_BAD_TOKEN,
+        )
+    except exceptions.InvalidPasswordException as e:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail={"code": ErrorCode.RESET_PASSWORD_INVALID_PASSWORD, "reason": e.reason},
+        )

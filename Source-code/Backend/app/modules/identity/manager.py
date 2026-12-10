@@ -34,20 +34,32 @@ Stage 4 surface on the manager side:
   the token/outcome via the standard `logging` module instead of
   sending real email — loud enough to read in a dev console, and
   `caplog`-testable, without `print()`.
+
+§12 (updated 2026-12-10): `on_after_login` mints the refresh half of
+the access+refresh pair (`tokens.py`) and splices it into the response
+`BearerTransport.get_login_response` already built, rather than a
+second `/login` route re-implementing `UserManager.authenticate()` and
+`strategy.write_token()` — both already verified-correct in the
+library (`auth.py`'s own citations), so duplicating them risks drift
+for no benefit (Axiom 4). This is the one documented hook
+(`fastapi_users/manager.py`, read directly) that runs after a
+successful login and is handed that response before it's returned.
 """
 
+import json
 import logging
 from typing import TYPE_CHECKING
 from uuid import UUID
 
 import zxcvbn
-from fastapi import Depends, Request
+from fastapi import Depends, Request, Response
 from fastapi_users import BaseUserManager, UUIDIDMixin, exceptions, models, schemas
 from fastapi_users_db_sqlalchemy import SQLAlchemyUserDatabase
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
 from app.core.db import get_async_session
+from app.modules.identity import tokens
 from app.modules.identity.models import OAuthAccount, User
 
 if TYPE_CHECKING:
@@ -139,6 +151,44 @@ class UserManager(UUIDIDMixin, BaseUserManager[User, UUID]):
         success per the wire contract (`email-verification.md` §6 only
         documents a `200` response, not a follow-up notification)."""
         logger.info("email verified: user_id=%s email=%s", user.id, user.email)
+
+    async def on_after_login(
+        self,
+        user: User,
+        request: Request | None = None,
+        response: Response | None = None,
+    ) -> None:
+        """Mints the refresh token and adds it to the login response
+        body (§12, module docstring above explains why this hook and
+        not a second route).
+
+        `response` is a `JSONResponse` whose `.body` is already the
+        encoded `{"access_token", "token_type"}` bytes
+        `BearerTransport.get_login_response` built (verified directly
+        against `fastapi_users/authentication/transport/bearer.py`) —
+        decoding it back out, rather than threading the raw access
+        token through some other path, is what lets this stay a single
+        small hook instead of a parallel login implementation.
+
+        `response` can be `None` per the base class's own signature
+        (`fastapi_users/manager.py`) — nothing currently calls
+        `on_after_login` without one, but this guards against a future
+        caller that does, rather than letting a `None.body` access
+        throw somewhere unrelated to what actually went wrong.
+        """
+        if response is None:
+            return
+
+        body: dict[str, str] = json.loads(bytes(response.body))
+        access_token = body["access_token"]
+
+        session: AsyncSession = self.user_db.session  # type: ignore[attr-defined]
+        refresh_token = await tokens.issue_refresh_family(session, user.id, access_token)
+
+        body["refresh_token"] = refresh_token
+        new_body = json.dumps(body).encode("utf-8")
+        response.body = new_body
+        response.headers["content-length"] = str(len(new_body))
 
 
 async def get_user_manager(user_db: "UserDB" = Depends(get_user_db)):

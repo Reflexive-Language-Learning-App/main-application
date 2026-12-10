@@ -96,6 +96,17 @@ class RefreshToken(Base):
     (`app/modules/identity/tokens.py`) — reuse is treated as evidence of
     theft, per RFC 9700 §4.14.2, not as a race to tolerate.
 
+    `rotated_at` is the other half of reuse detection, and is **not**
+    the same thing as `revoked_at`: a rotated row is expected, routine
+    history (this exact token was legitimately exchanged for the next
+    one in the chain) and is not itself evidence of anything wrong — it
+    is kept, not deleted, specifically so that if *that* token is ever
+    presented again, `tokens.consume_and_rotate` can tell "stale, already
+    -superseded token" (→ reuse, revoke the family) apart from "never
+    existed" (→ nothing to revoke). `revoked_at` is the family-wide,
+    one-way kill switch; `rotated_at` is a per-row, routine "already
+    spent" marker that a reuse makes significant only in hindsight.
+
     `access_token_hash` links this family to the *current* access token
     it most recently minted, purely so logout (which only has the access
     token, via `fastapi_users.current_user`) can find and revoke the
@@ -119,6 +130,12 @@ class RefreshToken(Base):
     revoked_at: Mapped[datetime | None] = mapped_column(
         TIMESTAMPAware(timezone=True), nullable=True
     )
+    rotated_at: Mapped[datetime | None] = mapped_column(
+        TIMESTAMPAware(timezone=True), nullable=True
+    )
+    # Indexed: `tokens.revoke_family_by_access_token` (logout) looks
+    # this up on every logout call, the same way `family_id` is indexed
+    # for the lookup `consume_and_rotate`'s reuse-revoke does.
     access_token_hash: Mapped[str | None] = mapped_column(
-        String(length=64), nullable=True
+        String(length=64), nullable=True, index=True
     )

@@ -44,7 +44,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.db import get_async_session
 from app.modules.identity.models import AccessToken
-from app.modules.identity.tokens import ACCESS_TOKEN_LIFETIME_SECONDS
+
+# login-and-sessions.md §4's proposed 15 min, carried over unchanged by
+# §12's transport swap. Lives here, not in `tokens.py`, because this is
+# the literal value `DatabaseStrategy.lifetime_seconds` below enforces;
+# `tokens.py` imports it from here (never the reverse — `tokens.py`
+# already needs `hash_token`, below, so making it depend on this module
+# too keeps the dependency one-directional instead of circular).
+ACCESS_TOKEN_LIFETIME_SECONDS = 15 * 60
 
 
 def hash_token(raw_token: str) -> str:

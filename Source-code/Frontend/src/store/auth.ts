@@ -129,5 +129,41 @@ export const useAuthStore = defineStore("auth", {
       setUseBothPreference(enabled);
       this.transport = getTransport();
     },
+
+    /** Stage 6 email change. Throws (leaving `email` untouched) on a wrong
+     * password or a taken address; the caller's own session is untouched
+     * either way, so `transport` needs no update here. */
+    async changeEmail(newEmail: string, currentPassword: string) {
+      const user = await identityApi.changeEmail(newEmail, currentPassword);
+      this.email = user.email;
+    },
+
+    /** Stage 6 password change. The backend ends every session for this
+     * account (including this one) and hands back a fresh one in the same
+     * transport, so — unlike `changeEmail` — this one call is what keeps
+     * the *caller* signed in; nothing here needs a follow-up `login()`. */
+    async changePassword(currentPassword: string, newPassword: string) {
+      await identityApi.changePassword(currentPassword, newPassword);
+    },
+
+    /** Stage 6 deactivation. Ends every session for the account, this one
+     * included, so local state is cleared the same way `logout()` clears
+     * it — there's no session left here to keep calling "authenticated". */
+    async deactivateAccount(currentPassword: string) {
+      await identityApi.deactivateAccount(currentPassword);
+      this.status = "unauthenticated";
+      this.email = null;
+      this.transport = null;
+    },
+
+    /** Stage 6 "sign out everywhere". Revokes every session for the
+     * account, the caller's included (`account.py`'s `logout-all`), so —
+     * same reasoning as `deactivateAccount` — local state clears too. */
+    async signOutEverywhere() {
+      await identityApi.logoutAll();
+      this.status = "unauthenticated";
+      this.email = null;
+      this.transport = null;
+    },
   },
 });

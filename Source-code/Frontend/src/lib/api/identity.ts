@@ -188,3 +188,55 @@ export async function confirmVerifyEmail(token: string): Promise<void> {
     body: JSON.stringify({ token }),
   });
 }
+
+// --- Stage 6 (live 2026-12-11): account lifecycle, `account.py` -----------
+//
+// All four require the live session's own transport to keep working
+// (bearer/cookie/both, §13) and — except `logoutAll`, which only ever
+// *reduces* access — the caller's current password, because a stolen
+// session alone must not be enough to take the account over (see
+// `account.py`'s module docstring).
+
+/** `GET /users/me` — also what the Settings views use to show the current
+ * email without trusting a possibly-stale copy in the auth store. */
+export async function getMe(): Promise<AuthUser> {
+  const response = await apiRequest("/api/identity/users/me");
+  return (await response.json()) as AuthUser;
+}
+
+/** `PATCH /users/me`. On success the account's `is_verified` resets and a
+ * new verification email goes to the new address (`account.py`); the
+ * caller's own session is untouched (only `changePassword` reissues it). */
+export async function changeEmail(email: string, currentPassword: string): Promise<AuthUser> {
+  const response = await apiRequest("/api/identity/users/me", {
+    method: "PATCH",
+    body: JSON.stringify({ email, current_password: currentPassword }),
+  });
+  return (await response.json()) as AuthUser;
+}
+
+/** `POST /users/me/password`. Ends every session for this account,
+ * including the one making the call, then hands back a *fresh* session in
+ * the same transport — the caller stays signed in on this device only. */
+export async function changePassword(currentPassword: string, newPassword: string): Promise<void> {
+  await apiRequest("/api/identity/users/me/password", {
+    method: "POST",
+    body: JSON.stringify({ current_password: currentPassword, new_password: newPassword }),
+  });
+}
+
+/** `DELETE /users/me` — deactivates the account (`is_active = false`) and
+ * revokes every session; there is no hard delete yet (open decision #7).
+ * The caller is treated as logged out locally the same way `logout()` is. */
+export async function deactivateAccount(currentPassword: string): Promise<void> {
+  await apiRequest("/api/identity/users/me", {
+    method: "DELETE",
+    body: JSON.stringify({ current_password: currentPassword }),
+  });
+}
+
+/** `POST /logout-all` — revokes every session for this account, the
+ * caller's included, so the caller ends up logged out here too. */
+export async function logoutAll(): Promise<void> {
+  await apiRequest("/api/identity/logout-all", { method: "POST" });
+}

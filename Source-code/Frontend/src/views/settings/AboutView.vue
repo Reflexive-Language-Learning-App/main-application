@@ -1,0 +1,71 @@
+<script setup lang="ts">
+/**
+ * About index. App metadata is read from the built app itself
+ * (`import.meta.env`/`PACKAGE_VERSION`, wired in `vite.config.ts`) rather
+ * than hand-typed, so it can't drift from what's actually shipped.
+ *
+ * The contributor list is fetched from `public/contributors.json`, which
+ * `scripts/generate-contributors.mjs` derives from `git log` — see that
+ * file's header for why email, not display name, is the de-dup key.
+ */
+import { onMounted, ref } from "vue";
+
+interface Contributor {
+  name: string;
+  commits: number;
+  firstCommit: string;
+  lastCommit: string;
+}
+
+const appVersion = __APP_VERSION__;
+const contributors = ref<Contributor[] | null>(null);
+const loadError = ref(false);
+
+onMounted(async () => {
+  try {
+    const response = await fetch("/contributors.json");
+    if (!response.ok) throw new Error("not ok");
+    const body = (await response.json()) as { contributors: Contributor[] };
+    contributors.value = body.contributors;
+  } catch {
+    loadError.value = true;
+  }
+});
+</script>
+
+<template>
+  <section class="rounded-xl border border-line bg-surface p-4 text-sm">
+    <h2 class="font-display text-base font-semibold text-ink">Reflexive</h2>
+    <p class="mt-1 text-muted">Reflex typing across scripts — a language-learning tool.</p>
+    <p class="mt-1 font-mono text-xs text-muted">v{{ appVersion }}</p>
+
+    <h3 class="mt-4 font-medium text-ink">Built by</h3>
+    <ul v-if="contributors" class="mt-2 space-y-1">
+      <li v-for="c in contributors" :key="c.name" class="text-muted">
+        <span class="font-medium text-ink">{{ c.name }}</span>
+        — {{ c.commits }} commit{{ c.commits === 1 ? "" : "s" }}
+        <span class="font-mono text-xs">({{ c.firstCommit }} – {{ c.lastCommit }})</span>
+      </li>
+    </ul>
+    <p v-else-if="loadError" class="mt-2 text-muted">
+      Couldn't load the contributor list (run <code class="font-mono text-xs">npm run generate:contributors</code>
+      in Frontend/ if this is a dev build).
+    </p>
+    <p v-else class="mt-2 text-muted">Loading…</p>
+
+    <nav class="mt-4 flex flex-col gap-1">
+      <RouterLink :to="{ name: 'settings-about-privacy' }" class="text-accent hover:text-accent-strong">
+        Privacy Policy
+      </RouterLink>
+      <RouterLink :to="{ name: 'settings-about-terms' }" class="text-accent hover:text-accent-strong">
+        Terms & Conditions
+      </RouterLink>
+      <RouterLink
+        :to="{ name: 'settings-about-acknowledgements' }"
+        class="text-accent hover:text-accent-strong"
+      >
+        Acknowledgements
+      </RouterLink>
+    </nav>
+  </section>
+</template>

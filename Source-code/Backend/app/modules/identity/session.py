@@ -99,12 +99,60 @@ async def active_user_for(rotation: tokens.RotationResult, user_manager) -> User
     return user if user.is_active else None
 
 
-def _transport_of(request: Request, presented: str) -> Literal["cookie", "both", "bearer"]:
+def transport_of(request: Request, presented: str) -> Literal["cookie", "both", "bearer"]:
+    """Which transport `presented` (whatever `current_user_token` just
+    authenticated) actually came in on. Public — `account.py`'s
+    password-change route needs this too, to reissue the caller's
+    session in the same transport rather than silently downgrading or
+    upgrading it (§13's own hybrid design: a transport change is only
+    ever the explicit `/session/transport` toggle, never a side effect
+    of an unrelated action)."""
     if " " in presented:
         return "both"
     if request.cookies.get(SESSION_COOKIE_NAME) == presented:
         return "cookie"
     return "bearer"
+
+
+async def mint_session(
+    transport: Literal["cookie", "both", "bearer"],
+    user: User,
+    plain: PlainStrategy,
+    bound,
+    session: AsyncSession,
+) -> Response:
+    """Issue a brand-new, unrelated-to-anything-before-it session for
+    `user`, in the given transport. Factored out of `cookie_login` /
+    `switch_transport` above so `account.py`'s password-change route
+    reissues a session in exactly the shape those two already use —
+    one place decides what a fresh "bearer"/"cookie"/"both" session
+    looks like on the wire, not three.
+    """
+    if transport == "bearer":
+        access = await plain.write_token(user)
+        refresh = await tokens.issue_refresh_family(session, user.id, access)
+        return JSONResponse(
+            {
+                "access_token": access,
+                "refresh_token": refresh,
+                "token_type": "bearer",
+                "transport": "bearer",
+            }
+        )
+
+    is_bound = transport == "both"
+    prefix = BOUND_PREFIX if is_bound else ""
+    access = await (bound if is_bound else plain).write_token(user)
+    refresh = await tokens.issue_refresh_family(session, user.id, access, prefix=prefix)
+
+    if is_bound:
+        response: Response = JSONResponse(
+            {"transport": "both", "access_token": bearer_proof(access)}
+        )
+    else:
+        response = JSONResponse({"transport": "cookie"})
+    set_session_cookies(response, access, refresh)
+    return response
 
 
 class SwitchRequest(BaseModel):
@@ -213,7 +261,7 @@ def build_session_router(current_user_token) -> APIRouter:
         user_token: tuple[User, str] = Depends(current_user_token),
     ) -> dict[str, str]:
         user, presented = user_token
-        return {"email": user.email, "transport": _transport_of(request, presented)}
+        return {"email": user.email, "transport": transport_of(request, presented)}
 
     # --- Switch an existing session to cookie / both ---------------------
 

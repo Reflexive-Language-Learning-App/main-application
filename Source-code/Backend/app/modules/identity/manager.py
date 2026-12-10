@@ -195,6 +195,22 @@ class UserManager(UUIDIDMixin, BaseUserManager[User, UUID]):
         if "password" in update_dict:
             session: AsyncSession = self.user_db.session  # type: ignore[attr-defined]
             await tokens.revoke_all_sessions_for_user(session, user.id)
+        if "email" in update_dict:
+            # Stage 6 (account.py's own docstring): `_update()` already
+            # reset `is_verified` to `False` for us when the email
+            # actually changed (the library's own `BaseUserManager.
+            # _update`, verified directly) — this is the delivery point,
+            # same console-log stand-in as registration's first send
+            # (`on_after_register` above), now aimed at the *new*
+            # address so the owner, not whoever is at the old one, is
+            # the one who can prove it. Guarded the same way `verify-
+            # email/send` is: a no-op "change" to the caller's own
+            # current (already-verified) address must not 500 just
+            # because there is nothing new to verify.
+            try:
+                await self.request_verify(user, request)
+            except exceptions.UserAlreadyVerified:
+                pass
 
     async def on_after_login(
         self,

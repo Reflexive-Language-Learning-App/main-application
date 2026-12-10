@@ -51,6 +51,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.db import get_async_session
 from app.modules.identity import tokens
+from app.modules.identity.account import build_account_router
 from app.modules.identity.auth import (
     BOUND_PREFIX,
     auth_backend,
@@ -108,6 +109,14 @@ _current_user_token = fastapi_users.authenticator.current_user_token(active=True
 # Cookie login/refresh, cookie-capability probe, `GET /session`, and
 # `POST /session/transport` (the Settings toggle) — see `session.py`.
 router.include_router(build_session_router(_current_user_token))
+
+# Stage 6: `GET/PATCH/DELETE /users/me`, `POST /users/me/password`,
+# `POST /logout-all` — account lifecycle (`account.py`). Same
+# `_current_user_token` dependency as everything else above (all three
+# backends, active users only), passed in rather than imported there to
+# avoid a cycle (`account.py` needs `routes.py`'s dependency; `routes.py`
+# needs `account.py`'s router).
+router.include_router(build_account_router(_current_user_token))
 
 
 # POST /api/identity/logout — replaces the library's own (filtered out

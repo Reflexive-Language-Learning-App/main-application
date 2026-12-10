@@ -1,20 +1,58 @@
 /**
  * Thin fetch wrapper shared by every `/api/identity/*` call.
  *
- * `credentials: "include"` is load-bearing: Stage 1's auth backend
- * (`app/modules/identity/auth.py`) is a single HttpOnly session cookie
- * (`reflexive_session`), not a bearer token this client could attach
- * itself — the browser has to be told to send/accept it on every request.
+ * Identity & Auth §12 (updated 2026-12-10): the session is a `Bearer`
+ * token in the `Authorization` header, not a cookie. This replaced the
+ * original Stage 1 `reflexive_session` HttpOnly cookie specifically
+ * because WebKit's Intelligent Tracking Prevention blocks all
+ * third-party cookies unconditionally — no `SameSite`/`Secure` flag
+ * combination gets a cross-site cookie into Safari's cookie jar, so no
+ * amount of further backend tuning could have fixed it. A header the
+ * frontend attaches explicitly has no such browser-level blocking,
+ * because it isn't an ambient credential the browser is deciding whether
+ * to carry.
  *
- * Known gap, not fixed here: the cookie is `Secure` + `SameSite=None`
- * (Implementation doc §3, for the eventual Vercel/Render split), which
- * needs HTTPS and a CORS policy on the backend that allows this origin
- * with credentials. Proving that round-trip is Stage 2 of the Identity &
- * Auth ladder — "current", not "done" — and is backend work, not this
- * file's job. Until Stage 2 ships, calls from here may fail on
- * CORS/cookie-secure grounds even when the request itself is correct.
+ * The token itself is held in a module-level variable here (set by
+ * `store/auth.ts` after login/register-then-login, cleared on logout)
+ * and persisted to `sessionStorage` only so a page reload within the
+ * same tab doesn't immediately require re-login — it is still the same
+ * opaque, DB-backed, revocable token Stage 1 built (`auth.py`), not a
+ * JWT, and `store/auth.ts`'s own note about `status` resetting on
+ * reload still applies equally here (there is no `users/me` yet to
+ * revalidate the restored token against — Stage 6, "queued").
+ * `sessionStorage` (not `localStorage`) so the token does not outlive
+ * the browser tab/window.
  */
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? "http://localhost:8000";
+
+const TOKEN_STORAGE_KEY = "reflexive_access_token";
+
+let authToken: string | null = null;
+try {
+  authToken = sessionStorage.getItem(TOKEN_STORAGE_KEY);
+} catch {
+  // Storage can throw in locked-down contexts (private browsing in some
+  // engines, sandboxed iframes). Falling back to in-memory-only for the
+  // session is strictly better than letting that throw break the app.
+  authToken = null;
+}
+
+export function setAuthToken(token: string | null): void {
+  authToken = token;
+  try {
+    if (token) {
+      sessionStorage.setItem(TOKEN_STORAGE_KEY, token);
+    } else {
+      sessionStorage.removeItem(TOKEN_STORAGE_KEY);
+    }
+  } catch {
+    // Same reasoning as above — the in-memory copy is still set either way.
+  }
+}
+
+export function getAuthToken(): string | null {
+  return authToken;
+}
 
 export class ApiError extends Error {
   constructor(
@@ -53,9 +91,12 @@ export async function apiRequest(path: string, init: RequestInit = {}): Promise<
   const isFormBody = init.body instanceof URLSearchParams;
   const response = await fetch(`${API_BASE_URL}${path}`, {
     ...init,
-    credentials: "include",
+    // No cookie to carry, so `credentials: "include"` has nothing to do
+    // for this backend anymore — left out entirely rather than kept as
+    // a no-op, so nothing here still implies a cookie-based session.
     headers: {
       ...(init.body && !isFormBody ? { "Content-Type": "application/json" } : {}),
+      ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}),
       ...init.headers,
     },
   });

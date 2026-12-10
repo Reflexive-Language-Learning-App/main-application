@@ -1,14 +1,23 @@
 """CSRF origin-allowlist middleware.
 
 Identity & Auth Implementation doc §8 ("What No Library Gives You Here")
-calls this out by name: `CookieTransport`'s `SameSite=None` (auth.py),
-required for the real Vercel/Render split, throws away the browser's own
-SameSite CSRF protection. `CORSMiddleware` (wired alongside this in
-`app/main.py`) does not fill that gap — it only controls whether the
-*browser* is allowed to read a cross-origin *response*; it does not stop
-a cross-site page from sending the mutating request in the first place
-(a "simple" POST reaches this server and runs, cookie and all, whether or
-not CORS would have let the attacker's page see the result).
+originally called this out by name as `CookieTransport`'s `SameSite=None`
+(auth.py) throwing away the browser's own SameSite CSRF protection, which
+was load-bearing while the session transport was a cookie (required for
+the real Vercel/Render split). **Updated 2026-12-10 (§12):** the session
+transport is now `BearerTransport` — a header the frontend attaches
+explicitly, not an ambient credential the browser auto-sends — so the
+original forged-cross-site-cookie attack this middleware was built for no
+longer applies to `/api/identity/*`. The middleware is left in place
+unchanged anyway, as defense-in-depth for every other mutating route
+(and for any future cookie-based credential this app adds), and because
+`Tests/Backend/test_cors_csrf.py` already relies on it independent of
+which auth transport is in use. `CORSMiddleware` (wired alongside this in
+`app/main.py`) does not fill that gap on its own — it only controls
+whether the *browser* is allowed to read a cross-origin *response*; it
+does not stop a cross-site page from sending the mutating request in the
+first place (a "simple" POST reaches this server and runs, whether or not
+CORS would have let the attacker's page see the result).
 
 This middleware is Stage 2's actual CSRF defense: reject any unsafe-method
 request whose origin isn't on the same allowlist CORS uses. GET/HEAD are

@@ -31,10 +31,12 @@ class Settings(BaseSettings):
     # Stage 2 (Identity & Auth Implementation doc, §2 of the Build Ladder
     # table, §8 "CSRF origin-allowlist"). The *only* list of origins allowed
     # to (a) read cross-origin responses with credentials (CORSMiddleware,
-    # app/main.py) and (b) send unsafe-method requests that carry the
-    # session cookie (OriginAllowlistMiddleware, app/core/csrf.py) — the
-    # cookie is `SameSite=None` (identity/auth.py), so this allowlist is
-    # the real access control, not CORS's browser-side header dance.
+    # app/main.py) and (b) send unsafe-method requests at all
+    # (OriginAllowlistMiddleware, app/core/csrf.py). Originally load-bearing
+    # because the session was a `SameSite=None` cookie; §12 (2026-12-10)
+    # moved the session to a `Bearer` header instead, so this allowlist is
+    # now defense-in-depth for mutating requests generally, not the one
+    # thing stopping a forged cookie-riding request.
     # Pydantic-settings parses this from a JSON array string when set via
     # env (e.g. CORS_ALLOWED_ORIGINS='["https://app.example.com"]');
     # the default below covers local Vite dev only.

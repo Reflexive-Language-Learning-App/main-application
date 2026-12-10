@@ -17,6 +17,8 @@ vi.mock("../../Frontend/src/lib/api/identity", () => ({
   // §13 (2026-12-11): the store now also calls these two.
   cookiesAvailable: vi.fn(),
   switchTransport: vi.fn(),
+  // Boot-time rehydration (2026-12-11): the store now also calls this one.
+  getSession: vi.fn(),
 }));
 
 describe("useAuthStore", () => {
@@ -149,5 +151,67 @@ describe("useAuthStore", () => {
 
     expect(await store.checkCookieSupport()).toBe(false);
     expect(identityApi.cookiesAvailable).toHaveBeenCalledOnce();
+  });
+
+  // --- Boot-time rehydration (added 2026-12-11, with sign-off) ------------
+  // Falsifiable question: does a reloaded page with a genuinely live
+  // session (any transport) land on its intended route without a /login
+  // flash, and does a genuinely logged-out reload still get sent to
+  // /login, even though the check is now asynchronous?
+
+  it("ensureHydrated() adopts a live session reported by GET /session", async () => {
+    vi.mocked(identityApi.getSession).mockResolvedValueOnce({
+      email: "person@example.com",
+      transport: "cookie",
+    });
+    const store = useAuthStore();
+
+    await store.ensureHydrated();
+
+    expect(store.isAuthenticated).toBe(true);
+    expect(store.email).toBe("person@example.com");
+    expect(store.transport).toBe("cookie");
+  });
+
+  it("ensureHydrated() settles unauthenticated when there is no live session", async () => {
+    vi.mocked(identityApi.getSession).mockResolvedValueOnce(null);
+    const store = useAuthStore();
+
+    await store.ensureHydrated();
+
+    expect(store.status).toBe("unauthenticated");
+    expect(store.isAuthenticated).toBe(false);
+  });
+
+  it("ensureHydrated() settles unauthenticated, rather than throwing, when the session check itself fails", async () => {
+    vi.mocked(identityApi.getSession).mockRejectedValueOnce(new Error("network down"));
+    const store = useAuthStore();
+
+    await expect(store.ensureHydrated()).resolves.toBeUndefined();
+
+    expect(store.status).toBe("unauthenticated");
+  });
+
+  it("ensureHydrated() only calls GET /session once, even when awaited concurrently", async () => {
+    vi.mocked(identityApi.getSession).mockResolvedValueOnce({
+      email: "person@example.com",
+      transport: "bearer",
+    });
+    const store = useAuthStore();
+
+    await Promise.all([store.ensureHydrated(), store.ensureHydrated(), store.ensureHydrated()]);
+
+    expect(identityApi.getSession).toHaveBeenCalledOnce();
+    expect(store.isAuthenticated).toBe(true);
+  });
+
+  it("ensureHydrated() is a no-op once status has already left 'unknown' (e.g. after login())", async () => {
+    vi.mocked(identityApi.login).mockResolvedValueOnce(undefined);
+    const store = useAuthStore();
+    await store.login("person@example.com", "hunter2");
+
+    await store.ensureHydrated();
+
+    expect(identityApi.getSession).not.toHaveBeenCalled();
   });
 });

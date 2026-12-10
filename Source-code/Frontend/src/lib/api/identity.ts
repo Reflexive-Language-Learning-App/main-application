@@ -22,12 +22,37 @@ import {
   setAuthToken,
   setRefreshToken,
   setTransport,
+  type SessionTransport,
 } from "./client";
 
 export interface AuthUser {
   id: string;
   email: string;
   is_verified: boolean;
+}
+
+export interface SessionInfo {
+  email: string;
+  transport: SessionTransport;
+}
+
+/** `GET /api/identity/session` (`session.py`): who the live session
+ * belongs to and which transport it's actually on, read back rather than
+ * assumed — same reasoning as `login()`'s `getTransport()` call below.
+ * `null` means no live session: `current_user_token` 401s the same way any
+ * other protected route does, not a special "no session" body. By the
+ * time that 401 reaches here, `apiRequest` has already tried the matching
+ * refresh for whichever transport is in play (§13's reload gap fix), so
+ * `null` reflects a session that's actually gone, not one `client.ts`
+ * merely forgot across a reload. */
+export async function getSession(): Promise<SessionInfo | null> {
+  try {
+    const response = await apiRequest("/api/identity/session");
+    return (await response.json()) as SessionInfo;
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 401) return null;
+    throw err;
+  }
 }
 
 export async function register(email: string, password: string): Promise<AuthUser> {

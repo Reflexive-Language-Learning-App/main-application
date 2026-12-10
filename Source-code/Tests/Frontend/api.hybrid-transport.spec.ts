@@ -321,6 +321,71 @@ describe("refresh on 401 routes by transport", () => {
   });
 });
 
+// Boot-time rehydration (added 2026-12-11): `getSession` is what
+// `store/auth.ts`'s `ensureHydrated()` calls on a reloaded page, so this
+// exercises the "any transport" half of that build's falsifiable question
+// directly against `GET /api/identity/session` — including the case
+// where the first call 401s and only succeeds after `apiRequest`'s own
+// refresh-and-retry (the §13 reload-gap fix this build builds on).
+describe("getSession (boot-time rehydration)", () => {
+  it("returns the live session's email and transport on a plain 200", async () => {
+    serve({
+      "GET /api/identity/session": () => json({ email: "a@example.com", transport: "cookie" }),
+    });
+    const { identity } = await load();
+
+    await expect(identity.getSession()).resolves.toEqual({
+      email: "a@example.com",
+      transport: "cookie",
+    });
+  });
+
+  it("returns null, rather than throwing, when there is no session (401 with nothing left to refresh)", async () => {
+    serve({
+      "GET /api/identity/session": () => json({ detail: "Unauthorized" }, 401),
+      "POST /api/identity/cookie/refresh": () => json({ detail: "REFRESH_TOKEN_INVALID" }, 401),
+    });
+    const { identity } = await load(); // fresh module = reloaded page, transport unknown
+
+    await expect(identity.getSession()).resolves.toBeNull();
+  });
+
+  it("recovers a genuinely live cookie session after a reload (401 → /cookie/refresh → retry succeeds)", async () => {
+    serve({
+      "GET /api/identity/session": [
+        () => json({ detail: "Unauthorized" }, 401),
+        () => json({ email: "a@example.com", transport: "cookie" }),
+      ],
+      "POST /api/identity/cookie/refresh": () => noContent(),
+    });
+    const { identity, client } = await load(); // fresh module = reloaded page, transport unknown
+
+    await expect(identity.getSession()).resolves.toEqual({
+      email: "a@example.com",
+      transport: "cookie",
+    });
+    expect(client.getTransport()).toBe("cookie"); // learned from the refresh response
+  });
+
+  it("recovers a genuinely live bearer session after a reload, using the sessionStorage refresh token", async () => {
+    sessionStorage.setItem("reflexive_access_token", "acc-1");
+    sessionStorage.setItem("reflexive_refresh_token", "ref-1");
+    serve({
+      "GET /api/identity/session": [
+        () => json({ detail: "Unauthorized" }, 401),
+        () => json({ email: "a@example.com", transport: "bearer" }),
+      ],
+      "POST /api/identity/refresh": () => json({ access_token: "acc-2", refresh_token: "ref-2" }),
+    });
+    const { identity } = await load(); // fresh module, but bearer evidence survives in sessionStorage
+
+    await expect(identity.getSession()).resolves.toEqual({
+      email: "a@example.com",
+      transport: "bearer",
+    });
+  });
+});
+
 describe("logout", () => {
   it("clears every credential and the transport even when the server call fails", async () => {
     serve({ "POST /api/identity/logout": () => json({ detail: "boom" }, 500) });

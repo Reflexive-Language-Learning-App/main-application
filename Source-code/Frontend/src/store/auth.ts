@@ -4,21 +4,12 @@
  * see `Source-code/Frontend/README.md` — wins over that doc's own
  * `stores/` where the two differ.
  *
- * `status` still starts `"unknown"` and only becomes `"authenticated"`
- * from an explicit login/register *in this tab* — this store does not
- * yet call anything on app load to ask "is the browser's session still
- * valid?", so a hard refresh while genuinely logged in still resets
- * `status` to `"unknown"` today, and the router guard (`router/
- * guards.ts`) still treats that the same as logged-out.
- *
- * This is no longer blocked on a missing endpoint, though: `GET
- * /api/identity/session` (`session.py`) already answers exactly this —
- * 200 with `{email, transport}` for a live session, 401 otherwise — and
- * `client.ts`'s `apiRequest` already refreshes an expired credential
- * before giving up, for all three transports (the §13 "reload gap" is
- * fixed: `tryCookieRefresh` no longer depends on `transport` surviving a
- * reload). Calling it on boot is a `store`-and-`router` wiring task, not
- * an API gap, and is still open.
+ * `status` starts `"unknown"` and becomes `"authenticated"` either from
+ * an explicit login/register *in this tab*, or from `ensureHydrated()`
+ * resolving a live session left over from before a reload — a hard
+ * refresh no longer pins `status` at `"unknown"` the way it used to.
+ * `ensureHydrated()` is what the router guard (`router/guards.ts`) now
+ * awaits before deciding on the *first* navigation after a reload.
  */
 import { defineStore } from "pinia";
 
@@ -35,6 +26,14 @@ interface AuthState {
    * falls back to bearer on its own when cookies are unavailable. */
   transport: SessionTransport | null;
 }
+
+/** One in-flight `ensureHydrated()` call per store *instance*, not per
+ * module — keyed by the store object itself so a fresh `createPinia()`
+ * (a new reload in the app, or a new test) never sees another instance's
+ * promise. Kept outside Pinia's reactive `state` on purpose: a `Promise`
+ * has no business going through Vue's reactivity proxy, and nothing here
+ * needs to be reactive — only awaited once. */
+const hydrating = new WeakMap<object, Promise<void>>();
 
 export const useAuthStore = defineStore("auth", {
   state: (): AuthState => ({
@@ -80,6 +79,46 @@ export const useAuthStore = defineStore("auth", {
      * disable the toggle (with a reason) instead of letting it fail. */
     checkCookieSupport(): Promise<boolean> {
       return identityApi.cookiesAvailable();
+    },
+
+    /** Ask `GET /api/identity/session` whether the browser still carries
+     * a live session from before a reload, exactly once per app load.
+     * A no-op once `status` has left `"unknown"` — by an explicit
+     * login/register, by a previous call finishing, or because the
+     * caller (`router/guards.ts`) already awaited one. Concurrent calls
+     * while still `"unknown"` share the one in-flight request rather
+     * than each firing their own `GET /session`.
+     *
+     * Never throws: a network failure here has no cookie/token to fall
+     * back on (that retry already happened inside `apiRequest`), so it's
+     * treated the same as "no session" — stuck on `"unknown"` forever
+     * would wedge the guard, whereas landing on `/login` is always
+     * recoverable. */
+    ensureHydrated(): Promise<void> {
+      if (this.status !== "unknown") return Promise.resolve();
+
+      const inFlight = hydrating.get(this);
+      if (inFlight) return inFlight;
+
+      const promise = (async () => {
+        try {
+          const session = await identityApi.getSession();
+          if (session) {
+            this.status = "authenticated";
+            this.email = session.email;
+            this.transport = session.transport;
+          } else {
+            this.status = "unauthenticated";
+          }
+        } catch {
+          this.status = "unauthenticated";
+        } finally {
+          hydrating.delete(this);
+        }
+      })();
+
+      hydrating.set(this, promise);
+      return promise;
     },
 
     /** The "use both" toggle. Remembers the choice per browser so the next

@@ -64,9 +64,64 @@ const routes: RouteRecordRaw[] = [
     children: [
       { path: "", name: "home", component: () => import("@/views/home/HomeView.vue") },
       {
+        // `SettingsLayout` renders the sidebar + <RouterView/> for one
+        // bucket at a time (Account, Security, Notifications, Privacy,
+        // Appearance, About) — see that file's own header comment. The
+        // bare path redirects to the first bucket so `{ name: "settings" }`
+        // links elsewhere (this file's nav above, HomeView's "Manage
+        // account" link) keep resolving to something renderable instead
+        // of a layout with an empty <RouterView/>.
         path: "settings",
         name: "settings",
-        component: () => import("@/views/settings/SettingsView.vue"),
+        component: () => import("@/views/settings/SettingsLayout.vue"),
+        redirect: { name: "settings-account" },
+        children: [
+          {
+            path: "account",
+            name: "settings-account",
+            component: () => import("@/views/settings/AccountProfileView.vue"),
+          },
+          {
+            path: "security",
+            name: "settings-security",
+            component: () => import("@/views/settings/SecurityLoginView.vue"),
+          },
+          {
+            path: "notifications",
+            name: "settings-notifications",
+            component: () => import("@/views/settings/NotificationsView.vue"),
+          },
+          {
+            path: "privacy",
+            name: "settings-privacy",
+            component: () => import("@/views/settings/PrivacyDataView.vue"),
+          },
+          {
+            path: "appearance",
+            name: "settings-appearance",
+            component: () => import("@/views/settings/AppearanceView.vue"),
+          },
+          {
+            path: "about",
+            name: "settings-about",
+            component: () => import("@/views/settings/AboutView.vue"),
+          },
+          {
+            path: "about/privacy",
+            name: "settings-about-privacy",
+            component: () => import("@/views/settings/AboutPrivacyPolicyView.vue"),
+          },
+          {
+            path: "about/terms",
+            name: "settings-about-terms",
+            component: () => import("@/views/settings/AboutTermsView.vue"),
+          },
+          {
+            path: "about/acknowledgements",
+            name: "settings-about-acknowledgements",
+            component: () => import("@/views/settings/AboutAcknowledgementsView.vue"),
+          },
+        ],
       },
     ],
   },

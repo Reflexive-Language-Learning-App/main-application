@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-11T03:35:31.518Z",
+  "generatedAt": "2026-12-11T04:16:15.051Z",
   "app": {
     "name": "reflexive-frontend",
     "version": "0.0.1"
@@ -45,131 +45,121 @@
       "name": "aiosmtplib",
       "requested": ">=3.0",
       "group": "python-dependencies",
-      "version": null,
+      "version": "5.1.3",
       "license": "MIT",
-      "licenseSource": "pypi",
-      "homepage": "https://pypi.org/project/aiosmtplib/",
-      "resolved": false
+      "licenseSource": "installed",
+      "homepage": "https://aiosmtplib.readthedocs.io/en/stable/",
+      "resolved": true
     },
     {
       "name": "alembic",
       "requested": ">=1.13",
       "group": "python-dependencies",
-      "version": null,
+      "version": "1.20.1",
       "license": "MIT",
-      "licenseSource": "pypi",
+      "licenseSource": "installed",
       "homepage": "https://alembic.sqlalchemy.org",
-      "resolved": false
+      "resolved": true
     },
     {
       "name": "apscheduler",
       "requested": ">=3.10",
       "group": "python-dependencies",
-      "version": null,
+      "version": "3.11.3",
       "license": "MIT",
-      "licenseSource": "pypi",
-      "homepage": "https://pypi.org/project/APScheduler/",
-      "resolved": false
+      "licenseSource": "installed",
+      "homepage": "https://apscheduler.readthedocs.io/en/3.x/",
+      "resolved": true
     },
     {
       "name": "asyncpg",
       "requested": ">=0.29",
       "group": "python-dependencies",
-      "version": null,
+      "version": "0.32.0",
       "license": "Apache-2.0",
-      "licenseSource": "pypi",
-      "homepage": "https://pypi.org/project/asyncpg/",
-      "resolved": false
+      "licenseSource": "installed",
+      "homepage": "https://github.com/MagicStack/asyncpg",
+      "resolved": true
     },
     {
       "name": "fastapi",
       "requested": ">=0.115",
       "group": "python-dependencies",
-      "version": null,
+      "version": "0.167.0",
       "license": "MIT",
-      "licenseSource": "pypi",
+      "licenseSource": "installed",
       "homepage": "https://github.com/fastapi/fastapi",
-      "resolved": false
+      "resolved": true
     },
     {
       "name": "fastapi-users",
       "requested": ">=15.0",
       "group": "python-dependencies",
-      "version": null,
+      "version": "15.0.5",
       "license": "MIT",
-      "licenseSource": "pypi",
-      "homepage": "https://pypi.org/project/fastapi-users/",
-      "resolved": false
+      "licenseSource": "installed",
+      "homepage": "https://fastapi-users.github.io/fastapi-users/",
+      "resolved": true
     },
     {
       "name": "fsrs",
       "requested": ">=2.0",
       "group": "python-dependencies",
-      "version": null,
+      "version": "6.3.4",
       "license": "MIT",
-      "licenseSource": "pypi",
+      "licenseSource": "installed",
       "homepage": "https://github.com/open-spaced-repetition/py-fsrs",
-      "resolved": false
+      "resolved": true
     },
     {
       "name": "pydantic",
       "requested": ">=2.7",
       "group": "python-dependencies",
-      "version": null,
+      "version": "2.14.4",
       "license": "MIT",
-      "licenseSource": "pypi",
+      "licenseSource": "installed",
       "homepage": "https://github.com/pydantic/pydantic",
-      "resolved": false
+      "resolved": true
     },
     {
       "name": "pydantic-settings",
       "requested": ">=2.3",
       "group": "python-dependencies",
-      "version": null,
+      "version": "2.16.4",
       "license": "MIT",
-      "licenseSource": "pypi",
+      "licenseSource": "installed",
       "homepage": "https://github.com/pydantic/pydantic-settings",
-      "resolved": false
-    },
-    {
-      "name": "s",
-      "requested": "module docstring for why a blocking call isn",
-      "group": "python-dependencies",
-      "version": null,
-      "license": "UNKNOWN",
-      "licenseSource": "pypi",
-      "homepage": "UNKNOWN",
-      "resolved": false
+      "resolved": true
     },
     {
       "name": "sqlalchemy",
       "requested": ">=2.0",
       "group": "python-dependencies",
-      "version": null,
+      "version": "2.0.59",
       "license": "MIT",
-      "licenseSource": "pypi",
+      "licenseSource": "installed",
       "homepage": "https://www.sqlalchemy.org",
-      "resolved": false
+      "resolved": true
     },
     {
       "name": "uvicorn",
       "requested": ">=0.30",
       "group": "python-dependencies",
-      "version": null,
+      "version": "0.56.0",
       "license": "BSD-3-Clause",
-      "licenseSource": "pypi",
-      "homepage": "https://uvicorn.dev/",
-      "resolved": false
+      "licenseSource": "installed",
+      "homepage": "https://github.com/Kludex/uvicorn/releases",
+      "resolved": true
     },
     {
       "name": "zxcvbn",
       "requested": ">=4.5.0",
       "group": "python-dependencies",
-      "version": null,
+      "version": "4.5.0",
       "license": "MIT",
-      "licenseSource": "pypi",
+      "licenseSource": "installed",
       "homepage": "https://github.com/dwolfhub/zxcvbn-python",
-      "resolved": false
+      "resolved": true
     }
   ]
 }

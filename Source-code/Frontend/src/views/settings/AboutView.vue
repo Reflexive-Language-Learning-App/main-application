@@ -38,8 +38,13 @@ onMounted(async () => {
        the one bordered container every bucket sits inside (see
        SettingsCard.vue's comment for why a second box here was the bug). -->
   <section class="text-sm">
-    <h2 class="font-display text-base font-semibold text-ink">Reflexive</h2>
-    <p class="mt-1 text-muted">Reflex typing across scripts — a language-learning tool.</p>
+    <h2 class="font-display text-base font-semibold text-ink">Reflexive Language Learning App</h2>
+    <p class="mt-1 text-muted">A multi-script language learning platform that pairs free-form, 
+      user-driven immersion with a high-speed typing/vocabulary reflex arena. Learners build 
+      vocabulary at their own pace, then push what they've studied into timed sprints that 
+      train recall speed as well as recognition — across 10+ writing systems, with a custom 
+      in-browser key-mapper so no OS keyboard switching is required.
+    </p>
     <p class="mt-1 font-mono text-xs text-muted">v{{ appVersion }}</p>
 
     <h3 class="mt-4 font-medium text-ink">Built by</h3>

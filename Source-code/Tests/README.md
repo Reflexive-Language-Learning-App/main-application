@@ -2,7 +2,9 @@
 
 - **[Backend](Backend/)** — `pytest` + `httpx`, run against the FastAPI app in [`../Backend`](../Backend/).
 - **[Frontend](Frontend/)** — `Vitest` + `@vue/test-utils`, run against the Vue app in [`../Frontend`](../Frontend/).
-- **E2E (`Playwright`)** — not yet scaffolded.
+- **[E2E](E2E/)** — `Playwright`, two suites with separate configs:
+  - `playwright.config.ts` — cross-site session cookie round trip (real backend, two HTTPS origins). `npm run test:e2e`.
+  - `playwright.mobile.config.ts` — Settings mobile layout: no sideways scroll, 44px tap targets, no iOS focus-zoom, desktop sidebar unchanged. Starts Vite itself and stubs the API. `npm run test:e2e:mobile`.
 
 Both suites currently hold one smoke test each (`test_health.py`, `App.spec.ts`) that only checks the app wires together — the Axiom 6 baseline, not feature coverage. No feature test exists yet.
 

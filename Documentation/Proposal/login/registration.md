@@ -54,8 +54,11 @@ POST /api/identity/register                [rate-limited, per login-and-sessions
   429  → { error: "rate_limit_exceeded" }
 ```
 
+**Implementation note (interim, as built — `Documentation/Implementation/Identity & Auth — Initial Implementation on fastapi-users.md` §5/§7/§9):** two things in this contract don't hold under the `fastapi-users` interim build. First, register does **not** issue a session — `fastapi_users.router.register`'s own route (verified directly in its source) only creates the account and returns `201` with the user object; the frontend has to make a separate, explicit `POST /login` afterward, not the one request this doc's `200` line implies. Second, errors come back as `{detail: "REGISTER_USER_ALREADY_EXISTS"}` and `{detail: {code: "REGISTER_INVALID_PASSWORD", reason: "..."}}`, not `{error: "user_already_exists"}` / `{error: "password_too_weak"}`; `invalid_email` isn't a custom `400` at all — a malformed email fails Pydantic's own field validation as a `422`, before the route body ever runs. Both are reported as open, not silently decided: whether to add an `on_after_register` hook that logs the caller in (one request, matching this doc) or keep the two-step flow is still a live call (see Open Items below); the error-shape gap is shared with every other endpoint in this folder and tracked once, centrally, in the Implementation doc rather than per-doc.
+
 ## 8. Open Items
 
 1. **Confirm `zxcvbn` (or equivalent) is an acceptable new Python dependency** — not yet listed in `tech_stack.md`.
 2. **Decide whether registration requires email verification before first use**, or allows a grace period — resolved in `email-verification.md`, not here; this endpoint only triggers that flow, it doesn't define its rules.
 3. Per Axiom 6/5: confirm baselines pass before this slice starts; any new test needs explicit sign-off first.
+4. **Decide whether register should auto-login** (see the Implementation note above) — add the hook so this doc's one-request flow is accurate, or update this doc's wire contract to the shipped two-request flow instead. Currently neither; the gap is only flagged.

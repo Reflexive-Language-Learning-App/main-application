@@ -31,14 +31,32 @@ class Settings(BaseSettings):
     # Stage 2 (Identity & Auth Implementation doc, §2 of the Build Ladder
     # table, §8 "CSRF origin-allowlist"). The *only* list of origins allowed
     # to (a) read cross-origin responses with credentials (CORSMiddleware,
-    # app/main.py) and (b) send unsafe-method requests that carry the
-    # session cookie (OriginAllowlistMiddleware, app/core/csrf.py) — the
-    # cookie is `SameSite=None` (identity/auth.py), so this allowlist is
-    # the real access control, not CORS's browser-side header dance.
+    # app/main.py) and (b) send unsafe-method requests at all
+    # (OriginAllowlistMiddleware, app/core/csrf.py). Originally load-bearing
+    # because the session was a `SameSite=None` cookie; §12 (2026-12-10)
+    # moved the session to a `Bearer` header instead, so this allowlist is
+    # now defense-in-depth for mutating requests generally, not the one
+    # thing stopping a forged cookie-riding request.
     # Pydantic-settings parses this from a JSON array string when set via
     # env (e.g. CORS_ALLOWED_ORIGINS='["https://app.example.com"]');
     # the default below covers local Vite dev only.
     cors_allowed_origins: list[str] = ["http://localhost:5173"]
+
+    # Stage 4 + 5 (identity/email.py, open item #8): SMTP delivery for the
+    # verification and password-reset emails. Left unset by default on
+    # purpose — local dev and the test suite never set these, which is
+    # what keeps `on_after_request_verify` / `on_after_forgot_password`
+    # falling back to each stage's original console-log stand-in
+    # (identity/email.py's own docstring) instead of needing a real mail
+    # server to run. Gmail requires a 16-character App Password
+    # here (Google Account > Security > 2-Step Verification > App
+    # Passwords), not the normal account password; SMTP AUTH with the
+    # latter is rejected outright.
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_user: str = ""
+    smtp_pass: str = ""
+    email_from: str = ""
 
 
 @lru_cache

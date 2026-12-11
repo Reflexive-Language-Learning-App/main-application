@@ -7,6 +7,15 @@ Each module below owns its own routes; this file only wires them together.
 Identity & Auth Stage 2 (Implementation doc, Build Ladder) lives here as
 two middlewares, not a module: both govern every route, not just
 `/api/identity/*`, so they don't belong inside that module.
+
+Note (§12, updated 2026-12-10): session auth moved from a `SameSite=None`
+cookie to a `Bearer` token in the `Authorization` header (see
+`app/modules/identity/auth.py`). `OriginAllowlistMiddleware` is kept
+unchanged — it still guards every mutating request by `Origin`
+regardless of how that request authenticates, which remains useful
+defense-in-depth even though a forged cross-site request can no longer
+ride an ambient session cookie the way the original CSRF threat model
+assumed.
 """
 
 from fastapi import FastAPI

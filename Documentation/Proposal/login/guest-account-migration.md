@@ -68,6 +68,8 @@ GET  /api/identity/convert/github/callback?code&state
   409  → { error: "email_collision" } — same open item as above
 ```
 
+**Implementation note (interim, anticipated — this slice is Stage 8, not yet built; `Documentation/Implementation/Identity & Auth — Initial Implementation on fastapi-users.md` §8):** unlike every other doc in this folder, this one doesn't inherit the `{detail: "..."}` gap — `guest-session` and `convert/*` are custom routes against `BaseUserManager`'s own methods, not a `fastapi_users.get_*_router()` call with its own fixed error codes, so there's no library default to diverge from. This doc's `{error: "email_collision"}` shape (once §5's actual collision handling is decided) can be implemented exactly as specified.
+
 ## 8. Open Items
 
 1. **Resolve the collision case in §5** before `Implementation/` work starts on this slice — this is the single biggest unresolved question in this entire `login/` folder, and it's a product decision about what a learner is owed when their guest progress conflicts with an existing account, not an engineering detail.

@@ -7,6 +7,13 @@ import { defineConfig } from "vitest/config";
 
 const here = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 
+// About → "v0.0.1" etc. (`AboutView.vue`): read straight from this
+// package's own package.json at build time, same reasoning as the
+// licenses/contributors scripts (`scripts/*.mjs`) — one source of truth,
+// never a string someone has to remember to bump by hand in two places.
+const appVersion = (JSON.parse(readFileSync(here("./package.json"), "utf-8")) as { version: string })
+  .version;
+
 /**
  * Identity & Auth Stage 2's cross-site cookie proof (Tests/E2E/) needs
  * this app served over HTTPS on a real hostname — `cookie_secure=True`
@@ -30,6 +37,9 @@ const httpsConfig =
 // `src/style.css`'s `@import "tailwindcss"` is the only other wiring.
 export default defineConfig({
   plugins: [vue(), tailwindcss()],
+  define: {
+    __APP_VERSION__: JSON.stringify(appVersion),
+  },
   resolve: {
     alias: {
       "@": here("./src"),

@@ -1,0 +1,77 @@
+name: E2E Settings Mobile Layout
+
+# Falsifiable question (AGENTS.md): is every Settings page still usable on
+# a phone — no sideways scroll, 44px tap targets, no iOS focus-zoom, the
+# content on the first screen — with the desktop sidebar unchanged? See
+# Source-code/Tests/E2E/mobile/settings-mobile.spec.ts.
+#
+# Much lighter than e2e-cross-site.yml: no backend, no Postgres, no TLS.
+# Playwright starts the Vite dev server itself and the spec stubs the API,
+# so it runs on any change to the signed-in UI.
+on:
+  pull_request:
+    paths: &mobile-paths
+      - "Source-code/Frontend/src/**"
+      - "Source-code/Frontend/package-lock.json"
+      - "Source-code/Frontend/vite.config.ts"
+      - "Source-code/Tests/E2E/mobile/**"
+      - "Source-code/Tests/E2E/playwright.mobile.config.ts"
+      - "Source-code/Tests/E2E/package-lock.json"
+      - ".github/workflows/e2e-mobile.yml"
+  push:
+    branches: [main]
+    paths: *mobile-paths
+  workflow_dispatch:
+
+jobs:
+  e2e-mobile:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      checks: write
+    defaults:
+      run:
+        shell: bash -o pipefail -e {0}
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node 22
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+
+      - name: Install frontend dependencies
+        working-directory: Source-code/Frontend
+        run: npm ci
+
+      - name: Install E2E dependencies
+        working-directory: Source-code/Tests/E2E
+        run: npm ci
+
+      - name: Install Playwright browsers
+        working-directory: Source-code/Tests/E2E
+        run: npx playwright install --with-deps chromium webkit
+
+      - name: Run mobile layout suite
+        working-directory: Source-code/Tests/E2E
+        env:
+          CI: "true"
+        run: npm run test:e2e:mobile
+
+      - name: Publish E2E Mobile Test Report
+        uses: dorny/test-reporter@d1b5dff021aa968b288b02285a8bf47471c5928a # v3.2.0
+        if: always() && github.actor != 'dependabot[bot]' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+        with:
+          name: E2E Settings Mobile Test Results
+          path: Source-code/Tests/E2E/e2e-mobile-report.xml
+          reporter: java-junit
+          fail-on-error: true
+
+      - name: Upload Playwright traces on failure
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-mobile-traces
+          path: Source-code/Tests/E2E/test-results/
+          retention-days: 7

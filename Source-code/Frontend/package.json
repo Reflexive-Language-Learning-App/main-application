@@ -6,10 +6,13 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vue-tsc -b && vite build",
+    "build": "npm run generate:about && vue-tsc -b && vite build",
     "preview": "vite preview",
     "test:unit": "vitest run",
-    "test:ci": "vitest run --reporter=junit --outputFile=vitest-report.xml"
+    "test:ci": "vitest run --reporter=junit --outputFile=vitest-report.xml",
+    "generate:licenses": "node scripts/generate-licenses.mjs",
+    "generate:contributors": "node scripts/generate-contributors.mjs",
+    "generate:about": "npm run generate:licenses && npm run generate:contributors"
   },
   "dependencies": {
     "pinia": "^2.1.0",

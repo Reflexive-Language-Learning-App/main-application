@@ -93,6 +93,8 @@ POST /api/identity/logout-all
   200  → revokes every `sessions` row for the authenticated user
 ```
 
+**Implementation note (interim, as built — `Documentation/Implementation/Identity & Auth — Initial Implementation on fastapi-users.md` §3/§7/§9):** `/login` succeeds with a bare `204` and a `Set-Cookie` header, not a `200` with `{access_token, expires_in}` in the body — the single-opaque-session-cookie design (§3's note on `DatabaseStrategy`, already documented there) has no separate access token to return. On failure it's `400 {detail: "LOGIN_BAD_CREDENTIALS"}`, not `401 {error: "invalid_credentials"}` — both the status code and the body shape differ, though the *generic-regardless-of-cause* behavior §5 asks for does still hold (verified directly: unknown-email and wrong-password both produce the identical `400`). `/refresh` as its own endpoint doesn't exist in the interim build at all — `DatabaseStrategy` re-validates the same cookie on every request instead of issuing short-lived access tokens to refresh. The error-shape gap (`detail` vs `error`) is shared project-wide and tracked once, centrally, in the Implementation doc rather than per-doc.
+
 ## 10. Frontend Shape
 
 ```

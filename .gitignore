@@ -5,6 +5,14 @@
 __pycache__/
 *.pyc
 .pytest_cache/
+.venv/
+
+# Real secrets (Stage 4 SMTP creds, DATABASE_URL, SECRET_KEY, etc.) live
+# only in backend/.env, never committed. .env.example is tracked and
+# documents the keys.
+.env
+.env.*
+!.env.example
 
 # Node (Source-code/Frontend)
 node_modules/
@@ -23,5 +31,7 @@ Source-code/Frontend/vitest-report.xml
 backend-e2e.log
 frontend-e2e.log
 Source-code/Tests/E2E/e2e-report.xml
+Source-code/Tests/E2E/e2e-mobile-report.xml
 Source-code/Tests/E2E/playwright-report/
 Source-code/Tests/E2E/test-results/
+run.md

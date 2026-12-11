@@ -1,11 +1,11 @@
 # Guest Mode & Converting a Guest to a Real Account
 
 **Status:** Proposal (Under Review)
-**Location:** `Documentation/Proposal/login/guest-account-migration.md`
+**Location:** `Documentation/Proposal/out-of-scope-for-v1/login/guest-account-migration.md`
 **Related Docs:** `Documentation/Foundational/initial Idea.md` (C1 — Guest/Try-First Mode)
 **Depends on:** `Documentation/Foundational/design-notes.md` (route guard, session issuance, and the registration/duplicate-email behavior that establishes guest conversion is *not* fresh registration — `login-and-sessions.md` and `registration.md` both shipped and were retired there), `oauth-providers.md` §6 (account-linking-by-email applies here too).
 
-**Status note (2026-12-11):** the `is_guest` column has already shipped (it came free alongside the OAuth schema in Stage 1, to avoid a later migration) — see `Foundational/design-notes.md`. The guest-session route, the conversion routes, and this doc's §5 collision handling have not; see `Documentation/Implementation/Identity & Auth — Remaining Work (Rate Limiting, Guest Mode, GitHub OAuth).md` for the active ladder.
+**Status note (2026-12-11):** the `is_guest` column has already shipped (it came free alongside the OAuth schema in Stage 1, to avoid a later migration) — see `Foundational/design-notes.md`. The guest-session route, the conversion routes, and this doc's §5 collision handling have not; see `Documentation/Implementation/out-of-scope-for-v1/Identity & Auth — Remaining Work (Rate Limiting, Guest Mode, GitHub OAuth).md` (Stage 8, and open decision #2) for the active ladder.
 
 ---
 
@@ -70,7 +70,7 @@ GET  /api/identity/convert/github/callback?code&state
   409  → { error: "email_collision" } — same open item as above
 ```
 
-**Implementation note (interim, anticipated — this slice is Stage 8, not yet built; `Documentation/Implementation/Identity & Auth — Initial Implementation on fastapi-users.md` §8):** unlike every other doc in this folder, this one doesn't inherit the `{detail: "..."}` gap — `guest-session` and `convert/*` are custom routes against `BaseUserManager`'s own methods, not a `fastapi_users.get_*_router()` call with its own fixed error codes, so there's no library default to diverge from. This doc's `{error: "email_collision"}` shape (once §5's actual collision handling is decided) can be implemented exactly as specified.
+**Implementation note (interim, anticipated — this slice is Stage 8, not yet built; see `Documentation/Implementation/out-of-scope-for-v1/Identity & Auth — Remaining Work (Rate Limiting, Guest Mode, GitHub OAuth).md`):** unlike every other doc in this folder, this one doesn't inherit the `{detail: "..."}` gap — `guest-session` and `convert/*` are custom routes against `BaseUserManager`'s own methods, not a `fastapi_users.get_*_router()` call with its own fixed error codes, so there's no library default to diverge from. This doc's `{error: "email_collision"}` shape (once §5's actual collision handling is decided) can be implemented exactly as specified.
 
 ## 8. Open Items
 

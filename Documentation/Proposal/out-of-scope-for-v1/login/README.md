@@ -2,12 +2,12 @@
 
 Account handling, split into one file per job rather than one proposal doc covering all of it — each file is small enough to read, revise, and (per the repo's lifecycle rule) eventually promote or delete on its own.
 
-Four of the original six docs here — `login-and-sessions.md`, `registration.md`, `email-verification.md`, `password-reset.md` — shipped as the Dec 10 "Login & Account Handling (Email)" milestone and were retired per the lifecycle rule: their decisions and why now live in [`../../Foundational/design-notes.md`](../../Foundational/design-notes.md#identity--auth-v1-emailpassword-sessions-verification-reset-account-lifecycle), and the compromises made to ship them in [`../../Foundational/out-of-scope-for-v1/identity-auth.md`](../../Foundational/out-of-scope-for-v1/identity-auth.md). Their discovery material (reference-codebase notes, wire-contract drafts, open-item history) lives in git history, not here.
+Four of the original six docs here — `login-and-sessions.md`, `registration.md`, `email-verification.md`, `password-reset.md` — shipped as the Dec 10 "Login & Account Handling (Email)" milestone and were retired per the lifecycle rule: their decisions and why now live in [`../../../Foundational/design-notes.md`](../../../Foundational/design-notes.md#identity--auth-v1-emailpassword-sessions-verification-reset-account-lifecycle), and the compromises made to ship them in [`../../../Foundational/out-of-scope-for-v1/identity-auth.md`](../../../Foundational/out-of-scope-for-v1/identity-auth.md). Their discovery material (reference-codebase notes, wire-contract drafts, open-item history) lives in git history, not here.
 
 | Doc | Job | Depends on |
 |---|---|---|
-| [`oauth-providers.md`](oauth-providers.md) | The `users`/`oauth_accounts` schema and provider-adapter shape that let GitHub ship now and Google/Apple be added later without a migration. Schema shipped already (free, from `fastapi-users`); the OAuth routes themselves have not. | [`../../Foundational/design-notes.md`](../../Foundational/design-notes.md) (session issuance) |
-| [`guest-account-migration.md`](guest-account-migration.md) | What a guest session is, and what "converting" to a real account does to data that already exists under it. The `is_guest` column shipped already; the guest-session and conversion routes have not. | [`../../Foundational/design-notes.md`](../../Foundational/design-notes.md) (route guard, session issuance), `oauth-providers.md` §6 (account-linking-by-email applies here too) |
+| [`oauth-providers.md`](oauth-providers.md) | The `users`/`oauth_accounts` schema and provider-adapter shape that let GitHub ship now and Google/Apple be added later without a migration. Schema shipped already (free, from `fastapi-users`); the OAuth routes themselves have not. | [`../../../Foundational/design-notes.md`](../../../Foundational/design-notes.md) (session issuance) |
+| [`guest-account-migration.md`](guest-account-migration.md) | What a guest session is, and what "converting" to a real account does to data that already exists under it. The `is_guest` column shipped already; the guest-session and conversion routes have not. | [`../../../Foundational/design-notes.md`](../../../Foundational/design-notes.md) (route guard, session issuance), `oauth-providers.md` §6 (account-linking-by-email applies here too) |
 
 ## Why a directory instead of one doc
 
@@ -28,4 +28,4 @@ The single hardest unresolved question in this set is `guest-account-migration.m
 
 ## Rules for this folder
 
-Same rules as [`../README.md`](../README.md) — this is a subdirectory of `Proposal/`, not a different lifecycle stage. Nothing here is promised or built; promotion to `../../Implementation/` happens per-doc (not as a whole-folder move) once a developer commits to building that specific slice, at which point that one file moves and gets broken into stages.
+Same rules as [`../README.md`](../README.md) — this is a subdirectory of `Proposal/out-of-scope-for-v1/`, itself a subdirectory of `Proposal/`, not a different lifecycle stage. Nothing here is promised or built; promotion to `../../../Implementation/` happens per-doc (not as a whole-folder move) once a developer commits to building that specific slice, at which point that one file moves and gets broken into stages.

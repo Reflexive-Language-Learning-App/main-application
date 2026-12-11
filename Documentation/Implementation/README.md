@@ -6,7 +6,7 @@ Each doc here is one ladder: a table of stages, each `done`, `current`, `next`, 
 
 | Ladder | Status | Current stage |
 |---|---|---|
-| [Identity & Auth — Remaining Work](Identity%20%26%20Auth%20%E2%80%94%20Remaining%20Work%20%28Rate%20Limiting%2C%20Guest%20Mode%2C%20GitHub%20OAuth%29.md) | stages 1–6 shipped and retired to `Foundational/design-notes.md`; stages 7–9 (rate limiting, guest mode, GitHub OAuth) not started | stage 7 next |
+| [`out-of-scope-for-v1/`](out-of-scope-for-v1/README.md) | directory — stages 1–6 of Identity & Auth shipped and retired to `Foundational/design-notes.md`; what's left (rate limiting, guest mode, GitHub OAuth) lives here, not started | see directory |
 
 **Rules for this folder**
 

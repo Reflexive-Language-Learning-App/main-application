@@ -45,10 +45,24 @@ export function extractDependencyArray(toml, key) {
   if (end === -1) return [];
 
   const body = toml.slice(openBracket + 1, end);
-  // Pull out only the quoted strings. A comment line's `#` never sits
-  // inside quotes, so this skips comment lines (like the one above)
-  // without a separate comment-stripping pass.
-  const matches = body.match(/"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'/g) ?? [];
+  // Drop whole comment lines before scanning for quotes. An apostrophe
+  // inside a comment (e.g. "...email.py's module docstring for why a
+  // blocking call isn't acceptable...") is NOT a string delimiter, but
+  // the quote-matching regex below can't tell the difference between
+  // that apostrophe and a real `'...'` spec — it would happily match
+  // from one stray apostrophe to the next one, across line breaks,
+  // and return the comment text in between as a fake dependency spec.
+  // This project's own comments are always whole lines (never trailing
+  // after code on the same line — see pep508.mjs's own module docstring
+  // on what this file does and doesn't try to handle), so dropping any
+  // line whose trimmed start is `#` is sufficient and doesn't risk
+  // eating a real spec.
+  const withoutComments = body
+    .split("\n")
+    .filter((line) => !line.trim().startsWith("#"))
+    .join("\n");
+  // Pull out only the quoted strings.
+  const matches = withoutComments.match(/"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'/g) ?? [];
   return matches.map((m) => m.slice(1, -1));
 }
 

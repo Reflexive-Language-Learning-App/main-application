@@ -111,6 +111,56 @@ const PY_META_SNIPPET =
   "'classifiers': d.get_all('Classifier') or [], " +
   "'homepage': d.get('Home-page') or (d.get_all('Project-URL') or [None])[0]}))";
 
+// Python one-liner: load pyproject.toml with the stdlib's own TOML parser
+// (tomllib, 3.11+ — this project's own `requires-python`) and dump the
+// two dependency arrays this script cares about as JSON. A real TOML
+// parser handles a comment line correctly by construction (an
+// apostrophe inside a `#...` comment is never a string delimiter to
+// it), which is the whole class of bug `extractDependencyArray`'s own
+// hand-rolled regex approach was exposed to — see its one remaining
+// caller below, kept only as the no-Python-on-PATH fallback.
+const PY_TOML_DEPS_SNIPPET =
+  "import tomllib, json, sys\n" +
+  "with open(sys.argv[1], 'rb') as f:\n" +
+  "    data = tomllib.load(f)\n" +
+  "project = data.get('project', {})\n" +
+  "print(json.dumps({\n" +
+  "    'dependencies': project.get('dependencies', []),\n" +
+  "    'dev': project.get('optional-dependencies', {}).get('dev', []),\n" +
+  "}))\n";
+
+/**
+ * Reads `pyproject.toml`'s `[project].dependencies` and
+ * `[project.optional-dependencies].dev` arrays via a real TOML parser
+ * (Python's stdlib `tomllib`) rather than this file's own regex-based
+ * `extractDependencyArray`. Returns `null` (never throws) if neither
+ * `python3` nor `python` is on `PATH` or the file doesn't parse, so the
+ * caller can fall back to the regex path — correctness when Python is
+ * available, which it always will be for a contributor who can also run
+ * this app's own backend, degrading gracefully otherwise.
+ *
+ * @param {string} pyprojectPath
+ * @returns {{dependencies: string[], dev: string[]} | null}
+ */
+function readPyProjectDependenciesViaToml(pyprojectPath) {
+  for (const python of ["python3", "python"]) {
+    try {
+      const output = execFileSync(python, ["-c", PY_TOML_DEPS_SNIPPET, pyprojectPath], {
+        encoding: "utf-8",
+        stdio: ["ignore", "pipe", "ignore"],
+      });
+      const parsed = JSON.parse(output);
+      return {
+        dependencies: Array.isArray(parsed.dependencies) ? parsed.dependencies : [],
+        dev: Array.isArray(parsed.dev) ? parsed.dev : [],
+      };
+    } catch {
+      continue;
+    }
+  }
+  return null;
+}
+
 function readInstalledPyMeta(name) {
   // Only a project-local venv is trusted here — never the system/global
   // Python — so this can't report some unrelated package of the same
@@ -175,13 +225,17 @@ try {
 }
 
 if (existsSync(pyprojectPath)) {
-  const toml = readFileSync(pyprojectPath, "utf-8");
+  // Real TOML parser first (tomllib via subprocess); the regex-based
+  // `extractDependencyArray` only runs as a fallback when no Python is
+  // on PATH at all, which is the one case tomllib can't cover itself.
+  const viaToml = readPyProjectDependenciesViaToml(pyprojectPath);
+  const toml = viaToml ? null : readFileSync(pyprojectPath, "utf-8");
   const backendGroups = includeDev
     ? {
-        "python-dependencies": extractDependencyArray(toml, "dependencies"),
-        "python-devDependencies": extractDependencyArray(toml, "dev"),
+        "python-dependencies": viaToml?.dependencies ?? extractDependencyArray(toml, "dependencies"),
+        "python-devDependencies": viaToml?.dev ?? extractDependencyArray(toml, "dev"),
       }
-    : { "python-dependencies": extractDependencyArray(toml, "dependencies") };
+    : { "python-dependencies": viaToml?.dependencies ?? extractDependencyArray(toml, "dependencies") };
 
   for (const [group, specs] of Object.entries(backendGroups)) {
     const parsed = specs.map(parsePep508).sort((a, b) => a.name.localeCompare(b.name));

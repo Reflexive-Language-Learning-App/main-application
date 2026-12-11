@@ -82,7 +82,7 @@ const byLicense = computed(() => {
               {{ pkg.name }}
             </a>
             <span v-else class="font-medium text-ink">{{ pkg.name }}</span>
-            <span class="font-mono text-xs"> {{ pkg.version ?? pkg.requested }}</span>
+            <span class="font-mono text-xs">{{ " " + (pkg.version ?? pkg.requested) }}</span>
             <span v-if="!pkg.resolved" class="text-xs text-danger"> (not installed locally)</span>
           </li>
         </ul>

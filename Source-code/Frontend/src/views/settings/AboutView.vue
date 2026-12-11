@@ -34,7 +34,10 @@ onMounted(async () => {
 </script>
 
 <template>
-  <section class="rounded-xl border border-line bg-surface p-4 text-sm">
+  <!-- No own border/bg/padding: SettingsLayout.vue's panel already supplies
+       the one bordered container every bucket sits inside (see
+       SettingsCard.vue's comment for why a second box here was the bug). -->
+  <section class="text-sm">
     <h2 class="font-display text-base font-semibold text-ink">Reflexive</h2>
     <p class="mt-1 text-muted">Reflex typing across scripts — a language-learning tool.</p>
     <p class="mt-1 font-mono text-xs text-muted">v{{ appVersion }}</p>

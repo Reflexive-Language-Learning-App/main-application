@@ -3,7 +3,8 @@ import StubPageNotice from "@/components/settings/StubPageNotice.vue";
 </script>
 
 <template>
-  <section class="rounded-xl border border-line bg-surface p-4 text-sm">
+  <!-- No own border/bg/padding — see SettingsCard.vue's comment. -->
+  <section class="text-sm">
     <h2 class="font-display text-base font-semibold text-ink">Privacy Policy</h2>
     <StubPageNotice class="mt-3" />
     <p class="mt-4 text-muted">

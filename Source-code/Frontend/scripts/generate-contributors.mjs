@@ -11,9 +11,23 @@
  * is whichever `user.name` made that email's most recent commit, so a
  * rename takes effect going forward without editing this script.
  *
+ * `%aE`/`%aN` (mailmap-aware), not `%ae`/`%an` (raw): the reverse of the
+ * above also happens — the *same* person committing under two different
+ * *emails* (a personal address locally, GitHub's own noreply address for
+ * web-UI commits) — and grouping by raw email can't catch that; it's
+ * what `git`'s own `.mailmap` (repo root) exists to fix, so read through
+ * it rather than re-solving identity merging by hand here.
+ *
  * Bot authors (`github-actions[bot]`, matched by the literal `[bot]`
  * suffix `git log` already gives those commits) are excluded — a CI bot
- * isn't a "dev" in the sense this page means.
+ * isn't a "dev" in the sense this page means. Same reasoning excludes
+ * any identity `lib/contributor-filter.mjs`'s `isExcludedAuthor` covers
+ * — kept in sync with `update-contributors.yml`'s own `excludeUsers`
+ * list for the same reason that workflow states one: tooling that
+ * commits on someone's behalf (including an AI assistant) isn't a
+ * contributor either. Split into its own file, with no side effects of
+ * its own, so it's unit-testable without re-running this script's git
+ * call.
  *
  * Run via `npm run contributors` (see package.json); wired into `build`
  * alongside `generate-licenses.mjs` for the same reason — see that
@@ -24,12 +38,14 @@ import { writeFileSync, mkdirSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { isExcludedAuthor } from "./lib/contributor-filter.mjs";
+
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, "..", "..", ".."); // scripts -> Frontend -> Source-code -> repo root
 
 const raw = execFileSync(
   "git",
-  ["log", "--format=%ae%x1f%an%x1f%ad", "--date=short"],
+  ["log", "--format=%aE%x1f%aN%x1f%ad", "--date=short"],
   { cwd: repoRoot, encoding: "utf-8" },
 );
 
@@ -37,7 +53,7 @@ const byEmail = new Map();
 for (const line of raw.trim().split("\n")) {
   if (!line) continue;
   const [email, name, date] = line.split("\x1f");
-  if (name.includes("[bot]") || email.includes("[bot]")) continue;
+  if (isExcludedAuthor(name, email)) continue;
   const entry = byEmail.get(email) ?? { email, name, commits: 0, firstDate: date, lastDate: date };
   entry.commits += 1;
   // `git log` is newest-first, so the *first* line seen for an email is

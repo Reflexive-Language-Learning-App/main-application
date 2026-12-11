@@ -41,6 +41,11 @@ dependencies = [
     # Identity & Auth Stage 1 — see
     # Documentation/Implementation/Identity & Auth — Initial Implementation on fastapi-users.md
     "fastapi-users[sqlalchemy]>=15.0",
+    # Stage 4 open item #8 (identity/email.py): async SMTP client for the
+    # real verification-email provider. Not smtplib directly — see
+    # identity/email.py's module docstring for why a blocking call isn't
+    # acceptable inside an awaited fastapi-users hook.
+    "aiosmtplib>=3.0",
 ]
 
 [project.optional-dependencies]

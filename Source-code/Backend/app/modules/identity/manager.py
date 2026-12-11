@@ -76,6 +76,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.config import get_settings
 from app.core.db import get_async_session
 from app.modules.identity import tokens
+from app.modules.identity.email import deliver_verification_email
 from app.modules.identity.models import OAuthAccount, User
 
 if TYPE_CHECKING:
@@ -150,18 +151,14 @@ class UserManager(UUIDIDMixin, BaseUserManager[User, UUID]):
     ) -> None:
         """Delivery point for the verification token (doc §9 #8).
 
-        No email provider is chosen yet — log it instead of sending
-        real email so Stage 4 (and Stage 5's password reset) can be
-        built and tested now. Replace this body, not its call site,
-        once a provider (SMTP/Resend/etc.) is picked; the token/url
-        shape downstream does not change.
+        Open item #8 resolved: real SMTP via `identity/email.py`
+        (`deliver_verification_email`) when `smtp_host`/`smtp_user` are
+        set, falling back to the original console-log stand-in otherwise
+        — see that module's docstring for why the fallback lives there
+        now instead of here. The token/url shape downstream is
+        unchanged either way.
         """
-        logger.info(
-            "verification email (console-log stand-in, open item #8): "
-            "to=%s token=%s",
-            user.email,
-            token,
-        )
+        await deliver_verification_email(user.email, token)
 
     async def on_after_verify(self, user: User, request: Request | None = None) -> None:
         """Confirms the flip for the dev console; no email is sent on

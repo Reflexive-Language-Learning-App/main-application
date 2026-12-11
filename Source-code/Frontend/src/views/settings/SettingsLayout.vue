@@ -14,6 +14,9 @@
 // `.app-shell` now carries the night palette all the way down to this
 // page's own background, so the panel sits on a surface of the same
 // family instead of a flat `bg-paper` field.
+import { nextTick, ref, watch } from "vue";
+import { useRoute } from "vue-router";
+
 const sections = [
   { name: "settings-account", label: "Account & Profile" },
   { name: "settings-security", label: "Security & Login" },
@@ -22,10 +25,27 @@ const sections = [
   { name: "settings-appearance", label: "Appearance & Preferences" },
   { name: "settings-about", label: "About" },
 ];
+
+// Below `md` the nav is a single-row, horizontally scrolling tab strip
+// instead of a six-row stacked list: stacked, it took ~230px — over half
+// of a phone's first screen — before any setting was visible. Keep the
+// active tab in view, since a strip hides whatever doesn't fit.
+const nav = ref<HTMLElement | null>(null);
+const route = useRoute();
+watch(
+  () => route.name,
+  async () => {
+    await nextTick();
+    const active = nav.value?.querySelector<HTMLElement>("[aria-current='page']");
+    // `inline: "nearest"` is a no-op on desktop's vertical list.
+    active?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+  },
+  { immediate: true },
+);
 </script>
 
 <template>
-  <div class="flex flex-1 flex-col">
+  <div class="flex min-w-0 flex-1 flex-col">
     <h1 class="font-display text-2xl font-semibold text-ink">Settings</h1>
     <!--
       `flex-1`: without it this panel only ever sized to its own content
@@ -41,17 +61,18 @@ const sections = [
       as before — this only fills in the *extra* space, never clips.
     -->
     <div
-      class="mt-6 flex flex-1 flex-col overflow-hidden rounded-xl border border-night-line bg-night-surface md:flex-row"
+      class="mt-4 flex flex-1 flex-col overflow-hidden md:mt-6 rounded-xl border border-night-line bg-night-surface md:flex-row"
     >
       <nav
-        class="shrink-0 border-b border-night-line p-2 text-sm md:w-56 md:border-b-0 md:border-r"
+        ref="nav"
+        class="flex shrink-0 gap-1 overflow-x-auto overscroll-x-contain border-b border-night-line p-2 text-sm [scrollbar-width:none] md:block md:w-56 md:overflow-visible md:border-b-0 md:border-r"
         aria-label="Settings sections"
       >
         <RouterLink
           v-for="section in sections"
           :key="section.name"
           :to="{ name: section.name }"
-          class="block rounded-md px-3 py-2 font-medium text-night-muted hover:bg-night-surface-raised hover:text-paper"
+          class="flex shrink-0 items-center whitespace-nowrap rounded-md px-3 py-2 font-medium pointer-coarse:min-h-11 md:whitespace-normal text-night-muted hover:bg-night-surface-raised hover:text-paper"
           active-class="bg-night-surface-raised text-paper"
         >
           {{ section.label }}

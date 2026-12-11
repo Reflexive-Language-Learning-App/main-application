@@ -190,3 +190,27 @@ h3 {
 .app-shell input::placeholder {
   color: var(--color-night-muted);
 }
+
+/*
+ * Touch sizing for the signed-in app's form controls. On a touch-first
+ * device (`pointer: coarse`, i.e. phones/tablets — not a narrow desktop
+ * window) every button and field gets:
+ *   - a 44px minimum height: the Apple HIG minimum tap target (Material's
+ *     is 48dp); at the desktop `py-1.5 text-sm` size they were ~32-34px.
+ *   - 16px text in fields: iOS Safari zooms the whole page in on focus of
+ *     any input/select/textarea under 16px, and doesn't zoom back out —
+ *     the `text-sm` (14px) fields here triggered that on every tap.
+ * One rule here rather than a variant on each of ~20 class strings, so a
+ * new settings page gets it without anyone remembering to. Unlayered on
+ * purpose: Tailwind's utilities live in `@layer utilities`, and an
+ * unlayered rule wins over any layered one, so `text-sm` can't undo it.
+ * Checkboxes/radios are excluded: their tap target is their <label>.
+ */
+@media (pointer: coarse) {
+  .app-shell :is(button, select, textarea, input:not([type="checkbox"], [type="radio"])) {
+    min-height: 2.75rem;
+  }
+  .app-shell :is(select, textarea, input:not([type="checkbox"], [type="radio"])) {
+    font-size: 1rem;
+  }
+}

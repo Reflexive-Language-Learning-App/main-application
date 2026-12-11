@@ -24,7 +24,7 @@ function onAttempt(event: Event) {
 
 <template>
   <div>
-    <label class="flex items-start gap-3">
+    <label class="flex items-start gap-3 pointer-coarse:min-h-11 pointer-coarse:py-1">
       <input :id="props.id" type="checkbox" class="mt-1" :checked="false" @change="onAttempt" />
       <span>
         <span class="font-medium text-ink">{{ props.label }}</span>

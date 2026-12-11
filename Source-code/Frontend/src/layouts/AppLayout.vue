@@ -26,13 +26,19 @@ async function handleLogout() {
 <template>
   <div class="app-shell flex min-h-full flex-col bg-night-surface">
     <header class="border-b border-night-line bg-night-surface-raised">
-      <div class="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
-        <RouterLink :to="{ name: 'home' }" class="font-display text-base font-semibold text-paper">
+      <div class="mx-auto flex max-w-5xl items-center justify-between px-4 py-3 pointer-coarse:py-0">
+        <RouterLink :to="{ name: 'home' }" class="flex items-center font-display text-base font-semibold text-paper pointer-coarse:min-h-11">
           Reflexive
         </RouterLink>
-        <nav class="flex items-center gap-4 text-sm">
-          <RouterLink :to="{ name: 'settings' }" class="text-night-muted hover:text-paper">Settings</RouterLink>
-          <button type="button" class="text-night-muted hover:text-night-danger" @click="handleLogout">
+        <nav class="flex items-center gap-2 text-sm md:gap-4">
+          <RouterLink :to="{ name: 'settings' }" class="flex items-center px-1 text-night-muted hover:text-paper pointer-coarse:min-h-11 pointer-coarse:px-2"
+            >Settings</RouterLink
+          >
+          <button
+            type="button"
+            class="px-1 text-night-muted hover:text-night-danger pointer-coarse:px-2"
+            @click="handleLogout"
+          >
             Log out
           </button>
         </nav>
@@ -49,7 +55,7 @@ async function handleLogout() {
       flex-grow is 0 by default, so it still only takes its content's
       height, same as before.
     -->
-    <main class="mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 py-10">
+    <main class="mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 py-6 md:py-10">
       <RouterView />
     </main>
   </div>

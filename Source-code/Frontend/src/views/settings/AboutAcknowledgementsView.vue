@@ -21,6 +21,8 @@ interface LicensePackage {
   license: string;
   homepage: string | null;
   resolved: boolean;
+  /** Where a backend (Python) license came from; absent for npm. */
+  licenseSource?: "installed" | "pypi" | null;
 }
 
 interface LicenseManifest {
@@ -70,20 +72,27 @@ const byLicense = computed(() => {
     <div v-if="byLicense.length" class="space-y-4">
       <div v-for="[license, packages] in byLicense" :key="license">
         <h3 class="font-medium text-ink">{{ license }}</h3>
-        <ul class="mt-1 space-y-1">
-          <li v-for="pkg in packages" :key="pkg.name" class="text-muted">
+        <ul class="mt-1 space-y-1 pointer-coarse:space-y-0">
+          <li
+            v-for="pkg in packages"
+            :key="pkg.name"
+            class="text-muted pointer-coarse:flex pointer-coarse:min-h-11 pointer-coarse:flex-wrap pointer-coarse:items-center pointer-coarse:gap-x-1"
+          >
             <a
               v-if="pkg.homepage"
               :href="pkg.homepage"
               target="_blank"
               rel="noopener noreferrer"
-              class="font-medium text-ink hover:text-accent"
+              class="font-medium text-ink hover:text-accent pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:min-w-11 pointer-coarse:items-center"
             >
               {{ pkg.name }}
             </a>
             <span v-else class="font-medium text-ink">{{ pkg.name }}</span>
             <span class="font-mono text-xs">{{ " " + (pkg.version ?? pkg.requested) }}</span>
-            <span v-if="!pkg.resolved" class="text-xs text-danger"> (not installed locally)</span>
+            <span v-if="!pkg.resolved && pkg.licenseSource === 'pypi'" class="text-xs text-muted">
+              (license per PyPI; not installed locally)</span
+            >
+            <span v-else-if="!pkg.resolved" class="text-xs text-danger"> (not installed locally)</span>
           </li>
         </ul>
       </div>

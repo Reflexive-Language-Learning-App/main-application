@@ -4,19 +4,18 @@
  * for the About page, instead of a hand-typed list that silently drifts
  * from who has actually committed.
  *
- * Groups commits by email (the stable identity `git` itself uses for
- * `shortlog -e`), because the same person has committed here under two
- * different `user.name` values (`Raj Kumar` / `Rajkumar Arumugam`) — the
- * email is what's actually the same both times. The *display* name shown
- * is whichever `user.name` made that email's most recent commit, so a
- * rename takes effect going forward without editing this script.
+ * Merges commits into one entry per person by email, by normalized
+ * display name, AND by the GitHub login inside a noreply address — any
+ * one shared key is enough, transitively. Email alone misses the same
+ * person committing locally and via GitHub's web UI; name alone misses a
+ * rename. See `lib/contributor-identity.mjs` for the rules and the one
+ * known trade-off (identical names merge). The display name shown is the
+ * one on that person's most recent commit, so a rename takes effect
+ * going forward without editing this script.
  *
- * `%aE`/`%aN` (mailmap-aware), not `%ae`/`%an` (raw): the reverse of the
- * above also happens — the *same* person committing under two different
- * *emails* (a personal address locally, GitHub's own noreply address for
- * web-UI commits) — and grouping by raw email can't catch that; it's
- * what `git`'s own `.mailmap` (repo root) exists to fix, so read through
- * it rather than re-solving identity merging by hand here.
+ * `%aE`/`%aN` (mailmap-aware), not `%ae`/`%an` (raw): `.mailmap` at the
+ * repo root stays the manual override for anything the automatic rules
+ * get wrong.
  *
  * Bot authors (`github-actions[bot]`, matched by the literal `[bot]`
  * suffix `git log` already gives those commits) are excluded — a CI bot
@@ -39,6 +38,7 @@ import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { isExcludedAuthor } from "./lib/contributor-filter.mjs";
+import { mergeContributors } from "./lib/contributor-identity.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, "..", "..", ".."); // scripts -> Frontend -> Source-code -> repo root
@@ -49,28 +49,15 @@ const raw = execFileSync(
   { cwd: repoRoot, encoding: "utf-8" },
 );
 
-const byEmail = new Map();
+const commits = [];
 for (const line of raw.trim().split("\n")) {
   if (!line) continue;
   const [email, name, date] = line.split("\x1f");
   if (isExcludedAuthor(name, email)) continue;
-  const entry = byEmail.get(email) ?? { email, name, commits: 0, firstDate: date, lastDate: date };
-  entry.commits += 1;
-  // `git log` is newest-first, so the *first* line seen for an email is
-  // its most recent commit/name, and the *last* line seen is its oldest.
-  entry.lastDate = date;
-  byEmail.set(email, entry);
+  commits.push({ email, name, date });
 }
 
-const contributors = [...byEmail.values()]
-  .sort((a, b) => b.commits - a.commits)
-  .map(({ email, name, commits, firstDate, lastDate }) => ({
-    name,
-    email,
-    commits,
-    firstCommit: lastDate,
-    lastCommit: firstDate,
-  }));
+const contributors = mergeContributors(commits);
 
 const manifest = { generatedAt: new Date().toISOString(), contributors };
 

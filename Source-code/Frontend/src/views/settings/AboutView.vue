@@ -57,15 +57,21 @@ onMounted(async () => {
     <p v-else class="mt-2 text-muted">Loading…</p>
 
     <nav class="mt-4 flex flex-col gap-1">
-      <RouterLink :to="{ name: 'settings-about-privacy' }" class="text-accent hover:text-accent-strong">
+      <RouterLink
+        :to="{ name: 'settings-about-privacy' }"
+        class="text-accent hover:text-accent-strong pointer-coarse:flex pointer-coarse:min-h-11 pointer-coarse:items-center"
+      >
         Privacy Policy
       </RouterLink>
-      <RouterLink :to="{ name: 'settings-about-terms' }" class="text-accent hover:text-accent-strong">
+      <RouterLink
+        :to="{ name: 'settings-about-terms' }"
+        class="text-accent hover:text-accent-strong pointer-coarse:flex pointer-coarse:min-h-11 pointer-coarse:items-center"
+      >
         Terms & Conditions
       </RouterLink>
       <RouterLink
         :to="{ name: 'settings-about-acknowledgements' }"
-        class="text-accent hover:text-accent-strong"
+        class="text-accent hover:text-accent-strong pointer-coarse:flex pointer-coarse:min-h-11 pointer-coarse:items-center"
       >
         Acknowledgements
       </RouterLink>

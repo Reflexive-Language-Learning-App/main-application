@@ -26,17 +26,23 @@
  * as any npm package here, so leaving them off this page was simply wrong,
  * not a frontend/backend scoping choice. There's no `node_modules`-style
  * installed-metadata directory to read from without a project-local Python
- * environment, so each backend package is first resolved against
- * `Backend/.venv`'s installed dist-info (when that venv exists — e.g. in
- * CI or a dev machine that's run the backend) for its real installed
- * version/license, the same "read what's actually installed" rule the npm
- * side already follows; `resolved: false` (same flag the npm side already
- * has for an unresolved package, and the page already renders "(not
- * installed locally)" for) covers a plain checkout with no backend venv.
- * The *name* and *requested* version — the one thing the declared
- * dependency list in `pyproject.toml` itself can state honestly either
- * way — still shows up regardless, which is the whole point: better an
- * unresolved real package than an invisible one.
+ * environment, so each backend package's license is resolved in order:
+ *
+ *   1. `Backend/.venv` (or `venv`) installed metadata — the real installed
+ *      version and license, same "read what's installed" rule as npm.
+ *      `licenseSource: "installed"`, `resolved: true`.
+ *   2. PyPI's JSON API (`pypi.org/pypi/<name>/json`) — the license of the
+ *      latest release. No installed version is known, so `version` stays
+ *      null and the page shows the requested spec instead.
+ *      `licenseSource: "pypi"`, `resolved: false`.
+ *   3. The previous `licenses.json` — if this run is offline, keep the
+ *      last known license rather than regressing it to UNKNOWN.
+ *      `licenseSource` carried over from that file.
+ *   4. Otherwise `UNKNOWN`, `licenseSource: null`.
+ *
+ * Which metadata field holds the license varies by package age (PEP 639
+ * `License-Expression`, classifiers, legacy `License`); see
+ * `lib/py-license.mjs`.
  */
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
@@ -44,6 +50,7 @@ import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { extractDependencyArray, parsePep508 } from "./lib/pep508.mjs";
+import { pickPyLicense } from "./lib/py-license.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, "..");
@@ -95,44 +102,71 @@ for (const [group, deps] of Object.entries(groups)) {
 const backendRoot = resolve(root, "..", "Backend");
 const pyprojectPath = resolve(backendRoot, "pyproject.toml");
 
+// Python one-liner: dump the three license-bearing metadata fields as JSON.
+const PY_META_SNIPPET =
+  "import importlib.metadata as m, json, sys; d = m.metadata(sys.argv[1]); " +
+  "print(json.dumps({'version': d.get('Version'), 'license': d.get('License'), " +
+  "'licenseExpression': d.get('License-Expression'), " +
+  "'classifiers': d.get_all('Classifier') or [], " +
+  "'homepage': d.get('Home-page') or (d.get_all('Project-URL') or [None])[0]}))";
+
 function readInstalledPyMeta(name) {
   // Only a project-local venv is trusted here — never the system/global
   // Python — so this can't report some unrelated package of the same
   // name that happens to be installed elsewhere on the machine.
   for (const venvDir of [".venv", "venv"]) {
-    const sitePkgGlob = resolve(backendRoot, venvDir);
-    if (!existsSync(sitePkgGlob)) continue;
+    const venv = resolve(backendRoot, venvDir);
+    if (!existsSync(venv)) continue;
     try {
-      const output = execFileSync(
+      const python =
         process.platform === "win32"
-          ? resolve(sitePkgGlob, "Scripts", "python.exe")
-          : resolve(sitePkgGlob, "bin", "python3"),
-        [
-          "-c",
-          "import importlib.metadata as m, json, sys; " +
-            "d = m.metadata(sys.argv[1]); " +
-            "print(json.dumps({'version': d.get('Version'), 'license': d.get('License'), " +
-            "'homepage': d.get('Home-page') or d.get('Project-URL')}))",
-          name,
-        ],
-        { encoding: "utf-8", stdio: ["ignore", "pipe", "ignore"] },
-      );
+          ? resolve(venv, "Scripts", "python.exe")
+          : resolve(venv, "bin", "python3");
+      const output = execFileSync(python, ["-c", PY_META_SNIPPET, name], {
+        encoding: "utf-8",
+        stdio: ["ignore", "pipe", "ignore"],
+      });
       const meta = JSON.parse(output);
       return {
         version: meta.version ?? null,
-        // PEP 621 projects commonly leave the legacy `License` metadata
-        // field blank and declare it as a `License :: OSI Approved :: ...`
-        // classifier instead — importlib.metadata doesn't fold that in
-        // for us, so an empty string here is genuinely "not stated",
-        // same as the npm side's `UNKNOWN`.
-        license: meta.license || "UNKNOWN",
-        homepage: meta.homepage ?? null,
+        license: pickPyLicense(meta),
+        homepage: meta.homepage?.split(",").pop()?.trim() ?? null,
       };
     } catch {
       continue;
     }
   }
   return null;
+}
+
+async function readPyPIMeta(name) {
+  try {
+    const res = await fetch(`https://pypi.org/pypi/${encodeURIComponent(name)}/json`, {
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!res.ok) return null;
+    const { info } = await res.json();
+    return {
+      license: pickPyLicense({
+        licenseExpression: info.license_expression,
+        license: info.license,
+        classifiers: info.classifiers,
+      }),
+      homepage: info.home_page || info.project_urls?.Homepage || info.project_url || null,
+    };
+  } catch {
+    return null; // offline, DNS failure, timeout — fall through to carry-forward
+  }
+}
+
+const outPath = resolve(root, "public", "licenses.json");
+const previous = new Map();
+try {
+  for (const p of JSON.parse(readFileSync(outPath, "utf-8")).packages ?? []) {
+    if (p.license && p.license !== "UNKNOWN") previous.set(`${p.group}\x1f${p.name}`, p);
+  }
+} catch {
+  // No previous file, or unreadable — nothing to carry forward.
 }
 
 if (existsSync(pyprojectPath)) {
@@ -145,19 +179,33 @@ if (existsSync(pyprojectPath)) {
     : { "python-dependencies": extractDependencyArray(toml, "dependencies") };
 
   for (const [group, specs] of Object.entries(backendGroups)) {
-    for (const spec of specs.sort()) {
-      const { name, requested } = parsePep508(spec);
-      const meta = readInstalledPyMeta(name);
-      packages.push({
-        name,
-        requested: requested || "(unpinned)",
-        group,
-        version: meta?.version ?? null,
-        license: meta?.license ?? "UNKNOWN",
-        homepage: meta?.homepage ?? null,
-        resolved: meta !== null,
-      });
-    }
+    const parsed = specs.map(parsePep508).sort((a, b) => a.name.localeCompare(b.name));
+    // PyPI lookups only for what the venv couldn't answer, in parallel.
+    const results = await Promise.all(
+      parsed.map(async ({ name, requested }) => {
+        const installed = readInstalledPyMeta(name);
+        const pypi = installed?.license ? null : await readPyPIMeta(name);
+        const prior = previous.get(`${group}\x1f${name}`);
+
+        let license = null;
+        let licenseSource = null;
+        if (installed?.license) [license, licenseSource] = [installed.license, "installed"];
+        else if (pypi?.license) [license, licenseSource] = [pypi.license, "pypi"];
+        else if (prior) [license, licenseSource] = [prior.license, prior.licenseSource ?? null];
+
+        return {
+          name,
+          requested: requested || "(unpinned)",
+          group,
+          version: installed?.version ?? null,
+          license: license ?? "UNKNOWN",
+          licenseSource,
+          homepage: installed?.homepage ?? pypi?.homepage ?? prior?.homepage ?? null,
+          resolved: installed !== null,
+        };
+      }),
+    );
+    packages.push(...results);
   }
 } else {
   console.warn(`No pyproject.toml at ${pyprojectPath} — skipping backend packages.`);
@@ -169,6 +217,5 @@ const manifest = {
   packages,
 };
 
-const outPath = resolve(root, "public", "licenses.json");
 writeFileSync(outPath, JSON.stringify(manifest, null, 2) + "\n");
 console.log(`Wrote ${packages.length} package(s) to ${outPath}`);

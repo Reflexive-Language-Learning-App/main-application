@@ -35,9 +35,30 @@ const route = useRoute();
 
 async function scrollActiveTabIntoView() {
   await nextTick();
-  const active = nav.value?.querySelector<HTMLElement>("[aria-current='page']");
-  // `inline: "nearest"` is a no-op on desktop's vertical list.
-  active?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+  const container = nav.value;
+  const active = container?.querySelector<HTMLElement>("[aria-current='page']");
+  if (!container || !active) return;
+  // Desktop's vertical list doesn't scroll horizontally, so there's
+  // nothing to clamp there — `maxScrollLeft` is 0 and every branch below
+  // is a no-op.
+  //
+  // This used to be `active.scrollIntoView({ inline: "nearest" })`.
+  // "nearest" asks the browser to scroll just enough that the element is
+  // inside the scrollport, which is a heuristic, not an exact contract:
+  // depending on the browser/font metrics that decide the tab's actual
+  // pixel width, it can leave the tab's right edge a few px past the
+  // strip's own right edge instead of flush with it. Computing
+  // `scrollLeft` directly removes that dependency: the tab's right edge
+  // in viewport coordinates becomes exactly `container.clientWidth`
+  // whenever it's reachable, which is mathematically inside the strip
+  // regardless of the tab's width or which browser rendered it.
+  const maxScrollLeft = container.scrollWidth - container.clientWidth;
+  const targetLeft = active.offsetLeft + active.offsetWidth - container.clientWidth;
+  if (active.offsetLeft < container.scrollLeft) {
+    container.scrollLeft = active.offsetLeft;
+  } else if (targetLeft > container.scrollLeft) {
+    container.scrollLeft = Math.min(targetLeft, maxScrollLeft);
+  }
 }
 
 // A `watch(..., { immediate: true })` callback runs inside `setup()`,

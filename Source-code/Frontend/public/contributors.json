@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-10T23:36:06.272Z",
+  "generatedAt": "2026-12-11T01:10:44.048Z",
   "contributors": [
     {
       "name": "Raj Kumar",
       "email": "rajkumart5897@gmail.com",
-      "commits": 75,
+      "commits": 77,
       "firstCommit": "2026-12-01",
       "lastCommit": "2026-12-11"
     },
@@ -13,13 +13,6 @@
       "email": "inndhar18@gmail.com",
       "commits": 7,
       "firstCommit": "2026-12-01",
-      "lastCommit": "2026-12-09"
-    },
-    {
-      "name": "Inndhar M",
-      "email": "151425867+InndharMuthukumaran@users.noreply.github.com",
-      "commits": 5,
-      "firstCommit": "2026-12-04",
       "lastCommit": "2026-12-09"
     }
   ]

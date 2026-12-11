@@ -15,7 +15,7 @@
     "generate:about": "npm run generate:licenses && npm run generate:contributors"
   },
   "dependencies": {
-    "pinia": "^2.1.0",
+    "pinia": "^4.1.0",
     "vue": "^3.4.0",
     "vue-router": "^4.3.0",
     "zod": "^4.6.7"

@@ -25,9 +25,24 @@ const sections = [
 </script>
 
 <template>
-  <div>
+  <div class="flex flex-1 flex-col">
     <h1 class="font-display text-2xl font-semibold text-ink">Settings</h1>
-    <div class="mt-6 flex flex-col overflow-hidden rounded-xl border border-night-line bg-night-surface md:flex-row">
+    <!--
+      `flex-1`: without it this panel only ever sized to its own content
+      (see AppLayout.vue's `main` comment) and just floated near the top
+      of the page on any view taller than that, with bare background
+      underneath — the dead space the screenshot showed. With it, the
+      panel grows to fill whatever height `main` has going — on desktop
+      that stretches the nav column and the divider down with it (flex's
+      default `align-items: stretch`, not anything explicit here); on
+      mobile (`flex-col`) it just gives the stacked content a floor to
+      grow to instead of stopping dead. A page with more content than
+      that floor still simply grows taller and the page scrolls, exactly
+      as before — this only fills in the *extra* space, never clips.
+    -->
+    <div
+      class="mt-6 flex flex-1 flex-col overflow-hidden rounded-xl border border-night-line bg-night-surface md:flex-row"
+    >
       <nav
         class="shrink-0 border-b border-night-line p-2 text-sm md:w-56 md:border-b-0 md:border-r"
         aria-label="Settings sections"

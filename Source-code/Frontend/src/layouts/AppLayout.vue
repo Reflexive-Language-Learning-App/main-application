@@ -24,7 +24,7 @@ async function handleLogout() {
 </script>
 
 <template>
-  <div class="app-shell min-h-full bg-night-surface">
+  <div class="app-shell flex min-h-full flex-col bg-night-surface">
     <header class="border-b border-night-line bg-night-surface-raised">
       <div class="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
         <RouterLink :to="{ name: 'home' }" class="font-display text-base font-semibold text-paper">
@@ -38,7 +38,18 @@ async function handleLogout() {
         </nav>
       </div>
     </header>
-    <main class="mx-auto max-w-5xl px-4 py-10">
+    <!--
+      `flex-1 flex-col`: `.app-shell` only guarantees *itself* is at least
+      viewport-tall (`min-h-full`) — a short view (most of them) still just
+      sat at the top of that tall box, leaving the rest as bare background
+      underneath. Making `main` a column flex item that grows to fill the
+      remaining height gives a view's own root element somewhere to grow
+      into (`flex-1` on it) *if it wants to* — see SettingsLayout.vue,
+      which does. A view that doesn't opt in (HomeView, etc.) is unaffected:
+      flex-grow is 0 by default, so it still only takes its content's
+      height, same as before.
+    -->
+    <main class="mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 py-10">
       <RouterView />
     </main>
   </div>

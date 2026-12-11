@@ -14,7 +14,7 @@
 // `.app-shell` now carries the night palette all the way down to this
 // page's own background, so the panel sits on a surface of the same
 // family instead of a flat `bg-paper` field.
-import { nextTick, ref, watch } from "vue";
+import { nextTick, onMounted, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 
 const sections = [
@@ -32,16 +32,26 @@ const sections = [
 // active tab in view, since a strip hides whatever doesn't fit.
 const nav = ref<HTMLElement | null>(null);
 const route = useRoute();
-watch(
-  () => route.name,
-  async () => {
-    await nextTick();
-    const active = nav.value?.querySelector<HTMLElement>("[aria-current='page']");
-    // `inline: "nearest"` is a no-op on desktop's vertical list.
-    active?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
-  },
-  { immediate: true },
-);
+
+async function scrollActiveTabIntoView() {
+  await nextTick();
+  const active = nav.value?.querySelector<HTMLElement>("[aria-current='page']");
+  // `inline: "nearest"` is a no-op on desktop's vertical list.
+  active?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+}
+
+// A `watch(..., { immediate: true })` callback runs inside `setup()`,
+// before this component's own `<template>` is patched into the DOM —
+// `nav.value` is still `null` at that point, so the very first call used
+// to silently no-op. That's not a theoretical gap: every direct/deep-link
+// load (`page.goto("/app/settings/about")`, and every real bookmark or
+// page refresh) hits exactly this path, since there's no prior
+// client-side route change for a non-immediate watch to react to.
+// `onMounted` guarantees the ref is bound, so it owns the first call;
+// the watch (now non-immediate) only has to handle later, in-app tab
+// switches, where `nav` was already bound by the initial mount.
+onMounted(scrollActiveTabIntoView);
+watch(() => route.name, scrollActiveTabIntoView);
 </script>
 
 <template>

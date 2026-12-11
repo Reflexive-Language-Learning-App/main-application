@@ -6,7 +6,7 @@ Each doc here is one ladder: a table of stages, each `done`, `current`, `next`, 
 
 | Ladder | Status | Current stage |
 |---|---|---|
-| [Identity & Auth — fastapi-users](Identity%20%26%20Auth%20%E2%80%94%20Initial%20Implementation%20on%20fastapi-users.md) | completed for v1 | stage 6 done |
+| [Identity & Auth — Remaining Work](Identity%20%26%20Auth%20%E2%80%94%20Remaining%20Work%20%28Rate%20Limiting%2C%20Guest%20Mode%2C%20GitHub%20OAuth%29.md) | stages 1–6 shipped and retired to `Foundational/design-notes.md`; stages 7–9 (rate limiting, guest mode, GitHub OAuth) not started | stage 7 next |
 
 **Rules for this folder**
 

@@ -3,7 +3,9 @@
 **Status:** Proposal (Under Review)
 **Location:** `Documentation/Proposal/login/guest-account-migration.md`
 **Related Docs:** `Documentation/Foundational/initial Idea.md` (C1 — Guest/Try-First Mode)
-**Depends on:** `login-and-sessions.md` (route guard, session issuance), `registration.md` §6 (already flags that guest conversion is *not* fresh registration), `oauth-providers.md` §6 (account-linking-by-email applies here too).
+**Depends on:** `Documentation/Foundational/design-notes.md` (route guard, session issuance, and the registration/duplicate-email behavior that establishes guest conversion is *not* fresh registration — `login-and-sessions.md` and `registration.md` both shipped and were retired there), `oauth-providers.md` §6 (account-linking-by-email applies here too).
+
+**Status note (2026-12-11):** the `is_guest` column has already shipped (it came free alongside the OAuth schema in Stage 1, to avoid a later migration) — see `Foundational/design-notes.md`. The guest-session route, the conversion routes, and this doc's §5 collision handling have not; see `Documentation/Implementation/Identity & Auth — Remaining Work (Rate Limiting, Guest Mode, GitHub OAuth).md` for the active ladder.
 
 ---
 

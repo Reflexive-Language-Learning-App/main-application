@@ -3,7 +3,9 @@
 **Status:** Proposal (Under Review)
 **Location:** `Documentation/Proposal/login/oauth-providers.md`
 **Related Docs:** `Documentation/Foundational/project_axioms.md`, `Documentation/Foundational/tech_stack.md`
-**Depends on:** `login-and-sessions.md` (session issuance on successful OAuth login is identical to password login).
+**Depends on:** `Documentation/Foundational/design-notes.md` (session issuance on successful OAuth login is identical to password login — `login-and-sessions.md` shipped and was retired there; see that doc's Identity & Auth section).
+
+**Status note (2026-12-11):** §3's `users`/`oauth_accounts` schema split has already shipped (it came free from `fastapi-users`' base classes, built in Stage 1 to avoid a later migration) — see `Foundational/design-notes.md`. Everything else below (the OAuth routes themselves, the verified-primary-email check in §5, Google/Apple in §9) has not and remains open; see `Documentation/Implementation/Identity & Auth — Remaining Work (Rate Limiting, Guest Mode, GitHub OAuth).md` for the active ladder.
 
 ---
 

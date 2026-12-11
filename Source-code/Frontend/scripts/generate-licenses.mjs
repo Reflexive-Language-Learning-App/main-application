@@ -51,6 +51,7 @@ import { fileURLToPath } from "node:url";
 
 import { extractDependencyArray, parsePep508 } from "./lib/pep508.mjs";
 import { pickPyLicense } from "./lib/py-license.mjs";
+import { pyVenvCandidates } from "./lib/py-venv.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, "..");

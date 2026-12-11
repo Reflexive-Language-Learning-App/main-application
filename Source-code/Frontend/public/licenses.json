@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-11T02:51:11.225Z",
+  "generatedAt": "2026-12-11T03:35:31.518Z",
   "app": {
     "name": "reflexive-frontend",
     "version": "0.0.1"
@@ -40,6 +40,16 @@
       "license": "MIT",
       "homepage": "https://zod.dev",
       "resolved": true
+    },
+    {
+      "name": "aiosmtplib",
+      "requested": ">=3.0",
+      "group": "python-dependencies",
+      "version": null,
+      "license": "MIT",
+      "licenseSource": "pypi",
+      "homepage": "https://pypi.org/project/aiosmtplib/",
+      "resolved": false
     },
     {
       "name": "alembic",
@@ -119,6 +129,16 @@
       "license": "MIT",
       "licenseSource": "pypi",
       "homepage": "https://github.com/pydantic/pydantic-settings",
+      "resolved": false
+    },
+    {
+      "name": "s",
+      "requested": "module docstring for why a blocking call isn",
+      "group": "python-dependencies",
+      "version": null,
+      "license": "UNKNOWN",
+      "licenseSource": "pypi",
+      "homepage": "UNKNOWN",
       "resolved": false
     },
     {

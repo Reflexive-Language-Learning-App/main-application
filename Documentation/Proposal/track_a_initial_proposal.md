@@ -1,9 +1,9 @@
 # Track A — Initial Design Discovery Proposal
 
-> **Status:** Draft (Discovery in progress — Layers 0–1 settled, Layers 2–6 open)
+> **Status:** Draft (Discovery in progress — Layers 0–4 settled, Layers 5–6 open)
 > **Owner:** Track A lead (this document's author); Track B owned separately by project collaborator
 > **Related Docs:** `Documentation/Foundational/initial Idea.md`, `Documentation/Foundational/project_axioms.md`, `Documentation/Foundational/tech_stack.md`
-> **Provenance note:** Sections 1–3 below are synthesized directly from a layered UI/UX discovery conversation (Layers 0 and 1 of a 6-layer dependency stack: object's job → real need → user's state → honest tone → hard constraints → visual vocabulary → attention). Nothing here should be read as covering Layers 2–6 — those are listed as open in Section 5 and have not been decided yet.
+> **Provenance note:** Sections 1–2 are synthesized from Layers 0–1 of a 6-layer UI/UX discovery conversation (object's job → real need → user's state → honest tone → hard constraints → visual vocabulary → attention). Sections 5–7 (appended in a later pass) cover Layers 2–4 the same way. Nothing here should be read as covering Layers 5–6 — those remain open in Section 4 and have not been decided yet. This is an incremental doc: earlier sections are not rewritten as later layers settle, only appended to.
 
 ---
 
@@ -17,6 +17,8 @@ The relationship is explicitly asymmetric and intentional: Track A should be goo
 
 **v1 scope decision:** functional over polished, explicitly. The author has no formal UI/UX, product design, or responsive design background, and v1 is being built accordingly — a hybrid approach, borrowing the right shape for each exercise type (flashcard-style batches where that fits, a language-exchange-notebook feel where reading/annotation fits) rather than inventing a unified novel interaction model. The risk of v1 reading as derivative of existing tools (Lute, LingQ, etc.) is explicitly accepted for now; distinctiveness and polish are deferred to a post-v1 pass.
 
+**Addendum — structure confirmed against `initial Idea.md` (locked source of truth):** an early framing pass described Track A loosely as "chapter 0, chapter 1, and onwards," which reads as a linear curriculum. That is explicitly **not** the model. `initial Idea.md`'s A2 spec locks Track A to **Goal-Based Focus Tracks** (*Core Survival*, *Fluency & News*, *Culture & Media*, *Mastery & Native Speed*) assembled per-session by the FSRS Smart Queue (40% due reviews + 30% slow Reflex Arena words + 30% fresh discovery) — explicitly replacing "rigid linear trees." A new user starting with zero vocabulary is still the correct assumption (nothing here changes that), but the session that serves them is queue-built, not chapter-numbered. This is a correction, not a new decision — it reaffirms a locked spec against a looser earlier description.
+
 ---
 
 ## 2. Scope, Team, and Constraints
@@ -25,7 +27,7 @@ The relationship is explicitly asymmetric and intentional: Track A should be goo
 
 **Licensing:** intended to be open source, on the reasoning that a good open language-learning tool improves the ecosystem. Apache 2.0 is the current leaning. This is not finalized — final licensing stance is explicitly left open pending the collaborator's input, since the original product idea is his.
 
-**Timeline:** hard MVP deadline is 20 days from the start of implementation. Roughly 4 days have already been spent on identity/auth (budgeted at 3, actual 4, due to an unplanned Safari third-party-cookie compatibility fix). Development is AI-assisted, which is treated as partially offsetting the tight window but not eliminating the need for ruthless scope discipline against the remaining ~16 days.
+**Timeline:** hard MVP deadline is 20 days starting from the completion of identity/auth, not 20 days total minus auth — auth was its own budgeted slice (3 days planned, 4 actual, the extra day due to an unplanned Safari third-party-cookie compatibility fix) and graduated out of `Implementation/` on 2026-12-11, now recorded in `Foundational/design-notes.md`. The 20-day MVP clock for Track A starts from that date. Development is AI-assisted, which is treated as partially offsetting the tight window but not eliminating the need for ruthless scope discipline against the full 20 days.
 
 **Reference points — what's admired and what's explicitly rejected:**
 - Admired: Apple's industrial hardware design, specifically its attention to detail and the reassurance/trust it produces — the sense that it will not fail at an important moment (software quality is noted as weaker, with security/safety as a grudging exception). Debian Linux is admired for a different reason: not polish, but rock-solid, low-drama reliability where the OS mostly disappears and does its job.
@@ -45,51 +47,19 @@ The following questions have been answered in the discovery conversation and sho
 
 - **Layer 0 — Object's job:** Questions 1–8 (all answered)
 - **Layer 1 — Real need behind the brief:** Questions 9–27 (all answered)
-- **Tentatively informed, not yet explicitly confirmed** (inferred from Layer 1 answers 15, 16, 27 — flag for a quick explicit confirm, not a full re-ask): Layer 2 Q33 (environment is desktop-only for v1), Q37 (failure-state tone follows the no-guilt-copy rule), Q43 (comparison point is explicitly Duolingo)
+- **Layer 2 — Who's using this, and what's their state of mind:** Questions 28–32, 34–36, 38, 40–42, 44 answered; Q39 explicitly deferred (not researched this pass). See Section 5.
+- **Layer 3 — Honest emotional register:** Questions 45–49 answered (several as "undecided, pending collaborator" or "needs building to verify," which are real answers, not gaps). See Section 6.
+- **Layer 4 — Hard constraints:** Questions 50–62 answered. See Section 7.
+- Tentative Layer 2 confirmations from the original pass (Q33 desktop-only, Q37 no-guilt tone, Q43 comparison point = Duolingo) are now superseded by the explicit answers in Section 5/7 and don't need separate tracking.
 
 ---
 
 ## 4. Open Questions — To Revisit Later
 
-Everything below is unanswered and intentionally deferred. Grouped by layer, in the original dependency order (don't skip ahead to Layer 5 before 2–4 are settled).
+Everything below is unanswered and intentionally deferred. Layers 2–4 (Questions 28–62) are answered — see Section 5 (Layer 2), Section 6 (Layer 3), and Section 7 (Layer 4) — except **Q39**, carried forward below as still genuinely open. Grouped by layer, in the original dependency order.
 
-### Layer 2 — Who's using this, and what's their state of mind?
-28. Who's the primary user in a specific recurring situation — not "language learners," but something like "someone who just watched a Spanish video and wants to look up three words from it"?
-29. What's their emotional state the moment they open Track A — curious, obligated, tired, relaxed?
-30. What just happened right before they opened it — Reflex Arena, outside the app entirely, a notification?
-31. What do they already know about the words/text in front of them, and what are they actively trying to find out?
-32. Is this their first session ever or their hundredth — should the UI differ meaningfully between those two?
-34. *(covered — see tentative note above, confirm explicitly: desktop-only environment for v1)*
-35. Are they alone, or does being seen "studying" in public matter (relevant once mobile ships)?
-36. What's the most common reason someone would abandon a reading/exercise session partway through?
-38. If interrupted and they come back later, does Track A need to remember exactly where they left off mid-exercise?
-39. What's their single biggest hesitation right before committing to a full session versus bailing early?
-40. Are there secondary users this isn't designed for at all in v1 (absolute beginners with near-zero vocabulary) — is that an acceptable exclusion?
-41. What does this user already trust (free, ad-free, synthesized content being good) and what do they have reason to distrust?
-42. What's the cost to them personally if Track A gets something wrong — a bad definition, a confusing sentence, wasted time?
-44. Is there a moment they'd open Track A completely on their own initiative, unprompted? What is it?
-
-### Layer 3 — Honest emotional register
-45. Does Track A's actual, unfiltered experience match whatever tone the eventual marketing/README implies?
-46. Where, if anywhere, does Track A ask for trust (account, data, attention) before it's given value back?
-47. What's the smallest true thing you could say about Track A on a landing page that would do more good than something more persuasive?
-48. If a skeptical, design-literate user opened Track A, what might they flag as a trick or dark pattern?
-49. Is anything here designed around loss-framing rather than genuine value, and is that an acceptable tradeoff either way?
-
-### Layer 4 — Hard constraints before any visual choice
-50. Mobile is restricted for now with "a notice or something" — is that a hard block or a soft "best on desktop, mobile coming soon" banner that still lets someone proceed? Not yet decided.
-51. What accessibility requirements are non-negotiable for launch (contrast, keyboard nav, screen-reader support for a text-heavy tool)?
-52. Any legal/compliance constraints on synthesized content (e.g., AI-content disclosure rules) that could conflict with the earlier decision not to label content as AI-generated?
-53. What's actually buildable solo in the remaining ~16 days — does that cap custom interaction work versus leaning on off-the-shelf components (e.g., shadcn-vue/Reka UI)?
-54. Anything about Track A's data model already locked in from the backend side beyond what's in `initial Idea.md`'s schema?
-55. Data privacy constraints on what gets stored (reading history, saved words, generated content per user)?
-56. Realistic maintenance burden — who's updating Track A's content pipeline a year from now if it's just the author?
-57. What content populates the screen during development — real generated content or placeholder text?
-58. Worst-case scenario Track A has to survive gracefully (LLM API down, bad generated sentence, huge pasted text)?
-59. Existing components or design system already in the repo Track A must build within, or is it first to establish one?
-60. What's explicitly out of scope for v1 that would be tempting to add anyway (speaking/writing practice, social features)?
-61. Now that scope is English-only, does that simplify layout decisions (no RTL, no CJK line-breaking) worth locking in explicitly?
-62. Realistic device/connection floor for an actual early user?
+### Layer 2 — carried forward, unresolved
+39. What's their single biggest hesitation right before committing to a full session versus bailing early? *(Explicitly deferred by the author — "a web search can do a better job of answering than anything I could come up with" — and not yet researched. Distinct from Q36/abandonment, which Section 5 does answer.)*
 
 ### Layer 5 — Visual and verbal vocabulary
 63. What does "reading and learning a language" look, sound, and feel like in the real physical world, independent of any screen?
@@ -117,5 +87,81 @@ Everything below is unanswered and intentionally deferred. Grouped by layer, in 
 83. Is there a real baseline (Lute, LingQ) being tested against, or just an assumption of being better?
 84. If engagement metrics rose but retention didn't (the "false progress" trap), would that be caught, and still called a loss?
 85. A year from now, what would make this specifically worth being proud of, independent of any metric?
+
+---
+
+## 5. Layer 2 — Who's Using This, and What's Their State of Mind (Settled)
+
+**Primary user (Q28):** not a casual, quick-lookup user — that persona is already well served by ChatGPT/Claude/general LLMs and is explicitly not who Track A is for. The actual target is someone with sustained resolve: going-abroad/travel motivation, genuine long-term interest, or a student using Track A as a second reinforcing source alongside classroom instruction. This matters for later layers (particularly Layer 6 friction/onboarding questions): Track A does not need to win over a two-minute drop-in user, because the target user already arrives with commitment.
+
+**Emotional state on open (Q29):** curious and relaxed is the default assumption, not tired. Obligation is acknowledged as a real factor for some sessions but is explicitly not the design target.
+
+**What happened right before opening (Q30):** varies by streak/metrics state, but the tone in response to that is a deliberate "gentle friend," never a nagging one — consistent with the no-guilt-copy rule in Section 2.
+
+**Prior knowledge (Q31):** a new user is assumed to know nothing at the start. (Originally framed as "chapter 0, chapter 1" — see the Section 1 addendum: the actual mechanism is the FSRS Smart Queue's fresh-discovery slice, not a literal chapter number.)
+
+**First session vs. hundredth (Q32):** yes, these should differ — specifically via milestone celebration for sustained engagement. Must stay non-manipulative, gentle congratulations rather than guilt or pressure; exact copy/trigger thresholds deferred to implementation time.
+
+**Desktop-only environment (Q34, confirmed explicitly, formerly tentative):** confirmed — mobile is restricted for v1 as a **hard block with a notice**, not a soft "best on desktop" banner that still lets someone proceed.
+
+**Public visibility of studying (Q35):** largely a non-issue — content is general, all-ages, so there's nothing sensitive about being seen using it.
+
+**Reason for session abandonment (Q36) — author's initial guess plus verified research:** author's guesses were real-world interruptions, insufficient reward, clunky UI/UX, unappealing color scheme. Verified against external research ([DevTechnosys](https://devtechnosys.com/insights/language-learning-app-retention/)): the fuller, evidenced list is fading motivation after initial novelty, repetitive/unchallenging drills, generic one-size content, no visible sense of progress, lessons that feel like chores, "false progress" (metrics rising without real retention), recognition-only exercises inflating accuracy without building recall, guilt-based re-engagement messaging, and notification fatigue. The two not in the author's own guess but most relevant to Track A specifically: **false progress** and **recognition-only practice** — both bear directly on whether exercises actually build recall, which is the stated bar for "done enough that Track B can shine" (Section 2).
+
+**Mid-exercise resume (Q38):** explicitly out of scope for v1, and not merely deferred for time — rejected on design grounds. Resuming mid-exercise would decouple a session from its pacing/context, which the author considers undesirable independent of the deadline.
+
+**Secondary users excluded (Q40):** v1 is not designed for near-zero-commitment or absolute-beginner "spoon-fed" users; the product requires some sustained effort. Any future simplification for that audience should be opt-in, not a redesign of the default experience — and should explicitly avoid a "designed for kids" feel.
+
+**Trust/distrust (Q41):** AI involvement in the app is not treated as inherently suspect. The trust factors that actually matter are the ordinary ones — UI/UX quality, stability, reliability — not whether generation is AI-assisted.
+
+**Cost of being wrong (Q42):** accepted as inherent to learning; mistakes happen, and v1 deadline pressure does not get traded against trying to eliminate every content error pre-launch (see Section 7, Q52, for the actual QA mitigation in place).
+
+**Moment of self-initiated return (Q44):** not tied to a specific named trigger; the stated target is that UX is intuitive/instinctive enough that return visits don't require active thought or tolerance of a bad experience.
+
+**Still open — Q39 (biggest hesitation before committing):** explicitly deferred by the author to future research rather than answered here; distinct from Q36 and not yet resolved. Carried forward in Section 4.
+
+---
+
+## 6. Layer 3 — Honest Emotional Register (Settled)
+
+**Experience-vs-marketing match (Q45):** genuinely undecided at this stage — no marketing copy or polished build exists yet to check tone against.
+
+**Where Track A asks for trust before giving value (Q46):** undecided; explicitly flagged as needing the Track B collaborator's sign-off before settling.
+
+**Smallest true landing-page line (Q47), draft:** *"Track A is the standard learning mode — you learn your language here. Then Track B does the rest: active recall, timed sprints, multimodal exercises (post-v1), and more. My team and I are excited for potential users to give us a chance."* Kept as a working draft, not final copy — worth revisiting for the same reason flagged in Section 1: it reads as slightly underselling Track A relative to Track B.
+
+**What a skeptical, design-literate user might flag (Q48):** author has no direct experience with projects that use dark patterns, so no specific prediction offered. Left genuinely open rather than guessed at.
+
+**Loss-framing (Q49):** the design intent is that any loss shown is presented honestly as what it is — a loss of progress — with no guilt-tripping or manipulative framing. The author is explicit that this intent needs to be built and actually tested before trusting that it lands the way it's meant to; stated as a real answer with a self-aware caveat, not a settled guarantee.
+
+---
+
+## 7. Layer 4 — Hard Constraints Before Any Visual Choice (Settled)
+
+**Mobile restriction (Q50):** hard block with a notice for v1 (confirmed above in Section 5, Q34 — not a soft banner).
+
+**Accessibility (Q51):** acknowledged as a key factor in principle, but explicitly out of v1 scope — not enough time to handle it properly within the deadline. Flagged honestly as a gap, not glossed over.
+
+**Legal/compliance on synthesized content (Q52):** no formal compliance research done; the actual mitigation in place is manual human review — the author and collaborator can cross-check content in roughly 4 languages themselves, plus a fifth via a friend of the collaborator who knows Spanish, so review coverage is informal but real, not zero.
+
+**Buildable solo in the time remaining (Q53):** leaning off-the-shelf (shadcn-vue/Reka UI) for now rather than custom interaction work; a tester will review the result, and further custom work gets prioritized afterward based on v1 scope, not built speculatively upfront.
+
+**Data model lock-in (Q54):** not locked yet — explicitly waiting on the Track B collaborator's sign-off before treating anything beyond `initial Idea.md`'s schema as settled. This is the same seam flagged in Section 2 (the Track A ↔ Track B data contract).
+
+**Data privacy (Q55):** out of v1 scope, pushed to v2 — but not treated as "bare minimum" by default; reasonable baseline choices will still be made, same stance as the auth work already shipped, just not a dedicated privacy feature set yet.
+
+**Maintenance burden a year out (Q56):** the author and the Track B collaborator, specifically — not a wider team.
+
+**Dev-time content (Q57):** placeholder content until backend, frontend, DB, and tests are complete; real content (generated or not) fills in after that, in phases.
+
+**Worst-case resilience (Q58):** Track A's v1 backend APIs are not planned to depend on live LLM availability as a hard runtime dependency — this follows `initial Idea.md`'s own architecture, where GenAI is isolated to specific async jobs behind a swappable `LLM_PROVIDER` adapter, not the main request path. So "LLM API down" is a lower-priority failure mode for v1's core loop than it would be in an LLM-dependent design.
+
+**Existing design system to build within (Q59):** none — the current scaffolding exists for auth purposes only and is not a styling precedent. Track A's visual identity is built from scratch, for its own purpose.
+
+**Tempting out-of-scope features (Q60):** not a hard rule either way — depends on how much time buffer exists once the core list is implemented and tested. Added if there's room; a hard no otherwise.
+
+**English-only scope and layout (Q61):** explicitly not treated as license to hardcode single-language assumptions into layout or architecture. English-only for v1 content does not mean the system is tightly coupled to one language — scalability to other languages later remains a design constraint even though it isn't exercised yet.
+
+**Device/connection floor (Q62):** target **Baseline Widely Available (~ES2023)** as the safe cross-browser JS build target (`es2022`/`es2023` in Vite/esbuild), matching the evergreen-browser baseline used across Chrome, Edge, Firefox, and Safari. This conclusion assumes Track A is accessed as an ordinary browser-hosted web app (current stack: Vercel-hosted frontend, no native-webview wrapper like Tauri/Electron in the plan) — worth re-confirming if a desktop-wrapped build is ever added later, since that would reintroduce native-webview-specific constraints (e.g., WebKitGTK codec gaps) that don't apply to a plain web app.
 
 ---

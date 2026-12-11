@@ -5,7 +5,7 @@ const auth = useAuthStore();
 </script>
 
 <template>
-  <div>
+  <div class="rounded-xl border border-line bg-surface p-6">
     <h1 class="font-display text-2xl font-semibold text-ink">
       Welcome{{ auth.email ? `, ${auth.email}` : "" }}
     </h1>
@@ -15,7 +15,7 @@ const auth = useAuthStore();
     </p>
     <RouterLink
       :to="{ name: 'settings' }"
-      class="mt-6 inline-block rounded-md border border-line bg-surface px-4 py-2 text-sm font-medium text-ink hover:border-accent"
+      class="mt-6 inline-block rounded-md border border-accent px-4 py-2 text-sm font-medium text-accent hover:bg-accent hover:text-white"
     >
       Manage account
     </RouterLink>

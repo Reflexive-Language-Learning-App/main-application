@@ -128,3 +128,65 @@ h3 {
 .auth-card input::placeholder {
   color: var(--color-night-muted);
 }
+
+/*
+ * The signed-in app shell (everything inside `AppLayout.vue`: Home,
+ * Settings and its six sub-pages) now carries the same "night" identity
+ * as `.auth-card` instead of dropping back to a flat white/beige theme
+ * the instant you're signed in. Before this, only the header and the
+ * Settings sidebar used the night tokens directly — the moment a view's
+ * own content started (a `SettingsCard`, Home's welcome text), it sat on
+ * flat `--color-paper` again, so the auth screens and the actual app felt
+ * like two unrelated products.
+ *
+ * Same scoping technique as `.auth-card`, one level up: the page's own
+ * background becomes `--color-night-surface` (see `AppLayout.vue`), and
+ * the existing semantic utilities every view already uses — `text-ink`,
+ * `text-muted`, `text-danger`, `text-success`, `border-line`, `bg-surface`
+ * — are remapped onto the night tokens here, once, so views keep using
+ * plain Tailwind classes rather than picking `night-*` utilities
+ * one-by-one per element. `bg-accent`/`text-accent` and the solid
+ * `bg-danger` buttons are untouched, same reasoning as `.auth-card`: they
+ * already read clearly against a dark surface.
+ *
+ * `bg-surface` → `--color-night-surface-raised`, one tier lighter than
+ * the page itself, so a `SettingsCard` (or Home's welcome panel) reads as
+ * a panel sitting on the page rather than vanishing into it. Inputs then
+ * go one tier the *other* way, `--color-night-surface`, so a field reads
+ * as cut into its panel rather than matching it exactly — the reverse of
+ * `.auth-card`'s direction (there, the card is the darker `night-surface`
+ * and inputs are the lighter `night-surface-raised`), because here the
+ * panel is already the lighter of the two tones.
+ */
+.app-shell .text-ink {
+  color: var(--color-paper);
+}
+
+.app-shell .text-muted {
+  color: var(--color-night-muted);
+}
+
+.app-shell .text-danger {
+  color: var(--color-night-danger);
+}
+
+.app-shell .text-success {
+  color: var(--color-night-success);
+}
+
+.app-shell .border-line {
+  border-color: var(--color-night-line);
+}
+
+.app-shell .bg-surface {
+  background-color: var(--color-night-surface-raised);
+}
+
+.app-shell input {
+  background-color: var(--color-night-surface);
+  color: var(--color-paper);
+}
+
+.app-shell input::placeholder {
+  color: var(--color-night-muted);
+}

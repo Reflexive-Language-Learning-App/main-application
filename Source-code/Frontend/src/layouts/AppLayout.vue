@@ -1,13 +1,15 @@
 <script setup lang="ts">
-// The header deliberately uses the same "night" surface tokens
-// (style.css's `--color-night-*`, drawn from login-logout-background.jpg)
-// as `.auth-card` / `SettingsLayout.vue`'s sidebar, rather than the flat
-// `bg-surface` white it used to — before this, the signed-out auth
-// screens and the signed-in app shell shared no visual language at all.
-// The page body below the header stays on the light `bg-paper` surface;
-// only the persistent chrome (header, and the settings sidebar) carries
-// the night palette, the same split `AuthLayout.vue` draws between its
-// photo backdrop and the task content inside `.auth-card`.
+// The whole signed-in shell — header *and* page body — now carries the
+// same "night" surface tokens (style.css's `--color-night-*`, drawn from
+// login-logout-background.jpg) as `.auth-card`, via the `.app-shell`
+// class below (see style.css for the full scoping rules). Previously
+// only the header and the Settings sidebar used these tokens directly,
+// so the body dropped back to flat `bg-paper` the moment a view's actual
+// content started — the auth screens and the signed-in app read as two
+// unrelated products. `max-w-5xl` (was `max-w-4xl`): on a page that's now
+// one consistent dark surface rather than a white/beige one, the old
+// narrower column read as a small island adrift in empty space even more
+// than before.
 import { useRouter } from "vue-router";
 
 import { useAuthStore } from "@/store/auth";
@@ -22,9 +24,9 @@ async function handleLogout() {
 </script>
 
 <template>
-  <div class="min-h-full bg-paper">
-    <header class="border-b border-night-line bg-night-surface">
-      <div class="mx-auto flex max-w-4xl items-center justify-between px-4 py-3">
+  <div class="app-shell min-h-full bg-night-surface">
+    <header class="border-b border-night-line bg-night-surface-raised">
+      <div class="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
         <RouterLink :to="{ name: 'home' }" class="font-display text-base font-semibold text-paper">
           Reflexive
         </RouterLink>
@@ -36,7 +38,7 @@ async function handleLogout() {
         </nav>
       </div>
     </header>
-    <main class="mx-auto max-w-4xl px-4 py-10">
+    <main class="mx-auto max-w-5xl px-4 py-10">
       <RouterView />
     </main>
   </div>

@@ -115,8 +115,12 @@ function readInstalledPyMeta(name) {
   // Only a project-local venv is trusted here — never the system/global
   // Python — so this can't report some unrelated package of the same
   // name that happens to be installed elsewhere on the machine.
-  for (const venvDir of [".venv", "venv"]) {
-    const venv = resolve(backendRoot, venvDir);
+  // Candidates come from `pyVenvCandidates`: both the Backend-colocated
+  // and monorepo-root layouts (plus `BACKEND_VENV` override), not just
+  // the Backend-colocated one this loop originally assumed — see that
+  // module's docstring for why the root-level layout was silently
+  // producing `resolved: false` for every backend package before this.
+  for (const venv of pyVenvCandidates(backendRoot)) {
     if (!existsSync(venv)) continue;
     try {
       const python =

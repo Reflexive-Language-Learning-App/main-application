@@ -42,12 +42,13 @@ class Settings(BaseSettings):
     # the default below covers local Vite dev only.
     cors_allowed_origins: list[str] = ["http://localhost:5173"]
 
-    # Stage 4 (identity/email.py, open item #8): SMTP delivery for the
-    # verification email. Left unset by default on purpose — local dev
-    # and the test suite never set these, which is what keeps
-    # `on_after_request_verify` falling back to the original console-log
-    # stand-in (identity/email.py's own docstring) instead of needing a
-    # real mail server to run. Gmail requires a 16-character App Password
+    # Stage 4 + 5 (identity/email.py, open item #8): SMTP delivery for the
+    # verification and password-reset emails. Left unset by default on
+    # purpose — local dev and the test suite never set these, which is
+    # what keeps `on_after_request_verify` / `on_after_forgot_password`
+    # falling back to each stage's original console-log stand-in
+    # (identity/email.py's own docstring) instead of needing a real mail
+    # server to run. Gmail requires a 16-character App Password
     # here (Google Account > Security > 2-Step Verification > App
     # Passwords), not the normal account password; SMTP AUTH with the
     # latter is rejected outright.

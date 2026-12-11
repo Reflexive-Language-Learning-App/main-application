@@ -76,7 +76,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.config import get_settings
 from app.core.db import get_async_session
 from app.modules.identity import tokens
-from app.modules.identity.email import deliver_verification_email
+from app.modules.identity.email import (
+    deliver_password_reset_email,
+    deliver_verification_email,
+)
 from app.modules.identity.models import OAuthAccount, User
 
 if TYPE_CHECKING:
@@ -169,15 +172,14 @@ class UserManager(UUIDIDMixin, BaseUserManager[User, UUID]):
     async def on_after_forgot_password(
         self, user: User, token: str, request: Request | None = None
     ) -> None:
-        """Delivery point for the reset token (doc §9 #8) — console-log
-        stand-in, same logger and format as `on_after_request_verify`, so
-        swapping in a real provider is one change for both emails."""
-        logger.info(
-            "password reset email (console-log stand-in, open item #8): "
-            "to=%s token=%s",
-            user.email,
-            token,
-        )
+        """Delivery point for the reset token (doc §9 #8).
+
+        Open item #8 resolved the same way as `on_after_request_verify`
+        above: real SMTP via `identity/email.py`
+        (`deliver_password_reset_email`) when configured, falling back
+        to the original console-log stand-in otherwise.
+        """
+        await deliver_password_reset_email(user.email, token)
 
     async def on_after_reset_password(
         self, user: User, request: Request | None = None

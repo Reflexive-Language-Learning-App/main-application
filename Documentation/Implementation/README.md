@@ -6,7 +6,7 @@ Each doc here is one ladder: a table of stages, each `done`, `current`, `next`, 
 
 | Ladder | Status | Current stage |
 |---|---|---|
-| [Identity & Auth — fastapi-users](Identity%20%26%20Auth%20%E2%80%94%20Initial%20Implementation%20on%20fastapi-users.md) | stage 4 done tests will be added soon | stage 4 done (stage 5 is `next`) |
+| [Identity & Auth — fastapi-users](Identity%20%26%20Auth%20%E2%80%94%20Initial%20Implementation%20on%20fastapi-users.md) | completed for v1 | stage 6 done |
 
 **Rules for this folder**
 

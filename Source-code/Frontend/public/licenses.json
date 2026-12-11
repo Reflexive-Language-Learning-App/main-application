@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10T23:36:06.162Z",
+  "generatedAt": "2026-12-11T02:23:18.264Z",
   "app": {
     "name": "reflexive-frontend",
     "version": "0.0.1"
@@ -40,6 +40,105 @@
       "license": "MIT",
       "homepage": "https://zod.dev",
       "resolved": true
+    },
+    {
+      "name": "alembic",
+      "requested": ">=1.13",
+      "group": "python-dependencies",
+      "version": null,
+      "license": "UNKNOWN",
+      "homepage": null,
+      "resolved": false
+    },
+    {
+      "name": "apscheduler",
+      "requested": ">=3.10",
+      "group": "python-dependencies",
+      "version": null,
+      "license": "UNKNOWN",
+      "homepage": null,
+      "resolved": false
+    },
+    {
+      "name": "asyncpg",
+      "requested": ">=0.29",
+      "group": "python-dependencies",
+      "version": null,
+      "license": "UNKNOWN",
+      "homepage": null,
+      "resolved": false
+    },
+    {
+      "name": "fastapi-users",
+      "requested": ">=15.0",
+      "group": "python-dependencies",
+      "version": null,
+      "license": "UNKNOWN",
+      "homepage": null,
+      "resolved": false
+    },
+    {
+      "name": "fastapi",
+      "requested": ">=0.115",
+      "group": "python-dependencies",
+      "version": null,
+      "license": "UNKNOWN",
+      "homepage": null,
+      "resolved": false
+    },
+    {
+      "name": "fsrs",
+      "requested": ">=2.0",
+      "group": "python-dependencies",
+      "version": null,
+      "license": "UNKNOWN",
+      "homepage": null,
+      "resolved": false
+    },
+    {
+      "name": "pydantic-settings",
+      "requested": ">=2.3",
+      "group": "python-dependencies",
+      "version": null,
+      "license": "UNKNOWN",
+      "homepage": null,
+      "resolved": false
+    },
+    {
+      "name": "pydantic",
+      "requested": ">=2.7",
+      "group": "python-dependencies",
+      "version": null,
+      "license": "UNKNOWN",
+      "homepage": null,
+      "resolved": false
+    },
+    {
+      "name": "sqlalchemy",
+      "requested": ">=2.0",
+      "group": "python-dependencies",
+      "version": null,
+      "license": "UNKNOWN",
+      "homepage": null,
+      "resolved": false
+    },
+    {
+      "name": "uvicorn",
+      "requested": ">=0.30",
+      "group": "python-dependencies",
+      "version": null,
+      "license": "UNKNOWN",
+      "homepage": null,
+      "resolved": false
+    },
+    {
+      "name": "zxcvbn",
+      "requested": ">=4.5.0",
+      "group": "python-dependencies",
+      "version": null,
+      "license": "UNKNOWN",
+      "homepage": null,
+      "resolved": false
     }
   ]
 }

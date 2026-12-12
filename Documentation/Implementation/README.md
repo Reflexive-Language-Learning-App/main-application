@@ -6,7 +6,8 @@ Each doc here is one ladder: a table of stages, each `done`, `current`, `next`, 
 
 | Ladder | Status | Current stage |
 |---|---|---|
-| [`out-of-scope-for-v1/`](out-of-scope-for-v1/README.md) | directory — stages 1–6 of Identity & Auth shipped and retired to `Foundational/design-notes.md`; what's left (rate limiting, guest mode, GitHub OAuth) lives here, not started | see directory |
+| [Identity & Auth — fastapi-users](Identity%20%26%20Auth%20%E2%80%94%20Initial%20Implementation%20on%20fastapi-users.md) | stage 4 done tests will be added soon | stage 4 done (stage 5 is `next`) |
+| [Reflex Arena — Spanish pilot](Reflex%20Arena%20%E2%80%94%20Initial%20Implementation%2C%20Spanish%20Pilot.md) | stages 1–2 specified (client-only), no code yet | stage 1 `current` (stage 2 is `next`) |
 
 **Rules for this folder**
 

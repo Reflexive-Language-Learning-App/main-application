@@ -1,18 +1,34 @@
-# Reflex Arena (Track B) — Design & Scoring Proposal (Chat-Verified Edition)
+# Reflex Arena (Track B) — Design & Scoring Proposal
 
-> **Status:** Proposal (Under Review)
+> **Status:** Proposal. Stages 1–2 are committed to the build ladder in [`../Implementation/Reflex Arena — Initial Implementation, Spanish Pilot.md`](../Implementation/Reflex%20Arena%20%E2%80%94%20Initial%20Implementation%2C%20Spanish%20Pilot.md); everything else here is target design, not built.
 > **Location:** `Documentation/Proposal/reflex_arena.md`
-> **Related Docs:** `Documentation/Foundational/project_axioms.md`, `Documentation/Foundational/tech_stack.md`, `Documentation/Proposal/pre_implementation_decisions.md`
-> **Provenance note:** Sections 1–9 below are reconstructed directly and sequentially from the "Establishing Project Axioms and Documentation" Gemini chat export, matching the final canvas that chat actually produced. Sections 10–13 are clearly separated additions — open questions the chat itself left unresolved, this document's own suggestions, and an audit of where an earlier rewrite (the document pasted into this conversation) drifted from what the chat actually decided. Nothing in 1–9 should be read as containing editorial additions; nothing in 10–13 should be read as a settled decision.
+> **Related Docs:** [`project_axioms.md`](../Foundational/project_axioms.md), [`tech_stack.md`](../Foundational/tech_stack.md), [`pre_implementation_decisions.md`](pre_implementation_decisions.md), the Identity ladder in [`../Implementation/`](../Implementation/README.md)
+> **Labels used below:** **[V1]** ships in the first release (Stages 1–5) · **[Later]** designed but deliberately not in V1 · **[Cut]** rejected. Decision status for every question lives in [§14](#14-decision-register).
 
 ---
 
-## 1. Purpose & Design Guardrails
+## 1. Purpose, Guardrails & V1 Scope
 
-Track B (**Reflex Arena**) is the timed active-recall sprint engine designed to build automaticity across all 10 Tier-1 languages. Every decision in this proposal follows two non-negotiable constraints:
+Track B (**Reflex Arena**) is the timed active-recall sprint engine that builds automaticity across the 10 Tier-1 languages. A prompt appears, the player types the target-language word, the next word appears instantly. Two constraints govern every decision:
 
-1. **Genuine Learning Utility (Axiom 1):** Mechanics must reinforce real recall rather than working-memory tricks, skip-farming, or ambiguous guessing games.
-2. **Scope Discipline & Free-Tier Stability (Axiom 4 & Axiom 6):** Zero-latency local typing feel (`0ms` auto-advance) paired with lightweight, stateless HTTP verification on zero-dollar-tier infrastructure (Render + Neon PostgreSQL).
+1. **Genuine Learning Utility (Axiom 1):** mechanics reinforce real recall — no skip-farming, no ambiguous guessing, and typing the foreign language the way it is really typed is itself part of the product.
+2. **Scope Discipline & Free-Tier Stability (Axiom 4 & Axiom 6):** a `0ms` local auto-advance feel, with lightweight, stateless HTTP verification on zero-dollar infrastructure (Render + Neon PostgreSQL).
+
+The build is **template-first, one language at a time**: a language-agnostic engine (layout data + input engine + grading + scoring) is proven end to end on **Spanish**, then on **Japanese** (the hardest stateful case), and only then are the other languages added as data files.
+
+### 1.1 V1 at a glance
+
+| Area | **[V1]** | **[Later]** |
+|---|---|---|
+| Language | Spanish (`es`, one pool; regional variants via `accepted_answers`) | Japanese (Stage 6), then Korean, Hindi, Tamil, Arabic, Russian, French, German, Portuguese as data (Stage 12) |
+| Word pool | Open dictionary — Top 2,000 content-word lemmas | Closed / Studied pool once Track A exists |
+| Prompt | English gloss + `[pos]` / `context_hint` pills; English is assumed to be the learner's language | Other base languages, `native_language`, target-language synonym clue |
+| Modality | Text → type target word | Image (Stage 8), Audio (Stage 9) |
+| Modes | Unranked Timed 30s / 60s (client-only Stage 2, server-verified Stage 4); Ranked `60s Standard` (Stage 5) | Zen + Gauntlet (Stage 10), custom Unranked incl. length filter and `120s` (Stage 11) |
+| Input | Physical keyboard through the `event.code` key-mapper, with Spanish dead-key accents and the glowing dual-legend on-screen keyboard | Japanese Romaji / JIS Kana (Stage 6), OS soft-keyboard path (Stage 7), in-app touch keyboard (last) |
+| Accounts | Stages 1–2 need no backend; server-verified runs need a signed-in user | Guest play depends on Identity guest mode (open, §14 #34) |
+| Anti-cheat | Server recompute, issued-word check, two-sided time window, one-submit, generous speed ceiling | Rate limits, flag/review tooling, heartbeat, answer hashing |
+| Not in V1 | Struggling-word detection, `user_modality_baselines`, FSRS write-back, private Profile dashboard, Arithmetic, checkpoints | — |
 
 ---
 
@@ -23,18 +39,25 @@ JavaScript's `.length` (UTF-16 code units) and Python's `len()` (code points) be
 | Metric | Computation (Seed Time) | Used For |
 | :--- | :--- | :--- |
 | **`grapheme_count`** | Visual grapheme clusters (`regex \X` in Python; `Intl.Segmenter` in browser) | UI hints, blank-space rendering, and user-facing character-length filters (`2–4 chars`). |
-| **`effort_units`** | Canonical typing effort per script family (excluding `Shift` modifiers) | Ranked scoring weights, skip penalties, and `ms_per_unit` speed normalization. |
+| **`effort_units`** | Canonical typing effort per script family (excluding `Shift` modifiers) | Ranked scoring weights, skip penalties, batch balancing, and `ms_per_unit` speed normalization. |
 
 ### `effort_units` Rules by Script Family
 
 | Script Family | `effort_units` Definition | Example | `grapheme_count` | `effort_units` |
 | :--- | :--- | :--- | :---: | :---: |
-| **Latin / Cyrillic / Arabic** | Grapheme count (`NFC`-normalized) | `café` / `كتاب` | `4` / `4` | `4` / `4` |
-| **Hindi / Tamil** | Unicode code point count (`len(nfc_word)`) — base + matras + virama/pulli | `தமிழ்` / `नमस्ते` | `3` / `3` | `5` / `6` |
-| **Korean** | Decomposed Hangul Jamo count (`NFD` Jamo) | `한국어` / `바나나` | `3` / `3` | `8` / `6` |
-| **Japanese** | Canonical Kana count (Hiragana/Katakana) | `かさ` / `がっこう` | `2` / `4` | `2` / `4` |
+| **Latin** (Spanish **[V1]**) | `NFC` grapheme count, **plus 1 for every dead-key accent keystroke**: a plain letter and `ñ` cost 1, an accented vowel (`á é í ó ú`) or `ü` costs 2 (§10.2) | `café` / `año` / `pingüino` | `4` / `3` / `8` | `5` / `3` / `9` |
+| **Cyrillic / Arabic** **[Later]** | Grapheme count (`NFC`-normalized) | `كتاب` | `4` | `4` |
+| **Hindi / Tamil** **[Later]** | Unicode code point count (`len(nfc_word)`) — base + matras + virama/pulli | `தமிழ்` / `नमस्ते` | `3` / `3` | `5` / `6` |
+| **Korean** **[Later]** | Decomposed Hangul Jamo count (`NFD` Jamo) | `한국어` / `바나나` | `3` / `3` | `8` / `6` |
+| **Japanese** **[Later]** | Canonical Kana count (Hiragana/Katakana) | `かさ` / `がっこう` | `2` / `4` | `2` / `4` |
 
-Because leaderboards are strictly per-language, `effort_units` only needs to be fair *within* each language — it does not need Tamil points to equal Spanish points. Scoring Japanese by Kana count ensures Romaji IME and Direct JIS Kana players earn identical points for the same word.
+Because leaderboards are strictly per-language, `effort_units` only needs to be fair *within* each language — Tamil points need not equal Spanish points. Scoring Japanese by Kana count ensures Romaji IME and Direct JIS Kana players earn identical points for the same word.
+
+### 2.1 Units follow what was typed **[V1]**
+A prompt can accept several answers (`car` → `coche`, `carro`, `auto`). Points follow **the accepted variant the player actually typed**: `effortUnits(typed_answer, language)` is computed live on the client and recomputed on the server with the same rules. The stored `vocabulary.effort_units` (the canonical answer) is used only where nothing was typed: **batch balancing, skip penalties, and the Later length filter**. Scoring by the canonical word would hand free points to shorter variants; scoring by the shortest variant would punish players who know the other regional word.
+
+### 2.2 Client/server parity **[V1]**
+The TypeScript and Python implementations of `effortUnits` must agree exactly. One shared JSON file of `typed string → units` vectors is the single test source for both suites.
 
 ---
 
@@ -43,7 +66,8 @@ Because leaderboards are strictly per-language, `effort_units` only needs to be 
 ### 3.1 Preventing Ambiguous Prompts (Axiom 1)
 - **Complete lexical words only:** Reflex Arena never prompts isolated bare Kanji (single-character study belongs in Track A's Script Primer). A bare `生` carries over a dozen context-dependent meanings and readings.
 - **Sense-keyed vocabulary identity:** Entries are keyed by `(language_code, target_word, reading, sense_tag)` rather than `target_word` alone, separating homographs such as `辛い` (*karai* / spicy) and `辛い` (*tsurai* / painful). The same tuple is the stable word-ID hash basis referenced in `pre_implementation_decisions.md` §7.
-- **True synonyms:** If two target words are genuinely interchangeable for the same prompt with no clean 1–2 word distinction, do **not** invent a fake hint — either include both in `accepted_answers` or keep only the higher-frequency word in the Ranked pool.
+- **True synonyms:** If two target words are genuinely interchangeable for the same prompt with no clean 1–2 word distinction, do **not** invent a fake hint — either include both in `accepted_answers` or keep only the higher-frequency word in the Ranked pool. Points then follow §2.1.
+- **V1 pool construction (proposed default, §14 #48):** the Spanish Top 2,000 is built from **lemmas of content words only** — nouns, infinitive verbs, adjectives, adverbs — ranked by frequency. Function words (`de`, `que`, `se`), proper nouns, inflected forms and multi-word entries are excluded, because they have no clean single-gloss prompt.
 
 ### 3.2 Automated `context_hint` & POS Seeding (`seed_language.py`)
 Most words (`umbrella`, `apple`, `sleep`) are unambiguous and keep `context_hint = NULL` to avoid visual clutter. Hints are generated offline in **3 automated passes** (zero runtime cost):
@@ -58,18 +82,18 @@ Most words (`umbrella`, `apple`, `sleep`) are unambiguous and keep `context_hint
 ### 3.3 UI Placement & Schema Impact
 A timed sprint card must be scannable in `< 150ms`, so `context_hint` is strictly a 1–2 word micro-pill — never a full sentence:
 
-| Surface / Modality | Display Rule |
-| :--- | :--- |
-| **Text Mode** | Primary prompt large & centered (e.g., **spicy**). Small muted pills underneath: `[adj]` `taste` *(rendered only when `context_hint` is non-null; add a `3 chars` pill only if synonyms still collide)*. |
-| **Image Mode** | **No `context_hint` by default** — the image itself disambiguates. Optional tiny `[pos]` pill only if a noun/verb image is ambiguous. |
-| **Audio Mode** | Grades on the **phonetic reading** so homophones (e.g., `はし`) never fail unfairly. No hint during playback; show the full sense (`橋 · はし — bridge`) on the post-answer / skip reveal. |
-| **Skip Reveal & Track A Cards** | Full disambiguated form: `辛い（からい）— spicy (taste)`. |
+| Surface / Modality | Display Rule | Status |
+| :--- | :--- | :---: |
+| **Text Mode** | Primary prompt large & centered (e.g., **spicy**). Small muted pills underneath: `[adj]` `taste` *(rendered only when `context_hint` is non-null; add a `3 chars` pill only if synonyms still collide)*. | **[V1]** |
+| **Image Mode** | **No `context_hint` by default** — the image itself disambiguates. Optional tiny `[pos]` pill only if a noun/verb image is ambiguous. | **[Later]** |
+| **Audio Mode** | Grades on the **phonetic reading** so homophones (e.g., `はし`) never fail unfairly. No hint during playback; show the full sense (`橋 · はし — bridge`) on the post-answer / skip reveal. | **[Later]** |
+| **Skip Review & Track A Cards** | Full disambiguated form: `辛い（からい）— spicy (taste)`. | **[V1]** (review screen) |
 
 **Schema additions on `vocabulary`:** `pos VARCHAR(16)` and `context_hint VARCHAR(24) NULL`.
 
 ---
 
-## 4. Japanese Input Toggle (Romaji IME vs. Direct JIS Kana)
+## 4. Japanese Input Toggle (Romaji IME vs. Direct JIS Kana) **[Later — Stage 6]**
 
 Users select their Japanese input mode before a sprint starts (locked during Ranked runs; persisted via `ja_input_mode` on their profile):
 
@@ -79,54 +103,60 @@ Users select their Japanese input mode before a sprint starts (locked during Ran
 2. **Direct JIS Kana:** Bypasses `wanakana` and intercepts physical keys via `event.code` using an **ANSI-adapted JIS Kana map**.
    - **ANSI remapping:** Remap the 2 physical JIS-only keys (`ろ` / `IntlRo` and `ー` / `IntlYen`) onto standard ANSI keys (`Backslash` / `Minus`) and render that exact same ANSI layout on the dual-legend virtual keyboard, so what's on screen always matches the user's physical keys.
 
-**Accepted trade-off (from chat discussion, not a separate agreed clause):** scoring Japanese by Kana count equalizes *points per word*, but a JIS Kana touch-typist still physically presses roughly 35–45% fewer keys per word than a Romaji typist for the same points, so expert JIS Kana typists can reach slightly higher top speeds. This was accepted as fine for V1, with input mode shown in the leaderboard **View Details** modal for transparency (see §8.1).
+**Accepted trade-off:** scoring Japanese by Kana count equalizes *points per word*, but a JIS Kana touch-typist still physically presses roughly 35–45% fewer keys per word than a Romaji typist for the same points, so expert JIS Kana typists can reach slightly higher top speeds. Accepted for V1, with input mode shown in the leaderboard **View Details** modal (§9.1).
+
+**Open for Stage 6:** whether Japanese answers are kana-only (kanji cannot be typed through `wanakana`), and a concrete collision check of the `Backslash` / `Minus` remap against the rest of the Kana layout (§14 #15, #18).
 
 ---
 
 ## 5. Ranked Scoring, `Accuracy %`, and `Tab`-Skip Penalty
 
-### 5.1 IME-Safe `Typing Accuracy %`
-Under auto-advance there is no "wrong submit," and IME intermediates (`k` before `a` → `か`) are not mistakes. Accuracy is measured via **`deleted_units`** — characters removed via Backspace, Delete, or `Ctrl+A` → Delete while typing a word:
+### 5.1 IME-Safe `Typing Accuracy %` **[V1]**
+Under auto-advance there is no "wrong submit," and IME intermediates (`k` before `a` → `か`) are not mistakes. Accuracy is measured via **`deleted_units`** — units removed via Backspace while typing a word:
 
 ```math
 \text{Typing Accuracy} = \frac{\text{solved\_units}}{\text{solved\_units} + \text{deleted\_units}}
 ```
 
-- **Japanese Romaji smoothing:** Deleting a committed Kana counts as `1.0` deleted unit; deleting an uncommitted Latin consonant in the `wanakana` buffer counts as `0.5` deleted units. This keeps Romaji and Direct JIS Kana aligned without making consonant slips free.
+- **Only words that end solved count.** `deleted_units` are the deletions made while typing words that were then solved. Deletions on a word that ends skipped, or unfinished at the timer, are still logged but excluded from accuracy — a skip already carries its own penalty, so it is not punished twice.
+- **Deleting a character removes the units it earned:** a plain letter or `ñ` is 1 unit; an accented vowel or `ü` is 2 (§10.2). A stray or cancelled dead-key accent is 1 deleted unit.
+- **Japanese Romaji smoothing [Later]:** Deleting a committed Kana counts as `1.0` deleted unit; deleting an uncommitted Latin consonant in the `wanakana` buffer counts as `0.5` deleted units.
 - **Skips are tracked separately** from `Typing Accuracy` so players can tell spelling slips from unknown vocabulary.
 
-### 5.2 Proportional `Tab`-Skip Penalty (Two-Layer Defense)
-In Ranked sprints, pressing `Tab` triggers:
-
-1. **Mandatory `1.0s` Answer-Reveal Lockout:** Briefly displays the correct answer before advancing (prevents rapid skip-spam and supports Axiom 1).
-2. **Proportional Score Deduction (Backend-Enforced):**
+### 5.2 Proportional `Tab`-Skip Penalty **[V1]**
+Pressing `Tab` skips the current word and applies a backend-enforced deduction:
 
 ```math
 \text{skip\_penalty} = \max\big(2,\; \lceil 0.5 \times \text{word.effort\_units} \rceil\big)
 ```
 
-A flat penalty was rejected in favor of this because it would hit scripts unevenly — a flat deduction is more than a whole 2-Kana word but only half of an 8-Jamo word — and charging the *full* word's `effort_units` would be too brutal for a genuinely unknown word.
+(`word.effort_units` is the canonical answer's value — nothing was typed.) A flat penalty was rejected because it would hit scripts unevenly, and charging the *full* word would be too brutal for a genuinely unknown word.
 
-*(In Unranked / Endless modes, keep the answer reveal with no score deduction.)*
+- **No answer-reveal lockout.** The penalty already makes skipping a net loss (skipping a long word saves less time than the points it costs), and a one-second flash of foreign script is rarely readable. Skipped words are instead shown together on the **end-of-sprint review screen** with their full disambiguated form (§3.3), so learning happens when there is time to read.
+- **Accidental double-skip guard:** held-key repeats (`event.repeat`) are ignored and a **250 ms** cooldown follows each skip (tunable constant).
+- In Unranked / Zen modes a skip carries no deduction.
 
-### 5.3 Primary Ranked `Net Score` & Tie-Breaker Chain
+### 5.3 Primary Ranked `Net Score` & Tie-Breaker Chain **[V1]**
 
 ```math
 \text{Net Score} = \max\Big(0,\; \text{round}\big((\text{solved\_units} \times \text{Typing Accuracy}) - \sum \text{skip\_penalties}\big)\Big)
 ```
 
-If two runs tie on `Net Score`, break ties in order:
+This is simply "units solved, scaled by accuracy, minus skip penalties" (it algebraically equals `solved² ÷ (solved + deleted)` before penalties — nothing more exotic than that). If two runs tie on `Net Score`, break ties in order:
 
 1. Higher `Typing Accuracy %`
 2. Fewer `Skips`
 3. Higher `Words Solved`
 4. Earlier `created_at` timestamp
 
+### 5.4 The unfinished last word **[V1 rule, flagged for a later version]**
+A word half-typed when the timer ends is ignored entirely — neither solved nor deleted. This costs at most one word per sprint and keeps server verification trivial. **To fix in a later version:** partial credit for the correctly typed prefix, which needs a server-verified prefix rule.
+
 ---
 
-## 6. Struggling-Word Detection & Mode Repetition Rules
+## 6. Struggling-Word Detection & Mode Repetition Rules **[Later — needs Track A]**
 
-Struggling-word detection is mathematically independent from `Net Score`, but consumes the exact same per-word telemetry (`word_id`, `effort_units`, `reaction_ms`, `deleted_units`, `is_skipped`).
+Struggling-word detection is mathematically independent from `Net Score`, but consumes the exact same per-word telemetry (`word_id`, `effort_units`, `reaction_ms`, `deleted_units`, `is_skipped`). **V1 does not compute it** (no FSRS exists yet); V1 only logs the per-word results (§8) so it can be computed retroactively.
 
 ### 6.1 Personal Rolling Baseline Formula
 Rather than comparing learners against an artificial native-speaker dataset (none exists across 10 languages, and a beginner would have 100% of their vocabulary flagged against one), maintain a **separate rolling median** (over the user's last 50 solved words) per `(language_code, modality)`:
@@ -135,7 +165,7 @@ Rather than comparing learners against an artificial native-speaker dataset (non
 \text{ms\_per\_unit} = \frac{\text{reaction\_ms}}{\text{effort\_units}}
 ```
 
-*(Separating Audio into its own rolling median naturally absorbs clip playback duration without producing negative values when fast users type mid-clip.)*
+*(Separating Audio into its own rolling median naturally absorbs clip playback duration without producing negative values when fast users type mid-clip. If input method is also baselined, an OS-keyboard run must not shift a physical-keyboard baseline — §14 #29.)*
 
 A word is flagged **`is_struggling = true`** if **any** of the following triggers fire:
 
@@ -150,7 +180,7 @@ A word is flagged **`is_struggling = true`** if **any** of the following trigger
   ```
   *(active after a **15-word cold-start** per `(language, modality)`; before 15 words, only Skips and Heavy Backspaces flag)*
 
-**Mode Exclusion:** **Arithmetic Mode is strictly excluded** from vocabulary struggling detection and Track A FSRS — a slow answer to `17 × 6` signals mental-math hesitation, not forgetting the target-language number word. Arithmetic is logged for speed/fluency stats only.
+**Mode Exclusion:** **Arithmetic Mode is strictly excluded** from vocabulary struggling detection and Track A FSRS — a slow answer to `17 × 6` signals mental-math hesitation, not forgetting the target-language number word.
 
 ### 6.2 Repetition Rules by Mode
 
@@ -159,109 +189,273 @@ A word is flagged **`is_struggling = true`** if **any** of the following trigger
 | **Ranked** *(Open Dictionary)* | **No (strictly forbidden)** | **No** *(never alters Ranked word selection)* |
 | **Unranked Timed** *(Closed / Studied Pool)* | **No** | **Yes** — feeds Track A FSRS + higher future unranked weight |
 | **Unranked Timed** *(Open Dictionary)* | **No** | **Opt-in only** — post-sprint 1-click *"Add to Track A Study Deck"* |
-| **Endless** *(Closed / Studied Pool)* | **Yes** — re-queue skipped/struggled words 1–2 batches later *after revealing the answer* | **Yes** — checkpoints telemetry every ~15–20 words |
-| **Endless** *(Open Dictionary)* | **Optional toggle** *(off by default)* | **Opt-in only** at session end |
+| **Zen** *(Closed / Studied Pool)* | **Yes** — re-queue skipped/struggled words 1–2 batches later *after revealing the answer* | **Yes** — on session end |
+| **Zen** *(Open Dictionary)* | **Optional toggle** *(off by default)* | **Opt-in only** at session end |
 
 Ranked never injects a user's struggled words: otherwise players would not face the same difficulty, and cheaters could "struggle" on 2-letter words on purpose to farm them. A skipped or missed word must always be revealed before it is re-queued — re-asking a word never seen the answer to just tests failure twice.
 
 ---
 
-## 7. Rolling Prefetch, Sprint Durations & Endless Mode
+## 7. Batches, Durations & the Endless Family
 
-- **Rolling Batch Prefetch:** Replaces the fixed 60-word cap (which fast typists exceed). Fetch **30 words** per batch and trigger the next fetch at a flat low-water mark (`remaining <= 15` words). Preload images/audio only for the next **5–8 words** in the queue to conserve mobile data and Cloudflare R2 Class B operations.
-- **Ranked Batch Binding:** Every `/next-batch` call in Ranked mode is bound to `(session_id, batch_index)` so players cannot re-roll batches to cherry-pick short words.
-- **Durations:** Keep `30s` and `60s` as core timed durations. Add **Endless (Zen / Practice)** as an unranked mode that checkpoints telemetry to the backend every ~15–20 words (and on exit) so tab closes never lose FSRS progress.
+### 7.1 Rolling prefetch **[V1]**
+Fetch **30 words** per batch and trigger the next fetch at a flat low-water mark (`remaining <= 15`). Later modalities preload images/audio only for the next **5–8 words** to conserve mobile data and Cloudflare R2 Class B operations. A word never repeats within a session (later batches exclude already-issued words). Words issued but never reached are ignored at submit — no penalty.
 
----
+### 7.2 Balanced batches (proposed default, §14 #20) **[V1 — Stage 3]**
+Batch difficulty varies with word length (a batch of 2-unit words yields far more words in 60s than a batch of 8-unit words), so unconstrained random batches add luck and invite re-rolling. Batches are therefore **stratified**:
 
-## 8. Leaderboards & Private Profile / Stats Dashboard
+1. Split the pool into **3 effort bins** with edges at the pool's quantiles (edges stored with the pool version).
+2. Each batch takes a fixed quota from each bin, **proportional to the pool**, using randomized rounding so the expected share is exact and the batch always has 30 words.
+3. Within a bin, sample **uniformly without replacement**, excluding words already issued in the session.
 
-### 8.1 10 Language Leaderboards (Zero Fragmentation)
-Separate boards per language × modality × duration × timeframe would create 240–320 boards, most with 0–2 players — killing competitive motivation (the same "empty-room syndrome" that already ruled out live chat).
+With quotas matching the pool's proportions every word has the same chance as any other, so no word is systematically over- or under-used, and batch totals stay in a narrow band. **Acceptance test:** over 100,000 simulated batches on the real Spanish pool, each word's frequency is within ±10% of expected and 95% of batch totals are within ±10% of the mean total.
 
-- **10 Leaderboard Pages total** (1 per Tier-1 language).
-- **Official Curated Presets only:** Default tab is **`60s Standard`** (Top 2,000 Open pool, Text + Image), with 2–3 optional preset tabs (e.g., `60s Audio`, `30s Blitz`). Custom configs (char-length filters, Closed Studied pool, `120s`, Arithmetic, Endless) are strictly **Unranked / Personal Best**.
-- **Row-Level Transparency:** Clicking any leaderboard row opens a **View Details** modal showing `Net Score`, `Words Solved`, `Typing Accuracy %`, `Skips`, `Sec/Word`, input mode (e.g., Romaji vs. JIS Kana), and date.
+### 7.3 Ranked batch binding & abandoned sessions **[V1]**
+Every `/next-batch` call in Ranked mode is bound to `(session_id, batch_index)`, so a session can never re-roll a batch. Starting a *new* session shows a fresh first batch, but balanced batches remove the incentive to cherry-pick. V1 therefore **logs** abandoned sessions (count and timestamps per user) without limiting them; a later limit (starting point: 10 abandoned starts in 10 minutes → a 5-minute cooldown on `/start`, per account, tuned from the logs) needs Identity-side rate limiting or a small Arena counter.
 
-### 8.2 Private Profile / Stats Dashboard (Replaces Public "Most Improved")
-The public "Most Improved" (7-day `Sec/Word`/delta) tab from `initial Idea.md` (C2) is **cut**: it is trivially gamed by sandbagging (play slow on Monday, normal on Tuesday, claim a huge jump), it punishes steady intermediate progress, and patching it (minimum-run gates, outlier filters) adds scope bloat. Progress tracking instead lives on the user's private Profile / Stats dashboard, per language:
+### 7.4 Durations
+**[V1]** `30s` and `60s`. **[Later]** `120s` as a custom Unranked option. **[Cut]** `180s` (fatigue, high abandonment).
 
-- **7-Day Recall Trend:** Percentage change in `ms_per_unit` and average `Net Score` (last 7 days vs. prior 7 days, gated behind `>= 3` runs so small samples don't look noisy).
-- **Personal Bests (PBs):** Best `Net Score`, `Typing Accuracy %`, and `Words Solved` across all Ranked presets and Unranked modes (`120s`, `Arithmetic`, `Endless`).
-- **Current Reflex Baseline:** Live rolling median `ms_per_unit` per modality, rolling accuracy, and skip rate.
-- **Vocab Recovery (Track A ↔ Track B):** Total studied words, currently `Struggling` count, and **Graduated Words** (previously flagged words now solved cleanly under the `1.5×` threshold).
-- **Habit & Volume:** `current_streak`, `longest_streak`, total sprints, and total `effort_units` typed.
+### 7.5 Endless family **[Later — Stage 10]**
+The no-timer "Endless" idea splits in two. There are **no checkpoints in V1**: their only purpose was protecting FSRS progress, which V1 does not write.
 
-**Minimal Schema Additions:** Add `longest_streak` and `ja_input_mode` (`romaji` | `jis_kana`) to `users`/`profiles`, plus an optional lightweight `user_modality_baselines` cache table `(user_id, language_code, modality, rolling_median_ms_per_unit, sample_count, updated_at)` that avoids recomputing the last-50 median on every submission. All other stats compute on read from append-only `sprint_runs` (indexed on `(user_id, language_code, created_at DESC)`) and `user_word_progress`.
+- **Zen:** no timer, client-only, no persistence — a practice mode.
+- **Gauntlet:** round-based and escalating. A round is `n` words in `T` seconds with mean effort `e`; its required speed is `n × e ÷ T` units/sec. Each cleared round raises that speed by a few percent, rotating three levers — more words, less time, longer words (by shifting the bin quotas of §7.2) — until it reaches a ceiling calibrated from real Ranked data. A round is just a balanced batch with a time limit, and "highest round reached" could become a fair board because the requirement at round `r` is the same for everyone. **Open (§14 #46):** whether a failed round ends the run or costs a life, whether skipping is allowed, whether it is rankable, and whether to verify with a single final submit or per-round issuance.
 
 ---
 
-## 9. Wire Contract & Authoritative Anti-Cheat (Resolves Decisions §1 & §2)
+## 8. Wire Contract & Layered Anti-Cheat (Resolves Decisions 1 & 2)
 
-Auto-advance must happen locally — a server round trip per word would add 80–300 ms of lag and destroy the `0ms` feel. Three wire options were weighed in chat:
+Auto-advance must happen locally — a server round trip per word would add 80–300 ms of lag and destroy the `0ms` feel. Three wire options were weighed:
 
 | Option | How it works | Verdict |
 | :--- | :--- | :--- |
 | **A. Blocking server-graded stream** | Browser sends each answer and waits for the server | Rejected: 80–300 ms lag between words |
 | **B. Non-blocking WebSocket stream** | Local grading plus a background message per word | Rejected for V1: free-tier hosts sleep/drop sockets; highest complexity |
-| **C. End-of-sprint event log** | Local grading; one `POST` with the full per-word log at the end | **Chosen:** 0 ms feel, two core calls per sprint, full telemetry kept, extensible to post-V1 keystroke heatmaps without a rewrite |
+| **C. End-of-sprint event log** | Local grading; one `POST` with the full per-word log at the end | **Chosen [V1]:** 0 ms feel, few core calls per sprint, full telemetry kept |
 
-The server never trusts a client-computed score:
+The server never trusts a client-computed score. Flow **[V1 — Stages 3–4]**:
 
-1. **`POST /sprints/start`:** Server creates a `sprint_session` row with `session_id`, `started_at = NOW()` (Postgres server time, not a per-process monotonic clock, so the backend stays stateless across multiple instances), `expires_at = NOW() + duration + 2.5s` (tight network grace window), and issues the first 30-word batch. Subsequent `/next-batch` calls are logged against the same `session_id`.
-2. **During Sprint (Client):** Local `0ms` auto-advance (`NFC`-normalized grading); records `[{word_id, typed_answer, reaction_ms, deleted_units, is_skipped}]` plus compact inter-keystroke interval statistics in memory.
-3. **`POST /sprints/{session_id}/submit`:** Server validates and recomputes everything before persisting an append-only `sprint_runs` row:
-   - **Session & timing integrity:** Session exists, belongs to the authenticated user, has not already been submitted (idempotent; blocks replay attacks), `NOW() <= expires_at`, and `sum(reaction_ms) <= duration + 500ms`.
-   - **Answer & batch verification:** Every `word_id` was issued in this `session_id`, and `typed_answer` matches `accepted_answers` (`NFC`-normalized).
-   - **Plausibility & cadence checks:** Reject/flag runs exceeding a realistic unit-speed ceiling (e.g., `> 20 effort_units/sec` or median `reaction_ms < 250ms`) or showing robotic, near-zero-variance inter-keystroke intervals — this replaces the old `score × 250ms` rule, which allowed 240 words/min and ignored cadence entirely.
-   - **Authoritative calculation:** Server independently computes `Net Score`, `Typing Accuracy %`, `Skips`, and `is_struggling` flags, writes `sprint_runs`, and updates `user_modality_baselines` and Track A FSRS.
+1. **`POST /sprints/start`** (authenticated): creates a `sprint_session` row (`session_id`, owner, mode, duration, language, pool version) and issues the first 30-word batch, recording each issued `word_id` with its batch index. **No clock starts yet.**
+2. **Client:** preloads, runs the 3-2-1 countdown, then calls **`POST /sprints/{session_id}/begin`**. The server sets `begin_at = NOW()` (Postgres time, so the backend stays stateless across instances) and the client starts its clock when the call is acknowledged — a one-time ~100–300 ms before the clock, never inside it. The on-screen timer reads timestamps, not tick counts, so background-tab throttling cannot drift it.
+3. **During the sprint:** local `0ms` auto-advance (`NFC`-normalized, case-insensitive, accent-strict grading — §10.4); the client keeps `[{word_id, typed_answer, reaction_ms, deleted_units, is_skipped}]` in memory. `/next-batch` is called at `remaining <= 15`.
+4. **`POST /sprints/{session_id}/submit`:** the server validates everything, recomputes the score, and writes an append-only `sprint_runs` row (including the per-word log and `input_method`).
 
-**Known, explicitly accepted limitations (not loose ends — discussed and accepted in chat):**
-- `accepted_answers` must reach the browser for `0ms` auto-advance, so a script can in principle read them and type at human-like speed; server time cannot detect this. The speed ceiling, cadence check, and server-side batch binding only raise the cost — no browser typing site, including Monkeytype, can be made fully unhackable without destroying UX.
-- Per-word `reaction_ms` is client-reported. Faking it only distorts the cheater's own FSRS queue; it cannot raise `Net Score`, which depends on verified solved units, deletions, and skips inside the server-verified window.
+### 8.1 What the server checks
+| Check | Plain meaning |
+| :--- | :--- |
+| **Owner** | The session belongs to the logged-in user — someone else's session id is rejected. |
+| **Replay / one submit** | A session can be submitted once; a second submit returns the original result instead of saving again (covers retries and re-sent captured requests). |
+| **Time window** | The submit arrives inside the two-sided window below. |
+| **Issued words** | Every logged `word_id` was issued to this session, from any batch. |
+| **Answers** | Each solved word's `typed_answer` matches an accepted answer. |
+| **Time budget** | `sum(reaction_ms) <= duration + 500ms`. |
+| **Speed ceiling** | One generous per-script limit on `effort_units` per second, set well above anything seen in testing and tuned from real runs; reject only the physically impossible. |
 
----
+```math
+\text{begin\_at} + \text{duration} - 2\text{s} \;\le\; \text{submit\_time} \;\le\; \text{begin\_at} + \text{duration} + 60\text{s}
+```
 
-## 10. Open Questions the Chat Itself Left Unresolved
+The **lower bound is the valuable half**: a script can fabricate a perfect 60-second log in milliseconds, but it cannot make the server's clock run faster, so every forged run must cost a real 60 seconds. The generous upper bound exists for retries (below); the sum check and ceiling carry the rest.
 
-Everything above was explicitly settled in the chat. The following were raised somewhere in the conversation but never closed out — they are genuine gaps, not fabrications, but they are *not* decisions:
+### 8.2 Client failure handling **[V1]**
+The client keeps the finished payload in memory and `localStorage` and retries with backoff. If the session credential is invalid at submit (logged out elsewhere, sessions revoked), the client prompts a re-login and resubmits — the session row is tied to the user id, not to a cookie. Credentials are handled entirely by the existing API client and hybrid cookie/Bearer transport; the Arena never touches them.
 
-- **Leaderboard timeframes:** whether each preset board keeps the Weekly / All-Time split sketched in the original `initial Idea.md` (C2), or runs All-Time only. The final design (§8.1) never restates this, so it's ambiguous by omission.
-- **Mobile input fallback:** `event.code` remapping does not work on soft keyboards, so mobile falls back to the native OS keyboard plus in-app Romaji conversion (discussed at length — see §4). This was discussed as the *practical* answer, but formal developer sign-off was explicitly deferred to `pre_implementation_decisions.md` §10 (Priority 3), which this document does not resolve on its own.
-- **Seeded word sequences:** a fixed daily/weekly seeded sequence was floated as a way to let a single Ranked board mix Text + Image + Audio fairly. It was not adopted because the chosen default board (`60s Standard`) is Text + Image only, but it was never formally rejected either — it's simply not needed under the current design.
-- **`180s` duration:** present in the original blueprint, explicitly discouraged in discussion (fatigue and high mid-sprint abandonment), and dropped from the durations in §7. Recorded here for history, not because it's still under consideration.
-- **Skip lockout accounting in the event log:** the chat settled that `Tab` triggers a `1.0s` reveal lockout (§5.2) and that `sum(reaction_ms) <= duration + 500ms` is checked server-side (§9), but never spelled out whether the lockout second is itself logged as part of a word's `reaction_ms`, folded into dead time between words, or excluded from the sum entirely. This matters for keeping that sum-check mathematically consistent and was not nailed down.
+### 8.3 Hidden tab **[V1]**
+In Ranked and Unranked Timed, if the page is hidden for more than **1.5 s in total** (`visibilitychange`), the run is voided with a message; Zen pauses instead **[Later]**. `visibilitychange` fires on tab switch, minimise, app switch and screen-off. A window merely visible beside the sprint (split screen, second monitor) is not detected — accepted (§13). Window `blur` is deliberately not used: it fires on harmless clicks. The client reports hidden time, so this is a UX guard, not a security control.
 
----
-
-## 11. Suggestions (Not Discussed in Chat — Flagged as This Document's Own Extrapolation)
-
-These are reasoned additions from reviewing the above, not anything the chat decided. They should be treated as candidate discussion points, not proposal content, until reviewed on their own:
-
-- **ANSI/JIS key collision check:** the chat concluded `Backslash`/`Minus` work "as long as a standard ANSI-adapted JIS Kana map is used," but a concrete collision check against the rest of the Japanese layout (e.g., does `Minus` already carry a Kana binding for something else in Romaji-adjacent punctuation) was never actually run in chat — only asserted as fine. Running that check before implementation would cheaply close a real risk.
-- **Skip-lockout time accounting:** given §10's open item above, one reasonable default would be to exclude the `1.0s` reveal lockout from any word's `reaction_ms` and instead track it as dead-time, then check `sum(reaction_ms) + (skips × 1.0s) <= duration + 500ms`. This is a suggestion, not something stated in the chat.
-- **Leaderboard timeframe default:** given the chat's own reasoning for cutting "Most Improved" (sandbagging, scope bloat), an All-Time-only default per preset (with Weekly as a possible later addition rather than a day-one requirement) would be consistent with the same Axiom 4 discipline already applied elsewhere in this document — but this is this document's inference, not a chat decision.
+### 8.4 Dependencies on Identity
+Server-verified runs need a signed-in user. The Identity ladder has `GET /users/me` (Stage 6), a `fastapi_users.current_user(active=True)` dependency and `current_verified_user` in `identity/routes.py`; agreeing a **named shared export** (e.g., an `identity/dependencies.py`) is still open with the Identity builders (§14 #43) and must land before Arena Stage 4. The ladder's own Stage 2 (cross-site proof on the deployed split) is still marked `current` there.
 
 ---
 
-## 12. Audit Notes — Where the Pasted Draft Diverged from the Chat
+## 9. Leaderboards & Private Profile / Stats Dashboard
 
-The document pasted into this conversation (also titled "Reflex Arena (Track B) — Design & Scoring Proposal") was compared line-by-line against the actual chat transcript. It is not a wholesale fabrication — the underlying facts, formulas, and numbers are almost all traceable to real turns in the conversation — but it is **not the text the chat actually produced**, and it reorganizes and reframes several points in ways that don't match what was agreed:
+### 9.1 10 Language Leaderboards (Zero Fragmentation)
+Separate boards per language × modality × duration × timeframe would create 240–320 boards, most with 0–2 players — killing competitive motivation (the same "empty-room syndrome" that already ruled out live chat).
 
-1. **New glossary not in the original:** its "Terms used in this document" block (Modality / Closed vs. Open pool / Ranked vs. Unranked vs. Endless) does not appear anywhere in the chat's own §1. It's a reasonable summary of terms used *elsewhere* in the conversation, but presented as if it were part of the original document.
-2. **Dropped axiom reference:** its §1 cites only "Axiom 4," while the chat's actual final text cites "Axiom 4 & Axiom 6" together for the scope/stability guardrail.
-3. **Relocated content:** the JIS-Kana keystroke trade-off paragraph is moved into §2 (word normalization); in the actual chat it was discussed and written up under the Japanese input toggle section (§4 here).
-4. **Reintroduced an already-closed question:** its §4 says the `Backslash`/`Minus` ANSI remapping "must be checked for collisions with existing kana bindings." In the actual chat, when asked directly whether the ANSI keybinding choice would cause issues, the answer given was "No issues... as long as you use a standard ANSI-adapted JIS Kana map" — i.e., it was treated as resolved, not left pending. (Note: §11 of this document independently suggests that check is still worth doing in practice — but that's a new suggestion, not a restatement of something the chat left open.)
-5. **Section reordering:** its §8 is "Wire Contract" and §9 is "Leaderboards." The chat's actual final canvas — and the repo's current file — has these in the opposite order (§8 Leaderboards, §9 Wire Contract).
-6. **Fabricated §10 "Open Items" section:** no such consolidated section exists in the chat. Several of its individual bullets are grounded in real discussion (the 180s cut, the mobile fallback, seeded sequences), which is why §10 of this document keeps them — but presenting them as an official numbered section of the proposal, as the pasted draft does, is not something the chat itself did.
+- **10 Leaderboard Pages total** (1 per Tier-1 language). **[V1]:** the Spanish page, one preset.
+- **Official Curated Presets only:** Default tab is **`60s Standard`** (Top 2,000 Open pool). In V1 it is **Text-only**; it becomes Text + Image at Stage 8. Optional preset tabs (`60s Audio`, `30s Blitz`) are **[Later]**. Custom configs (char-length filters, Closed Studied pool, `120s`, Arithmetic, Zen/Gauntlet) are strictly **Unranked / Personal Best**.
+- **One row per user:** the user's best Ranked run for that preset, ordered by §5.3.
+- **Input-method filter [V1 UI; second value arrives with Stage 7]:** every run stores its observed `input_method` (§10.5). The board has a filter (All / Keyboard / OS keyboard) rather than separate boards. The default view follows the user's most recent run's observed method; a first-time visitor gets a device guess (touch-only with no fine pointer → OS keyboard, otherwise physical). A visible chip always states the active filter, and the user's own row stays reachable.
+- **Eligibility:** signed-in users only. **Soft email-verification gate** scoped to Ranked, approved in principle; details (where it is checked — `/start` or `/submit` — and the email provider) are open with Identity (§14 #27).
+- **Row-Level Transparency:** clicking a row opens a **View Details** modal showing `Net Score`, `Words Solved`, `Typing Accuracy %`, `Skips`, `Sec/Word`, input method (and Japanese input mode), and date.
+- **Timeframes:** open — Weekly / All-Time split vs. All-Time only (suggested default: All-Time only, with Weekly as a later addition) (§14 #27).
 
-**Net assessment:** treat the **repo's current `Documentation/Proposal/reflex_arena.md`** as the trustworthy, chat-verified version (sections 1–9 above are effectively that file, reproduced). Treat the **pasted document** as a plausible-sounding but unverified rewrite from a different, undocumented session — useful for the open questions it correctly surfaces (now captured cleanly in §10 above), but not as a source of truth for section numbering, axiom citations, or claims about what was or wasn't "checked."
+### 9.2 Private Profile / Stats Dashboard **[Later]** (Replaces Public "Most Improved")
+The public "Most Improved" (7-day `Sec/Word`/delta) tab from `initial Idea.md` (C2) is **cut**: it is trivially gamed by sandbagging (play slow on Monday, normal on Tuesday, claim a huge jump), it punishes steady intermediate progress, and patching it adds scope bloat. Progress tracking lives on the user's private Profile / Stats dashboard, per language:
+
+- **7-Day Recall Trend:** change in `ms_per_unit` and average `Net Score` (last 7 days vs. prior 7 days, gated behind `>= 3` runs).
+- **Personal Bests (PBs):** best `Net Score`, `Typing Accuracy %`, and `Words Solved` across Ranked presets and Unranked modes (keyed per config for custom configs).
+- **Current Reflex Baseline:** live rolling median `ms_per_unit` per modality, rolling accuracy, and skip rate.
+- **Vocab Recovery (Track A ↔ Track B):** studied words, currently `Struggling` count, and **Graduated Words**.
+- **Habit & Volume:** `current_streak`, `longest_streak`, total sprints, and total `effort_units` typed.
+
+**Minimal schema additions (when built):** `longest_streak` and `ja_input_mode` on the profile, an optional `user_modality_baselines` cache `(user_id, language_code, modality, rolling_median_ms_per_unit, sample_count, updated_at)`, and statistics computed on read from append-only `sprint_runs` (indexed on `(user_id, language_code, created_at DESC)`). A public display name does not exist yet — the Identity `users` table holds only an email — so the leaderboard needs a profile field first (§14 #35).
 
 ---
 
-## 13. Appendix: Fixing the GitHub Math Rendering Problem
+## 10. Input Methods & Keyboard
 
-Two distinct issues were found, both confirmed against GitHub's actual math support (live since May 2022, via MathJax, for `$...$`, `$$...$$`, and fenced `` ```math `` blocks):
+### 10.1 Key-mapper principle **[V1]**
+The engine reads **which physical key** was pressed (`KeyboardEvent.code`), not the character the OS printed, and looks the key up in a per-language layout table. Codes describe physical position and do not vary with the user's locale, which is what lets any script be typed without switching OS input methods. MDN lists `code` as not Baseline, and virtual keyboards only get a best-effort value, so Stage 1 includes a manual browser check (§12).
 
-1. **Literal currency dollar signs break math parsing.** GitHub treats a bare `$` as a potential math delimiter. Text like "`$0-tier infrastructure`" or "`$0/month`" elsewhere in the document can pair up with the next stray `$` and silently turn a stretch of ordinary prose into a broken math span, which can also disrupt rendering of nearby legitimate formulas. **Fix applied in this document:** currency `$0` references are written as "zero-dollar" in prose instead of "`$0`", avoiding the delimiter risk entirely. If a literal `$` must appear in prose elsewhere in the repo's other docs (`tech_stack.md`, `architecture.md`), escape it as `\$`.
-2. **A one-time string-escaping corruption (seen earlier in the same chat, now fixed in the repo copy).** When the original proposal was generated, the LaTeX was embedded inside a non-raw Python triple-quoted string. Python interpreted `\t`, `\f`, etc. as real tab/form-feed control characters before the text ever reached GitHub, corrupting `\text`, `\frac`, `\big`, `\rightarrow`, and `\times` into unreadable control bytes. This was caught and fixed mid-chat by regenerating the file. All formulas in this document use `` ```math `` fenced blocks (GitHub's most robust math syntax, since fenced-code parsing isn't confused by stray `$` elsewhere in the file) and were written directly, not round-tripped through an unescaped string, so this failure mode does not apply here.
+### 10.2 Spanish layout **[V1]**
+The layout is data. Positions follow a real Spanish keyboard and the US-International layout, so the skill transfers to real typing:
+
+| Physical key (`code`) | Produces | Notes |
+| :--- | :--- | :--- |
+| `KeyA`–`KeyZ` | `a`–`z` | QWERTY positions |
+| `Semicolon` | `ñ` | The key labelled Ñ on Spanish hardware reports `Semicolon`; 1 unit |
+| `Quote` | acute dead key | Then `a e i o u` → `á é í ó ú`; 2 units |
+| `Shift` + `Quote` | diaeresis dead key | Then `u` → `ü`; 2 units |
+| `IntlBackslash`, digits, other punctuation | ignored | No-op, not counted as deletions |
+
+Dead-key rules: an accent followed by a non-matching key is dropped, the key is processed normally, and the stray accent is 1 deleted unit; a repeated accent key or `Backspace` cancels a pending accent (1 deleted unit). Output is lowercased.
+
+### 10.3 Glowing dual-legend on-screen keyboard **[V1 — Stage 2]**
+Each keycap shows its QWERTY label plus the target character, and glows live on key presses. Modes: **Beginner** (all keys, default for a new user), **Compact** (only keys that differ from plain letters — the natural choice for Spanish), **Hidden**. The choice is remembered locally. The lobby also offers a short cheat-sheet and warm-up drill for the special keys.
+
+### 10.4 Strictness **[V1]**
+Grading is `NFC`-normalized and **case-insensitive** (`Shift` is excluded from units, and German capitalises nouns). **Accents are strict in Ranked**: `café` ≠ `cafe`, and `ñ` is never lenient. Optional accent leniency belongs to **Unranked only**, with the customizer (Stage 11).
+
+### 10.5 OS soft-keyboard path **[Later — Stage 7]**
+Soft keyboards give no usable `event.code`, so phones and tablets use a focused text input. **Ranked is open to both methods**; each run stores its **observed** `input_method` (`physical_mapped` | `os_keyboard`) rather than a device guess, because a tablet with a keyboard dock and a phone with a Bluetooth keyboard cannot be told apart by hardware queries. Usable `event.code` throughout → `physical_mapped`; composition, autocorrect, paste or swipe events, or a mix → `os_keyboard`.
+
+- **Hints, not guarantees:** the input uses `autocomplete`, `autocorrect`, `autocapitalize` and `spellcheck` off; some Android keyboards and browsers ignore them.
+- **Event rules (Ranked, every method):** reject `paste` and `drop` input and suggestion-replacement events. **Composition events are allowed** — Japanese, Korean, Hindi and Tamil are legitimately typed through them.
+
+### 10.6 In-app touch keyboard **[Later — last]**
+Render the layout data as tappable keys with the OS keyboard suppressed (`inputmode="none"`), feeding the same engine as physical keys. It would give identical behaviour everywhere (no autocorrect, paste or swipe) at the cost of touch ergonomics and slower typing; browser support for `inputmode="none"` needs testing.
+
+---
+
+## 11. Modalities & Modes
+
+| Modality | Prompt → Answer | Status |
+| :--- | :--- | :---: |
+| **Text** | English gloss (+ pills) → type the target word | **[V1]** |
+| **Image** | Image → type the target word | **[Later — Stage 8]** |
+| **Audio** | Clip → type the target word (graded on reading) | **[Later — Stage 9]** |
+| **Arithmetic** | Digits / math → type the target-language number word | **[Later]**, prompts and verification undefined (§14 #26) |
+| **Target-language synonym clue** | Target-language synonym → type the word | **[Later]**, `initial Idea.md` only |
+| **Voice / speech-to-text** | — | **[Cut]** from timed sprints; speaking practice belongs to Track A's Pronunciation Studio |
+
+### 11.1 Image rules **[Later]**
+- **One curated image per word** at first: keeps Ranked fair and the content job small (more per word only for Unranked rotation later).
+- **Reaction time starts when the image has painted**, so a slow network never counts against the player. Images are pre-sized WebP on R2 with long cache headers; the next 5–8 are preloaded and decoded.
+- **Mixed Ranked board:** images appear only for `is_visualizable` words, at a **fixed share per batch** chosen uniformly within each effort bin, so the §7.2 balance holds.
+- **Sources:** Pixabay (photos) and OpenMoji (emoji). Pixabay's API terms disallow permanent hotlinking (images must be downloaded and hosted) and disallow systematic mass downloads, so seeding is curated, not a bulk script. OpenMoji is, as far as I know, CC BY-SA 4.0 — verify. Licensing is open (§14 #22), as is how `is_visualizable` is decided (#44).
+
+### 11.2 Audio rules **[Later]**
+- A **separate `60s Audio` preset**, never mixed into the Text + Image board (playback time and Bluetooth latency would make mixed timing unfair).
+- **Autoplay** when the word appears (the Play click unlocks audio); decoded buffers for the next 5–8 clips; **typing is allowed during playback**; reaction time starts at audio start and the clock never pauses.
+- **Replay key:** proposed `Enter` (auto-advance means Enter is never needed to submit) — to confirm. Replaying costs time naturally; no cap.
+- **Clips:** trimmed of leading/trailing silence, about a second or less, loudness-normalised. Homophone-colliding words are excluded from the audio pool, or all homophones are accepted.
+- **Voices:** third-party lists show `edge-tts` voices for all 10 Tier-1 languages (verify with a voice listing at seed time). The service is unofficial (it uses Edge's Read Aloud protocol), so redistribution terms are unclear (§14 #45). Japanese needs the kana reading as TTS input and Arabic needs vowelized input, and each language needs a listening check.
+
+### 11.3 Customizer & length filter **[Later — Stage 11]**
+The pre-sprint customizer (modality toggles, length filter, `120s`) is Unranked-only and not V1. The length filter applies to **`effort_units`** (typed length, not visual characters — `傘` is one character but two units); unranked batches use plain uniform sampling from the filtered pool; personal bests are keyed per config; a small filtered pool triggers a warning.
+
+---
+
+## 12. Build Stages
+
+Stages 1–5 are the complete Spanish, Text-only V1 slice. The ladder with status and per-stage falsifiable questions is in [`../Implementation/Reflex Arena — Initial Implementation, Spanish Pilot.md`](../Implementation/Reflex%20Arena%20%E2%80%94%20Initial%20Implementation%2C%20Spanish%20Pilot.md); Stages 1–2 are specified there in full.
+
+| # | Stage | Scope |
+|---|---|---|
+| 1 | Engine core (client-only) | Layout schema, key-mapper, Spanish dead keys, grading, `effort_units`, Net Score |
+| 2 | Sprint loop UI (client-only) | Lobby, countdown, timer, auto-advance, skip, hidden-tab rule, on-screen keyboard, results + skipped-word review |
+| 3 | Words & balanced batches (backend) | Spanish Top-2,000 seed, stable word IDs, stratified batch builder |
+| 4 | Sessions & submit | `/start`, `/begin`, `/next-batch`, `/submit` and the §8.1 checks |
+| 5 | Leaderboard | Ranked `60s Standard`, best run per user, filter, details, soft email gate |
+| 6 | Japanese | Stateful engine, JIS toggle, kana grading |
+| 7 | OS-keyboard path | `input_method` detection, event rules |
+| 8 | Image modality | Curated images, paint-timer, Text + Image board |
+| 9 | Audio modality | Clip pipeline, `60s Audio` |
+| 10 | Zen + Gauntlet | §7.5 |
+| 11 | Unranked customizer | §11.3 |
+| 12 | More languages | Layouts and content as data |
+
+**Backlog (not staged):** in-app touch keyboard, anti-cheat hardening (rate limits after Identity Stage 7, flag/shadow tooling, top-of-board manual review, heartbeat, answer hashing), Closed pool once Track A exists, Arithmetic.
+
+---
+
+## 13. Known Limitations (Accepted)
+
+Discussed and accepted, not loose ends:
+
+- **Answers are visible to the client.** `accepted_answers` must reach the browser for `0ms` auto-advance, so a script can read them in the Network tab and type at human-like speed; server time cannot detect it. Hashing them would stop only casual copying (public word lists defeat it) and would break per-letter feedback. No browser typing site can be made fully unhackable without destroying UX.
+- **Client-reported values can be forged:** `reaction_ms`, `deleted_units`, keystroke data. The server bounds them (time window, sum check, ceiling) but cannot prove them. Forging `deleted_units` can at most lift accuracy to 100%.
+- **A bot typing at human cadence** passes every V1 check; the cadence-variance check was cut as too complex for too little gain.
+- **No flagging or review machinery in V1.** Only physically impossible runs are rejected; suspicious ones are accepted.
+- **Hidden-tab detection misses a visible side-by-side window.** Looking a word up and typing it is still slower than typing it directly.
+- **Abandoned sessions are unlimited in V1** (logged only); rate limiting is an Identity post-milestone stage.
+- **The unfinished last word is ignored** (§5.4) — to be improved.
+- **Coarse browser timers** (privacy modes can round timestamps heavily) may make honest timing look chunky; the generous ceiling and 500 ms slack absorb it.
+- **Mixed input methods share one board;** the filter separates them but does not equalise them.
+- **Neon is not yet exercised** by the Identity ladder (local Postgres only), and `core/db.py` has no pool tuning.
+
+---
+
+## 14. Decision Register
+
+**Settled** — decided and reflected above.
+
+| # | Question | Decision |
+|---|---|---|
+| 1 | Pilot language | Generic engine → Spanish pilot → Japanese → others as data |
+| 2 | V1 pool | Open dictionary only (`pool` accepts only `open`) |
+| 3 | Auth path | `fastapi-users` interim (Identity ladder) |
+| 4 | Cross-origin cookies | Identity's hybrid cookie / Bearer transport handles Safari; the Arena uses the existing API client |
+| 5 | Cold start | Manual pre-warm before demos; no pinger or Neon tuning for now |
+| 6 | Mobile & input method | Ranked open to OS keyboards; per-run observed `input_method`; filter + history-based default |
+| 7 | Net Score edge cases | Skipped-word deletions excluded from accuracy; unfinished word ignored (fix later); formula unchanged |
+| 8 | `deleted_units` forgery | Accepted (§13) |
+| 9 | Skip lockout | None; end-of-sprint review; `event.repeat` guard + 250 ms cooldown |
+| 10 | Timer start & window | `/begin`; two-sided window; hidden-tab rule (1.5 s) |
+| 11–12 | Anti-cheat set; flagged runs | §8.1 checks; cadence check cut; no flagging in V1 |
+| 13 | Submit failure | Retry + `localStorage`; ~60 s upper window; re-login on 401 |
+| 14 | Strictness | Case-insensitive; accents strict in Ranked; leniency Unranked-later |
+| 16 | Accented letters | Dead-key (`Quote` then vowel), `ñ` on `Semicolon`; units = keystrokes |
+| 19 | Prompt language | English glosses only; no `native_language` in V1 |
+| 23 | V1 modalities | Text only; Image, then Audio |
+| 24 | Durations | V1 30 s / 60 s; `120s` Later; `180s` cut |
+| 33 | Tests | Stage 1 Vitest tests on pure modules approved; more may be added |
+| 39 | Spanish variant | One `es` pool; regional synonyms via `accepted_answers`; units follow typed variant (§2.1) |
+| 41 | Tuning constants | 3 s countdown, 250 ms skip cooldown, 1.5 s hidden threshold (adjustable) |
+| — | Endless / checkpoints / customizer | Checkpoints dropped from V1; Zen + Gauntlet and customizer Later; in-app touch keyboard last |
+| — | Image / Audio / mixed board | §11 rules; one image per word; fixed image share per batch |
+
+**Proposed defaults — awaiting confirmation (needed before Stage 3):**
+
+| # | Question | Proposed default |
+|---|---|---|
+| 20 | Batch design | §7.2 stratified batches and acceptance test |
+| 21 | Word-ID stability & pool versions | UUIDv5 of language + lemma + part of speech + sense; frozen `pool_version = 1` |
+| 22 | Licensing | `wordfreq` + Kaikki with a credits page; both believed CC BY-SA — verify |
+| 28 | Schema scope | Stage 3: `vocabulary` + pool membership only; run tables in Stage 4 |
+| 40 | Struggling detection in V1 | No; per-word results are logged for later |
+| 48 | Pool construction | §3.1 content-word lemmas |
+
+**Open** — by the stage that needs them.
+
+| Stage | Open questions |
+|---|---|
+| 4 | Per-word log storage (JSONB vs child table); the ceiling's value; named shared `current_user` export (#43) |
+| 5 | #27 timeframes, best-run rule, where the email gate is checked, email provider; #34 guests / signed-in only; #35 display-name and profile fields; #36 deactivated accounts' history |
+| 6 | #15 kana-only answers; #18 ANSI/JIS collision check |
+| 7 | Soft-keyboard sign-off; #29 baseline per input method |
+| 8 | #22 image licences; #44 how `is_visualizable` and curation work; the image share value |
+| 9 | #45 TTS licensing, voice per language, QA process; homophone policy; replay key |
+| 10 | #46 Gauntlet fail/skip/rank/verify rules |
+| 11 | #47 customizer scope; #26 Arithmetic in or out |
+| 12 | #17 Tamil / Hindi / Arabic layouts; per-language licensing and native checks |
+| Global | #30 accessibility stance; #31 service-worker cache split; #32 observability; #37 rate-limit values |
+
+---
+
+## 15. Rendering Note
+
+Formulas use fenced `math` blocks, GitHub's most robust math syntax. Avoid literal currency dollar signs in prose (write "zero-dollar"): a bare dollar sign can pair with a later one and silently turn ordinary text into a broken math span. Escape any needed dollar sign as a backslash-dollar.

@@ -1,9 +1,11 @@
 # OAuth Providers — GitHub Now, Google & Apple Later
 
 **Status:** Proposal (Under Review)
-**Location:** `Documentation/Proposal/login/oauth-providers.md`
+**Location:** `Documentation/Proposal/out-of-scope-for-v1/login/oauth-providers.md`
 **Related Docs:** `Documentation/Foundational/project_axioms.md`, `Documentation/Foundational/tech_stack.md`
-**Depends on:** `login-and-sessions.md` (session issuance on successful OAuth login is identical to password login).
+**Depends on:** `Documentation/Foundational/design-notes.md` (session issuance on successful OAuth login is identical to password login — `login-and-sessions.md` shipped and was retired there; see that doc's Identity & Auth section).
+
+**Status note (2026-12-11):** §3's `users`/`oauth_accounts` schema split has already shipped (it came free from `fastapi-users`' base classes, built in Stage 1 to avoid a later migration) — see `Foundational/design-notes.md`. Everything else below (the OAuth routes themselves, the verified-primary-email check in §5, Google/Apple in §9) has not and remains open; see `Documentation/Implementation/out-of-scope-for-v1/Identity & Auth — Remaining Work (Rate Limiting, Guest Mode, GitHub OAuth).md` (Stage 9, and its "Gap that must be closed before Stage 9 ships" section) for the active ladder.
 
 ---
 
@@ -85,7 +87,7 @@ GET  /api/identity/oauth/github/callback?code&state  [rate-limited]
   401 → { error: "oauth_provider_unverified_email" } | { error: "oauth_provider_error" }
 ```
 
-**Implementation note (interim, anticipated — this slice is Stage 9, not yet built; `Documentation/Implementation/Identity & Auth — Initial Implementation on fastapi-users.md` §6):** the success case already inherits `login-and-sessions.md`'s own note above — a `204`/cookie, not a `200` body. For errors, `fastapi_users.get_oauth_router()`'s own `ErrorCode` entries (`OAUTH_NOT_AVAILABLE_EMAIL`, `OAUTH_USER_ALREADY_EXISTS`, `OAUTH_INVALID_STATE`) come back as `{detail: "..."}`, not this doc's `{error: "oauth_provider_unverified_email"}` / `{error: "oauth_provider_error"}` — and the verified-primary-email check itself (§5 above) is the custom override this doc already calls out as non-negotiable, so its specific rejection code isn't one of the library's own `ErrorCode` values at all; it has to be added, and its wire shape decided, as part of that override. Noted ahead of Stage 9 so this isn't discovered per-feature later (Axiom 6).
+**Implementation note (interim, anticipated — this slice is Stage 9, not yet built; see `Documentation/Implementation/out-of-scope-for-v1/Identity & Auth — Remaining Work (Rate Limiting, Guest Mode, GitHub OAuth).md`):** the success case already inherits the shipped session model's own shape (`Foundational/design-notes.md`) — a `204`/cookie, not a `200` body. For errors, `fastapi_users.get_oauth_router()`'s own `ErrorCode` entries (`OAUTH_NOT_AVAILABLE_EMAIL`, `OAUTH_USER_ALREADY_EXISTS`, `OAUTH_INVALID_STATE`) come back as `{detail: "..."}`, not this doc's `{error: "oauth_provider_unverified_email"}` / `{error: "oauth_provider_error"}` — and the verified-primary-email check itself (§5 above) is the custom override this doc already calls out as non-negotiable, so its specific rejection code isn't one of the library's own `ErrorCode` values at all; it has to be added, and its wire shape decided, as part of that override. Noted ahead of Stage 9 so this isn't discovered per-feature later (Axiom 6).
 
 ## 9. Open Items
 

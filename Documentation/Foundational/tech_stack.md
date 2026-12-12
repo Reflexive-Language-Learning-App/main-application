@@ -51,8 +51,8 @@ This document defines the settled V1 technology stack for the **Multi-Script Lan
 * **Cloud Database (Staging & Production):** **Neon (Serverless PostgreSQL 18)** — scale-to-zero compute, instant database branching, native `JSONB` indexing, and `pgvector` support.
 * **Local Development & Testing Database:** **Local PostgreSQL 18 via Docker** (`postgres:18` pinned) — ~1ms local latency, 100% offline, and 100% SQL/dialect parity with Neon.
 * **ORM & Migrations:** **SQLAlchemy 2.0 (async)** + **Alembic**
-* **Authentication:** **Neon Auth** (bundled with Neon; Google OAuth + Email/Password), paired with an unauthenticated **Guest / Try-First Mode** for instant Reflex Sprints and Script Primer exploration.
-* **Password Strength:** **`zxcvbn`** (score-based, not rule-based — `registration.md` §4; wired into `UserManager.validate_password`, Identity & Auth Implementation doc Stage 3) — PyPI `zxcvbn` 4.5.0+, not the separate `zxcvbn-python` package.
+* **Authentication:** **`fastapi-users`** (async SQLAlchemy) — opaque DB-backed sessions (cookie default, bearer/`both` fallback for Safari), not Neon Auth: Neon's own docs rule out a standalone cross-domain frontend/backend split like this project's Vercel↔Render topology (see `Foundational/design-notes.md`, Identity & Auth). An unauthenticated **Guest / Try-First Mode** for instant Reflex Sprints and Script Primer exploration is still planned but not yet built — see `Proposal/out-of-scope-for-v1/login/guest-account-migration.md`.
+* **Password Strength:** **`zxcvbn`** (score-based, not rule-based; wired into `UserManager.validate_password` — see `Foundational/design-notes.md`, Identity & Auth) — PyPI `zxcvbn` 4.5.0+, not the separate `zxcvbn-python` package.
 
 ### 2.5 Object Storage, Media & Hosting ($0 Tier)
 * **Object Storage:** **Cloudflare R2** (10 GB free storage, $0 egress) for pre-generated `edge-tts` `.mp3` clips and cached word images.

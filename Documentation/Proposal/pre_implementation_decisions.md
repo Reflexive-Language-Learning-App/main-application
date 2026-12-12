@@ -26,8 +26,9 @@ Render's free tier spins down after ~15 min idle and takes 30–50+ seconds to w
 - Doesn't get fixed later without either a cost decision or a UX decision (loading-state design) — it's a product decision, not a config tweak.
 
 ### 4. Cross-origin auth between frontend and backend hosts
-Frontend on Vercel/Cloudflare Pages, backend on Render/HF Spaces — different origins. Neon Auth's session cookie needs `SameSite=None; Secure` cross-site, which has real implications for Safari/iOS ITP (same family of constraint as the iOS PWA caveats in §10) and for guest-mode session continuity.
-- Unspecified today; wrong now means re-architecting the auth handshake later, not adjusting a config value.
+> **Status:** Resolved in [`Foundational/design-notes.md`](../Foundational/design-notes.md#identity--auth-v1-emailpassword-sessions-verification-reset-account-lifecycle) (Identity & Auth)
+
+Frontend on Vercel/Cloudflare Pages, backend on Render/HF Spaces — different origins. This is what ruled out Neon Auth (it doesn't support that split) and settled on `fastapi-users`' cookie transport (`SameSite=None; Secure`) with a bearer/`both` fallback specifically for Safari/iOS ITP, which blocks third-party cookies unconditionally.
 
 ---
 

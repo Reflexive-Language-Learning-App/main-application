@@ -34,10 +34,13 @@ async function handleSubmit() {
     await confirmPasswordReset(token.value, result.data.password);
     await router.push({ name: "login" });
   } catch (error) {
-    formError.value =
-      error instanceof ApiError && error.code === "RESET_PASSWORD_BAD_TOKEN"
-        ? "This reset link is invalid or has expired."
-        : "Something went wrong. Please try again.";
+    if (error instanceof ApiError && error.code === "RESET_PASSWORD_BAD_TOKEN") {
+      formError.value = "This reset link is invalid or has expired.";
+    } else if (error instanceof ApiError && error.code === "RESET_PASSWORD_INVALID_PASSWORD") {
+      formError.value = "That password is too easy to guess. Try a longer, less common phrase.";
+    } else {
+      formError.value = "Something went wrong. Please try again.";
+    }
   } finally {
     isSubmitting.value = false;
   }

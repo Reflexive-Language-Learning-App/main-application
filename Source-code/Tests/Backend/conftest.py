@@ -20,8 +20,10 @@ from sqlalchemy.pool import NullPool
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "Backend"))
 
+from app.core.config import Settings  # noqa: E402
 from app.core.db import Base, get_async_session  # noqa: E402
 from app.main import app  # noqa: E402
+from app.modules.identity import email as email_mod  # noqa: E402
 
 # Same Local Docker Postgres convention as `app.core.config.Settings`'s
 # own default (host port 5433, mapped from the container's 5432 per
@@ -40,6 +42,21 @@ TEST_DATABASE_URL = os.environ.get(
 # to a different loop" — NullPool opens a fresh connection per checkout
 # instead of reusing one across tests.
 test_engine = create_async_engine(TEST_DATABASE_URL, future=True, poolclass=NullPool)
+
+
+@pytest.fixture(autouse=True)
+def _isolate_email_settings(monkeypatch):
+    """Ensure local `.env` SMTP credentials never hijack caplog-based tests.
+
+    Stage 4/5/6 tests extract verification and reset tokens from the
+    console-log stand-in; `test_identity_email_smtp.py` explicitly
+    overrides `email_mod.settings` inside its own fixtures.
+    """
+    monkeypatch.setattr(
+        email_mod,
+        "settings",
+        Settings(smtp_host="", smtp_user="", smtp_pass="", email_from=""),
+    )
 
 
 @pytest.fixture

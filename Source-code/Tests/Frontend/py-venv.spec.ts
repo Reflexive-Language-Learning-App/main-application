@@ -4,6 +4,8 @@
  * order, for a project-local Python virtualenv. Pure function (no fs,
  * no network), same convention as `py-license.spec.ts`.
  */
+import { resolve } from "node:path";
+
 import { describe, expect, it } from "vitest";
 
 import { pyVenvCandidates } from "../../Frontend/scripts/lib/py-venv.mjs";
@@ -14,10 +16,10 @@ const repoRoot = "/repo";
 describe("pyVenvCandidates", () => {
   it("checks the Backend-colocated layout before the monorepo-root layout", () => {
     expect(pyVenvCandidates(backendRoot, { env: {} })).toEqual([
-      `${backendRoot}/.venv`,
-      `${backendRoot}/venv`,
-      `${repoRoot}/.venv`,
-      `${repoRoot}/venv`,
+      resolve(backendRoot, ".venv"),
+      resolve(backendRoot, "venv"),
+      resolve(repoRoot, ".venv"),
+      resolve(repoRoot, "venv"),
     ]);
   });
 
@@ -35,7 +37,7 @@ describe("pyVenvCandidates", () => {
     // (not from Source-code/Backend/) was invisible to the original
     // two-path check, which only ever looked beside pyproject.toml.
     const candidates = pyVenvCandidates(backendRoot, { env: {} });
-    expect(candidates).toContain(`${repoRoot}/.venv`);
+    expect(candidates).toContain(resolve(repoRoot, ".venv"));
   });
 
   it("defaults to process.env when no env override is passed", () => {

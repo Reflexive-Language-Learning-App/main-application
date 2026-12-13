@@ -33,8 +33,10 @@ still recoverable from the log, and both `.../send` and `.../request`
 can be retried).
 """
 
+import html
 import logging
 from email.message import EmailMessage
+from urllib.parse import urlencode
 
 import aiosmtplib
 
@@ -49,7 +51,34 @@ def _smtp_configured() -> bool:
     return bool(settings.smtp_host and settings.smtp_user)
 
 
-async def _send(to_email: str, subject: str, body: str) -> None:
+def _build_auth_url(path: str, token: str) -> str:
+    """Build a frontend auth URL with a URL-encoded `?token=` query param."""
+    base = settings.frontend_url.rstrip("/")
+    return f"{base}{path}?{urlencode({'token': token})}"
+
+
+def _render_link_email(intro: str, link_text: str, url: str, outro: str) -> tuple[str, str]:
+    """Return `(text_body, html_body)` with a clickable anchor in HTML."""
+    escaped_url = html.escape(url, quote=True)
+    escaped_intro = html.escape(intro)
+    escaped_link_text = html.escape(link_text)
+    escaped_outro = html.escape(outro)
+
+    text_body = f"{intro}\n\n{link_text}: {url}\n\n{outro}"
+    html_body = (
+        "<!doctype html>"
+        "<html><body style=\"font-family: system-ui, -apple-system, sans-serif; line-height: 1.5; color: #11141a;\">"
+        f"<p>{escaped_intro}</p>"
+        f"<p><a href=\"{escaped_url}\" style=\"display: inline-block; padding: 10px 16px; "
+        "background-color: #5b4bff; color: #ffffff; text-decoration: none; "
+        f"border-radius: 6px; font-weight: 600;\">{escaped_link_text}</a></p>"
+        f"<p style=\"color: #656c60; font-size: 13px;\">{escaped_outro}</p>"
+        "</body></html>"
+    )
+    return text_body, html_body
+
+
+async def _send(to_email: str, subject: str, text_body: str, html_body: str) -> None:
     """Raises on failure — each `deliver_*` function below decides its
     own fallback rather than this shared helper swallowing errors for
     both callers identically."""
@@ -57,7 +86,8 @@ async def _send(to_email: str, subject: str, body: str) -> None:
     message["From"] = settings.email_from or settings.smtp_user
     message["To"] = to_email
     message["Subject"] = subject
-    message.set_content(body)
+    message.set_content(text_body)
+    message.add_alternative(html_body, subtype="html")
 
     await aiosmtplib.send(
         message,
@@ -105,14 +135,16 @@ async def deliver_verification_email(to_email: str, token: str) -> None:
         _log_verification_stand_in(to_email, token)
         return
 
+    verify_url = _build_auth_url("/auth/verify-email", token)
+    text_body, html_body = _render_link_email(
+        "Confirm your email address by clicking the button below:",
+        "Click here to verify your email",
+        verify_url,
+        "If you didn't create this account, you can ignore this email.",
+    )
+
     try:
-        await _send(
-            to_email,
-            "Verify your email",
-            "Confirm your email address by submitting this token to "
-            f"POST /api/identity/verify-email/confirm:\n\n{token}\n\n"
-            "If you didn't create this account, you can ignore this email.",
-        )
+        await _send(to_email, "Verify your email", text_body, html_body)
         logger.info("verification email sent via SMTP: to=%s", to_email)
     except Exception:
         logger.exception(
@@ -133,15 +165,16 @@ async def deliver_password_reset_email(to_email: str, token: str) -> None:
         _log_reset_stand_in(to_email, token)
         return
 
+    reset_url = _build_auth_url("/auth/reset-password", token)
+    text_body, html_body = _render_link_email(
+        "Reset your password by clicking the button below:",
+        "Click here to reset your password",
+        reset_url,
+        "If you didn't request this, you can ignore this email — your password will not change.",
+    )
+
     try:
-        await _send(
-            to_email,
-            "Reset your password",
-            "Submit this token to POST /api/identity/password-reset/confirm "
-            f"to choose a new password:\n\n{token}\n\n"
-            "If you didn't request this, you can ignore this email — your "
-            "password will not change.",
-        )
+        await _send(to_email, "Reset your password", text_body, html_body)
         logger.info("password reset email sent via SMTP: to=%s", to_email)
     except Exception:
         logger.exception(

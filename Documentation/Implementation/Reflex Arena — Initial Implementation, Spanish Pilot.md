@@ -1,28 +1,30 @@
 # Reflex Arena — Initial Implementation, Spanish Pilot
 
-Dec 11, 2026 · main
+Dec 13, 2026 · main
 
-Target design: [`../Proposal/reflex_arena.md`](../Proposal/reflex_arena.md) — read it first; this doc does not repeat it. It records **what is being built now**: a language-agnostic engine proven on Spanish, **client-only first** (no server, no database, no account), so the core feel and rules are tested before any backend exists. Stages 1–2 are specified in full; Stages 3–12 are queued and detailed only when they become `next`.
+Target design: [`../Proposal/reflex_arena.md`](../Proposal/reflex_arena.md) — read it first; this doc does not repeat it. It records **what is being built, in what order, and how each stage is checked**: a language-agnostic engine proven on Spanish, **client-only first** (Stages 1–2: no server, no database, no network), then the backend words and verified sprints (Stages 3–4). Stages 1–4 are specified here; Stages 5–12 are queued and detailed only when they become `next`.
 
 ## 1. Scope and Decision
 
-**Decision: build the Arena stage by stage, template-first, Spanish first, Text modality only, Open pool only.** A generic engine (layout data → input engine → grading → scoring) is written once as pure TypeScript and proven on Spanish; Japanese (Stage 6) then tests whether the abstraction holds for a stateful input method; other languages follow as data.
+**Build the Arena stage by stage, template-first, Spanish first, Text modality only, Open pool only.** A generic engine (layout data → input engine → grading → scoring) is written once as pure TypeScript and proven on Spanish; Japanese (Stage 6) then tests whether the abstraction holds for a stateful input method; other languages follow as data.
 
-**Why client-only first.** Stages 1–2 need no authentication, no network, and no Identity work, so they run in parallel with the Identity ladder and answer the questions that matter most — does the key-mapper work, does the loop feel instant, is the scoring right — fastest. The server (Stages 3–5) is added on rules already proven locally.
+**Why client-only first.** Stages 1–2 need no authentication, network or Identity work, so they run alongside everything else and answer the questions that matter most — does the key-mapper work, does the loop feel instant, is the scoring right — fastest. The server (Stages 3–4) is added on rules already proven locally. Stage 3 needs only the shared `effort-vectors.json` from Stage 1, not its code.
 
 ## 2. Falsifiable Questions
 
-- **Ladder:** can a player type Spanish words, accents included, through the key-mapper and get graded and scored correctly with instant auto-advance — before any server exists?
-- **Stage 1:** is every Spanish test word, including `ñ`, `á é í ó ú` and `ü`, graded correctly with the right `effort_units` from `event.code` sequences alone?
-- **Stage 2:** does the sprint loop take roughly 10 keystrokes per second with no dropped input, and does the clock stay within about 100 ms of wall-clock over a 60 s run, including one with a backgrounded tab?
-
 Each stage is `done` only when its question is answered by a running check, not by reading the diff (`AGENTS.md`).
+
+| Stage | Question |
+|---|---|
+| Ladder | Can a player type Spanish, accents included, through the key-mapper, get graded and scored correctly with instant auto-advance, and have that result verified and saved by a server? |
+| 1 | Is every Spanish test word, including `ñ`, `á é í ó ú` and `ü`, graded correctly with the right `effort_units` from `event.code` sequences alone? |
+| 2 | Does the loop take about 10 keystrokes per second with no dropped input, and does the clock stay within about 100 ms of wall-clock over a 60 s run, including one with a backgrounded tab? |
+| 3 | Does re-seeding leave every word ID unchanged, and do 100,000 simulated batches give about-uniform word frequency and a narrow effort band? |
+| 4 | Does a real browser sprint produce exactly the score the server recomputes, and is every structural forgery (wrong owner, replay, early or late submit, unissued word, blown time budget) rejected? |
 
 ## 3. Stage 1 — Engine Core (client-only)
 
-**Deliverables:** pure TypeScript modules (no Vue imports) plus the Spanish layout and fixtures.
-
-**Layout** (proposed; follows the repo's existing `src/lib/<area>/` pattern):
+**Deliverables:** pure TypeScript modules (no Vue imports), the Spanish layout, and fixtures. Proposed layout, following the repo's `src/lib/<area>/` pattern:
 
 ```text
 Source-code/Frontend/src/lib/arena/
@@ -37,7 +39,7 @@ Source-code/Tests/Frontend/arena-*.spec.ts     (flat, like the existing specs)
 ```
 
 ### 3.1 Spanish layout data
-`KeyA`–`KeyZ` → `a`–`z`; `Semicolon` → `ñ`; `Quote` → acute dead key; `Shift`+`Quote` → diaeresis dead key; `Backspace` deletes; `Tab` is reserved for Stage 2 (skip); `IntlBackslash`, digits and other punctuation are ignored. Output is lowercased. Proposal §10.2 is the source of truth.
+`KeyA`–`KeyZ` → `a`–`z`; `Semicolon` → `ñ`; `Quote` → acute dead key; `Shift`+`Quote` → diaeresis dead key; `Backspace` deletes; `Tab` and `Esc` belong to Stage 2; `IntlBackslash`, digits and other punctuation are ignored. Output is lowercased. [Proposal §12.2](../Proposal/reflex_arena.md#12-input-methods--keyboard) is the source of truth.
 
 ### 3.2 Dead-key rules
 | Situation | Result |
@@ -46,55 +48,98 @@ Source-code/Tests/Frontend/arena-*.spec.ts     (flat, like the existing specs)
 | diaeresis pending + `u` | `ü` (2 units) |
 | any accent pending + a non-matching key | accent dropped, key processed normally, 1 deleted unit |
 | accent key pressed again, or `Backspace` while pending | pending cancelled, 1 deleted unit |
-| `Backspace` with nothing pending | last character removed; deleted units = that character's units (1, or 2 for accented vowels and `ü`) *(assumed default — confirm)* |
+| `Backspace` with nothing pending | last character removed; deleted units = that character's units (1, or 2 for accented vowels and `ü`) |
+
+Examples: `KeyC KeyA KeyF Quote KeyE` → `café`, 5 units, 0 deleted. `Quote KeyT` → `t`, 1 deleted unit (the stray accent). Typing `café` then `Backspace` leaves `caf` and adds 2 deleted units.
 
 ### 3.3 `effortUnits`, grading and parity
-- `effortUnits(typed, 'es')` = letters and `ñ` 1 each, accented vowels and `ü` 2 each. `café` = 5, `año` = 3, `pingüino` = 9 (proposal §2). Units follow the typed accepted variant (§2.1).
-- Grading: `NFC` + `toLocaleLowerCase('es')` on both sides; accents and `ñ` strict; auto-advance fires the instant the buffer equals an accepted answer. If one accepted answer is a prefix of another (`auto` / `automóvil`), the shorter wins — acceptable, they are equivalent answers.
-- `fixtures/effort-vectors.json` (`typed string → units`) is the **shared parity source**: the Python seeder/server reuses it in Stage 3/4 so client and server cannot drift.
+- Letters and `ñ` 1 each, accented vowels and `ü` 2 each: `café` = 5, `año` = 3, `pingüino` = 9 (proposal §2). Units follow the **typed accepted variant** (§2.1): prompt *car* with `coche` (5), `carro` (5), `auto` (4) scores 5 or 4 depending on what was typed.
+- Grading: `NFC` + `toLocaleLowerCase('es')` on both sides; accents and `ñ` strict; auto-advance fires the instant the buffer equals an accepted answer. If one accepted answer is a prefix of another (`auto` / `automóvil`), the shorter wins — they are equivalent answers.
+- `fixtures/effort-vectors.json` (`typed string → units`) is the **shared parity source**: Stages 3–4 reuse it in Python so client and server cannot drift.
 
 ### 3.4 `scoreRun`
-Inputs are per-word results `{word_id, typed_answer, reaction_ms, deleted_units, is_skipped, effort_units}`. Rules (proposal §5): `solved_units` sums the units of solved words; `deleted_units` counts only words that end solved (skipped and unfinished words are logged but excluded); a word half-typed at the end is ignored entirely; `skip_penalty = max(2, ceil(0.5 × canonical effort_units))` per skip; `Net Score = max(0, round(solved_units × accuracy − Σ penalties))`; tie-breakers per §5.3.
+Per-word input `{word_id, typed_answer, reaction_ms, deleted_units, is_skipped, effort_units}`; rules are proposal §5 (deletions on skipped or unfinished words excluded, unfinished last word ignored, `skip_penalty = max(2, ceil(0.5 × canonical effort_units))`, tie-breakers per §5.3). Rounding is half up. Worked example: 40 words touched at 6 units, 38 solved, 2 skipped, 12 deleted units → solved 228, accuracy 228 ÷ 240 = 0.95, penalties 2 × 3 = 6, Net Score `round(228 × 0.95 − 6)` = **211**.
 
-### 3.5 Fixtures
-About 50 Spanish words `{id, prompt, pos?, context_hint?, answer, accepted_answers[], effort_units}` covering plain words, each accent, `ñ`, `ü`, short and long words, a synonym set with different lengths (`coche` / `carro` / `auto`), and a prefix pair.
+### 3.5 Fixtures and tests
+About 50 Spanish words `{id, prompt, pos?, context_hint?, answer, accepted_answers[], effort_units}` covering plain words, each accent, `ñ`, `ü`, short and long words, a synonym set with different lengths, and a prefix pair. The word list and expected values live in the code and test files, not here.
 
-### 3.6 Tests (approved; more may be added)
-Vitest on the pure modules: key sequences → typed text for every accent and every dead-key edge case in §3.2; grading (`NFC`, case, accent strictness, synonyms); `effortUnits` vectors; `scoreRun` tables covering the skipped-word, unfinished-word and accuracy rules; deletion counting. Existing specs are not modified (Axiom 5).
+**Approved tests** (Vitest on the pure modules; more may be added): key sequences → typed text for every accent and every §3.2 edge case; grading (`NFC`, case, accent strictness, synonyms); `effortUnits` vectors; `scoreRun` tables covering the skipped-word, unfinished-word and accuracy rules; deletion counting. Existing specs are not modified (Axiom 5).
 
-### 3.7 Manual checklist (record results in this section)
-- `event.code` for `Semicolon`, `Quote`, letters and `Shift`+`Quote` in Chrome, Firefox, Edge and Safari desktop (MDN marks `code` as not Baseline).
+### 3.6 Manual checklist (record results here)
+- `event.code` for `Semicolon`, `Quote`, letters and `Shift`+`Quote` in Chrome, Firefox, Edge and desktop Safari (MDN marks `code` as not Baseline).
 - With the **US-International** OS layout active (dead keys on): does `preventDefault` on `keydown` stop the OS composing accents behind our back?
 - With a **Japanese IME enabled**: do key events still arrive with usable `code` values?
-- A Spanish ISO keyboard, if one is available: `ñ` key reports `Semicolon`.
+- A Spanish ISO keyboard, if available: the `ñ` key reports `Semicolon`.
 
-**Done when:** all approved tests pass, the checklist is recorded, and the Stage 1 question is answered.
+**Done when:** the approved tests pass, the checklist is recorded, and the Stage 1 question is answered.
 
 ## 4. Stage 2 — Sprint Loop UI (client-only)
 
-Route `/app/arena` inside the existing signed-in layout. **No network calls, no persistence.** Words come from the Stage 1 fixtures in shuffled order without repeats; Stage 3 replaces that with server batches.
+Route `/app/arena` inside the existing signed-in layout. **No network calls, no persistence.** Words come from the Stage 1 fixtures, shuffled without repeats; Stage 4 swaps in server batches.
 
 | Part | Behaviour |
 |---|---|
-| **Lobby** | Language Spanish; mode Unranked Timed; duration `30s` / `60s`; keyboard-guide cheat-sheet and a short warm-up drill on the special keys |
-| **Countdown** | 3 s (tunable) |
+| **Lobby** | Language Spanish; mode Unranked Timed; `30s` / `60s`; keyboard cheat-sheet; optional warm-up drill (below) |
+| **Countdown** | 3 s |
 | **Prompt card** | English gloss large, plus `[pos]` / `context_hint` pills only when non-null (proposal §3.3) |
-| **Timer** | Timestamp-based (`performance.now()`), never tick-counting, so background throttling cannot drift it |
+| **Timer** | Timestamp-based (`performance.now()`), never tick-counting |
 | **Auto-advance** | `0ms`; the word changes the instant the buffer matches |
-| **Skip** | `Tab` (`preventDefault`); ignore `event.repeat`; 250 ms cooldown (tunable); no reveal during the sprint |
-| **Quit** | `Esc` returns to the lobby with no result *(assumed default — confirm)* |
+| **Skip** | `Tab` (`preventDefault`); ignore `event.repeat`; 250 ms cooldown; no reveal during the sprint |
+| **Quit** | `Esc` shows a non-blocking banner "Press Esc again to quit" for 2 s; a second `Esc` inside it returns to the lobby with no result. Typing continues and the clock keeps running. There is no pause. |
 | **Hidden tab** | Page hidden more than 1.5 s in total (`visibilitychange`) voids the run with a message |
-| **Focus lost** | A "click to refocus" overlay; does not void the run *(assumed default — confirm)* |
-| **On-screen keyboard** | Dual-legend, glows on key presses; **Beginner** (default) / **Compact** / **Hidden**; choice kept in `localStorage` |
-| **Results** | Net Score, words solved, accuracy, skips, and the **skipped-word review** with full disambiguated form (`Add to Track A Study Deck` arrives with Track A) |
+| **Focus lost** | On window `blur`, an overlay "Keyboard focus lost — click the page to keep typing (the clock is still running)"; removed on `focus`; never voids the run |
+| **Results** | Net Score, words solved, accuracy, skips, sec/word, and the **skipped-word review** with the full disambiguated form (`Add to Track A Study Deck` appears, disabled, until Track A exposes it) |
 
-Constants live in one config object so tuning needs no code changes.
+**On-screen keyboard (proposed geometry — confirm once seen).** An ANSI-shaped, three-row letter keyboard including the `;` and `'` keys. Each keycap shows its QWERTY label with the target character; `;` shows `ñ` large and `;` small, `'` shows `´` (and `¨` while `Shift` is held). Keys glow for ~150 ms on press, and a pending accent glows until resolved. **Beginner** (default) shows all keys, **Compact** shows only `;` and `'` plus a hint line "´ + a e i o u", **Hidden** shows nothing; the choice is kept in `localStorage`. Legends come from layout data.
 
-**Tests:** the timer and hidden-tab logic with fake timers, and the results aggregation, as pure units (approved tests); the keystroke-throughput and clock-drift checks are manual with a recorded outcome.
+**Warm-up drill (proposed — confirm once seen).** About 10 untimed, unscored prompts: `ñ`, `á`, `é`, `í`, `ó`, `ú`, `ü`, then `año`, `café`, `pingüino`. Optional and skippable.
 
-**Done when:** a full 30 s and 60 s sprint can be played in Chrome, Firefox and Safari desktop, the throughput/drift checks are recorded here, and the Stage 2 question is answered.
+Constants (3 s, 250 ms, 1.5 s, 2 s banner, durations) live in one config object. **Tests:** timer and hidden-tab logic with fake timers, plus the Esc-twice and results aggregation as pure units; throughput and clock-drift checks are manual with the outcome recorded here.
 
-## 5. Build Ladder
+**Done when:** a full 30 s and 60 s sprint plays in Chrome, Firefox and desktop Safari, the throughput and drift results are recorded, and the Stage 2 question is answered.
+
+## 5. Stage 3 — Words & Balanced Batches (backend, no endpoints)
+
+All decisions are settled in proposal §10 (#20, 21, 22, 28, 40, 48, 49).
+
+**Deliverables** (proposed locations; follow the backend README's layout): `vocabulary` in the shared `Content` module, the pool tables and the batch builder in `reflex_arena`, an idempotent seed script, a Python `effort_units`, and the simulation. **No public endpoints** — Stage 4 exposes them.
+
+- **`vocabulary`:** `id` (UUIDv5), `language_code`, `target_word` (canonical answer), `reading` (nullable), `sense_tag`, `pos`, `primary_english_gloss`, `context_hint` (nullable), `accepted_answers` (JSONB), `grapheme_count`, `effort_units`, `frequency_rank`, `source`. Unique on `(language_code, target_word, reading, sense_tag)`.
+- **Pool tables:** a pool row (`pool_version`, language, effort-bin edges) and its member list. Ranked uses the frozen `pool_version = 1`.
+- **Seed pipeline:** frozen `wordfreq` ranking → Kaikki form-of lemma mapping → per-lemma frequency (ambiguous forms split equally) → keep nouns, infinitive verbs, adjectives, adverbs → rank → first 2,000 → glosses, `accepted_answers`, units → collision detection and `context_hint` passes 1–2 → hand-fixed review file for leftovers.
+- **ID example:** `uuid5(NAMESPACE, "es|tener||verb.1")` — the same inputs give the same ID in every environment; a corrected spelling creates a new entry.
+- **Batch builder:** a pure function `build_batch(pool, rng, exclude_ids, size=30)` — 3 effort bins at the pool's quantiles, a proportional quota per bin by randomized rounding, uniform sampling without replacement inside each bin. A seeded RNG makes tests reproducible.
+- **Acceptance (simulation):** over 100,000 batches each word's frequency is within ±10% of expected, and 95% of batch totals are within ±10% of the mean.
+- **Parity:** the Python `effort_units` passes `effort-vectors.json`.
+
+**Tests (proposed; need approval under Axiom 5, #61):** seed idempotence (two runs → identical IDs and row count), ID stability, parity vectors, builder properties (30 unique words, quotas, exclusions), the simulation. **Manual:** review the top 100 and a random 50 of the pool.
+
+**Done when:** the Stage 3 question is answered by the simulation and the idempotence test, and the pool review is recorded. Before starting, the Track A lead must confirm the `vocabulary` schema ([proposal §15](../Proposal/reflex_arena.md#15-track-a-interlocks)).
+
+## 6. Stage 4 — Sessions & Submit
+
+Rules are in [proposal §9](../Proposal/reflex_arena.md#9-wire-contract--layered-anti-cheat-resolves-decisions-1--2); this section holds only what is needed to build.
+
+| Call | Request | Success | Errors (`{detail: CODE}`) |
+|---|---|---|---|
+| `POST /sprints/start` | `{language_code, mode, duration_s}` | `{session_id, words: [...]}` — the first 30-word batch with `word_id`, `prompt`, `pos`, `context_hint`, `accepted_answers` | `EMAIL_NOT_VERIFIED` (Ranked only) |
+| `POST /sprints/{id}/begin` | — | `{begin_at}`; idempotent | session not found, owned by another user, or older than 10 min |
+| `POST /sprints/{id}/next-batch` | — | next batch; indexes are server-assigned and sequential | not begun; more than 10 batches; wrong owner |
+| `POST /sprints/{id}/submit` | `{words: [{word_id, typed_answer, reaction_ms, deleted_units, is_skipped}], input_method}` | `{net_score, solved_units, deleted_units, accuracy, skips, words_solved, mismatches, units_per_sec}`; a repeat returns the stored result | wrong owner, outside the window, unissued word, time budget exceeded |
+
+**Backend:** `sprint_sessions` and `sprint_runs` as in proposal §9.2 (JSONB `word_log`), one Alembic migration on top of Stage 3; constants in config (10 min, −2 s / +60 s, 10 batches, 500 ms slack, ceiling flag **off**). Auth uses the Identity user dependencies; Ranked uses `current_verified_user`.
+
+**Frontend:** the Stage 2 loop is reused. The fixture queue becomes an API-backed queue (the buffer rule is `remaining <= 15`), every call goes through the existing API client, the retry states follow proposal §9.3, and the results screen shows the **server's** numbers with a short note if they differ from the local ones.
+
+**Before Stage 4 starts:** the Identity builders agree a named shared user-dependency export (#43), and Stage 3 is `done`.
+
+**Tests (proposed; need approval, #61):** backend — every reject path (wrong owner, replay returns the original, early and late submit, unissued word, blown time budget), mismatch scoring, one open session per user, `/begin` timeout, `/next-batch` order and limit, the unverified-email block at `/start`, parity vectors, half-up rounding; one Playwright happy-path E2E on the cross-site setup the Identity work established.
+
+**Neon:** Stage 4 is not `done` until it runs against real Neon (proposal §9.5).
+
+**Done when:** the Stage 4 question is answered by a real browser sprint matching the server's recomputed score and by the forged-submit tests, on the deployed setup.
+
+## 7. Build Ladder
 
 Exactly one stage is `current`.
 
@@ -102,27 +147,39 @@ Exactly one stage is `current`.
 | --- | --- | --- |
 | 1 | Engine core, client-only (§3) | **current** |
 | 2 | Sprint loop UI, client-only (§4) | next |
-| 3 | Words & balanced batches, backend: Spanish Top-2,000 seed, stable word IDs, stratified batch builder | queued — gated by proposal §14 #20, 21, 22, 28, 40, 48 (proposed defaults awaiting confirmation) |
-| 4 | Sessions & submit: `/start`, `/begin`, `/next-batch`, `/submit` + proposal §8.1 checks | queued — needs the shared `current_user` export agreed with Identity |
-| 5 | Leaderboard: Ranked `60s Standard` (Text), best run per user, input-method filter, soft email gate | queued — needs #27, 34, 35, 36 |
-| 6 | Japanese: stateful engine, Romaji / JIS toggle, kana grading | queued |
+| 3 | Words & balanced batches, backend (§5) | queued — specified; may run in parallel with 1–2 |
+| 4 | Sessions & submit (§6) | queued — specified; needs Stage 3 and the shared user export |
+| 5 | Leaderboard: Ranked `60s Standard` (Text), best run per user, input-method filter, soft email gate, ceiling enforced | queued — needs #27, 34, 35 |
+| 6 | Japanese | queued |
 | 7 | OS-keyboard path and per-run `input_method` | queued |
 | 8 | Image modality | queued |
 | 9 | Audio modality | queued |
 | 10 | Zen + Gauntlet | queued |
-| 11 | Unranked customizer (length filter, `120s`) | queued |
+| 11 | Unranked customizer, Script Drill | queued |
 | 12 | More languages as data | queued |
 
-Per-stage questions for 3–12 are listed in [proposal §14](../Proposal/reflex_arena.md#14-decision-register) and are answered when a stage becomes `next`.
+Open questions per stage are in [proposal §10.3](../Proposal/reflex_arena.md#103-open); each is answered when its stage becomes `next`.
 
-## 6. Dependencies on Identity & Auth
+## 8. Timeline
 
-Stages 1–3 have none. From the Identity ladder as it stands: Stages 1 and 3–6 are marked done (including `GET /users/me`), a `fastapi_users.current_user(active=True)` dependency and `current_verified_user` exist in `identity/routes.py`, and the hybrid cookie / Bearer transport handles Safari — the Arena calls the API only through the existing client. Its Stage 2 row (cross-site proof on the deployed split) is still marked `current`. Before Arena **Stage 4**: agree a named shared dependency export with the Identity builders. Before **Stage 5**: the display-name field and the email provider.
+Rough sizes in focused working days, **guesses with no velocity data** (the V1-wide plan deliberately does not estimate). Replace them with actuals once Stages 1–2 ship.
 
-## 7. Assumed Defaults to Confirm
+| Stage | Days | Depends on |
+|---|---|---|
+| 1 | 2–3 | — |
+| 2 | 3–4 | Stage 1 |
+| 3 | 4–6 | only `effort-vectors.json` from Stage 1; Track A schema confirmation |
+| 4 | 5–7 | Stages 2 and 3; shared user export; real Neon |
+| 5 | 4–6 | Stage 4; display-name decision |
 
-These were set to keep Stages 1–2 unblocked and are not yet explicitly approved: deleting an accented character costs its 2 units; `Esc` quits without a result; losing focus shows an overlay instead of voiding; the keyboard defaults to Beginner mode; fixtures are served in shuffled order.
+Stages 6 and later are sized when each becomes `next`. Sequential total ≈ 18–26 days; with Stage 3 run in parallel the critical path is Stage 1 → 2 → 4 → 5 (≈ 14–20 days, bounded by whichever of Stages 2 and 3 finishes later). Converting to dates needs the demo date and weekly hours.
 
-## 8. Baseline (Axiom 6)
+## 9. Relation to Other Docs
 
-Verified 2026-12-11 on `main` (`5ee6624`): backend 89 passed against a real local Postgres 16 (not Neon); frontend 124 passed across 17 files; the Playwright cross-site E2E was not run. Stage 1 adds only new files, so any later failure is attributable. Re-run before starting each stage.
+- **V1-wide plan** ([`../Proposal/implementation_proposal.md`](../Proposal/implementation_proposal.md) §7): Arena Stage 3 is its stage 1, Arena Stages 4–5 are its stage 5, and its stage 9 is Arena Stage 5 plus Track C — mapping in [proposal §14](../Proposal/reflex_arena.md#14-build-stages).
+- **Identity & Auth:** shipped; decisions in [`../Foundational/design-notes.md`](../Foundational/design-notes.md#identity--auth-v1-emailpassword-sessions-verification-reset-account-lifecycle); remaining work in [`out-of-scope-for-v1/`](out-of-scope-for-v1/README.md). Stages 1–3 have no dependency on it; Stage 4 needs `current_verified_user`, `GET /users/me` and the existing API client, plus the shared export (#43).
+- **Track A:** the cross-track positions are in [proposal §15](../Proposal/reflex_arena.md#15-track-a-interlocks); they need both owners' sign-off.
+
+## 10. Baseline (Axiom 6)
+
+Verified 2026-12-11 on `main` (`5ee6624`): backend 89 passed against a real local Postgres 16 (not Neon); frontend 124 passed across 17 files; the Playwright cross-site E2E was not run. Commits since are documentation-only. Re-run before starting each stage.

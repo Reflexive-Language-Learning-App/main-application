@@ -39,7 +39,7 @@ Source-code/Tests/Frontend/arena-*.spec.ts     (flat, like the existing specs)
 ```
 
 ### 3.1 Spanish layout data
-`KeyA`–`KeyZ` → `a`–`z`; `Semicolon` → `ñ`; `Quote` → acute dead key; `Shift`+`Quote` → diaeresis dead key; `Backspace` deletes; `Tab` and `Esc` belong to Stage 2; `IntlBackslash`, digits and other punctuation are ignored. Output is lowercased. [Proposal §12.2](../Proposal/reflex_arena.md#12-input-methods--keyboard) is the source of truth.
+`KeyA`–`KeyZ` → `a`–`z`; `Semicolon` → `ñ`; `Quote` → acute dead key; `Shift`+`Quote` → diaeresis dead key; `Backspace` deletes; `Tab` and `Esc` belong to Stage 2; `IntlBackslash`, digits and other punctuation are ignored. Output is lowercased. [Proposal §12.2](../Proposal/reflex_arena.md#10-input-methods--keyboard) is the source of truth.
 
 ### 3.2 Dead-key rules
 | Situation | Result |
@@ -100,7 +100,7 @@ Constants (3 s, 250 ms, 1.5 s, 2 s banner, durations) live in one config object.
 
 ## 5. Stage 3 — Words & Balanced Batches (backend, no endpoints)
 
-All decisions are settled in proposal §10 (#20, 21, 22, 28, 40, 48, 49).
+All decisions are settled in proposal §14 (#20, 21, 22, 28, 40, 48, 49).
 
 **Deliverables** (proposed locations; follow the backend README's layout): `vocabulary` in the shared `Content` module, the pool tables and the batch builder in `reflex_arena`, an idempotent seed script, a Python `effort_units`, and the simulation. **No public endpoints** — Stage 4 exposes them.
 
@@ -118,7 +118,7 @@ All decisions are settled in proposal §10 (#20, 21, 22, 28, 40, 48, 49).
 
 ## 6. Stage 4 — Sessions & Submit
 
-Rules are in [proposal §9](../Proposal/reflex_arena.md#9-wire-contract--layered-anti-cheat-resolves-decisions-1--2); this section holds only what is needed to build.
+Rules are in [proposal §8](../Proposal/reflex_arena.md#8-wire-contract--layered-anti-cheat-resolves-decisions-1--2); this section holds only what is needed to build.
 
 | Call | Request | Success | Errors (`{detail: CODE}`) |
 |---|---|---|---|
@@ -127,15 +127,15 @@ Rules are in [proposal §9](../Proposal/reflex_arena.md#9-wire-contract--layered
 | `POST /sprints/{id}/next-batch` | — | next batch; indexes are server-assigned and sequential | not begun; more than 10 batches; wrong owner |
 | `POST /sprints/{id}/submit` | `{words: [{word_id, typed_answer, reaction_ms, deleted_units, is_skipped}], input_method}` | `{net_score, solved_units, deleted_units, accuracy, skips, words_solved, mismatches, units_per_sec}`; a repeat returns the stored result | wrong owner, outside the window, unissued word, time budget exceeded |
 
-**Backend:** `sprint_sessions` and `sprint_runs` as in proposal §9.2 (JSONB `word_log`), one Alembic migration on top of Stage 3; constants in config (10 min, −2 s / +60 s, 10 batches, 500 ms slack, ceiling flag **off**). Auth uses the Identity user dependencies; Ranked uses `current_verified_user`.
+**Backend:** `sprint_sessions` and `sprint_runs` as in proposal §8.2 (JSONB `word_log`), one Alembic migration on top of Stage 3; constants in config (10 min, −2 s / +60 s, 10 batches, 500 ms slack, ceiling flag **off**). Auth uses the Identity user dependencies; Ranked uses `current_verified_user`.
 
-**Frontend:** the Stage 2 loop is reused. The fixture queue becomes an API-backed queue (the buffer rule is `remaining <= 15`), every call goes through the existing API client, the retry states follow proposal §9.3, and the results screen shows the **server's** numbers with a short note if they differ from the local ones.
+**Frontend:** the Stage 2 loop is reused. The fixture queue becomes an API-backed queue (the buffer rule is `remaining <= 15`), every call goes through the existing API client, the retry states follow proposal §8.3, and the results screen shows the **server's** numbers with a short note if they differ from the local ones.
 
 **Before Stage 4 starts:** the Identity builders agree a named shared user-dependency export (#43), and Stage 3 is `done`.
 
 **Tests (proposed; need approval, #61):** backend — every reject path (wrong owner, replay returns the original, early and late submit, unissued word, blown time budget), mismatch scoring, one open session per user, `/begin` timeout, `/next-batch` order and limit, the unverified-email block at `/start`, parity vectors, half-up rounding; one Playwright happy-path E2E on the cross-site setup the Identity work established.
 
-**Neon:** Stage 4 is not `done` until it runs against real Neon (proposal §9.5).
+**Neon:** Stage 4 is not `done` until it runs against real Neon (proposal §8.5).
 
 **Done when:** the Stage 4 question is answered by a real browser sprint matching the server's recomputed score and by the forged-submit tests, on the deployed setup.
 
@@ -158,7 +158,7 @@ Exactly one stage is `current`.
 | 11 | Unranked customizer, Script Drill | queued |
 | 12 | More languages as data | queued |
 
-Open questions per stage are in [proposal §10.3](../Proposal/reflex_arena.md#103-open); each is answered when its stage becomes `next`.
+Open questions per stage are in [proposal §14.3](../Proposal/reflex_arena.md#143-open); each is answered when its stage becomes `next`.
 
 ## 8. Timeline
 
@@ -176,7 +176,7 @@ Stages 6 and later are sized when each becomes `next`. Sequential total ≈ 18�
 
 ## 9. Relation to Other Docs
 
-- **V1-wide plan** ([`../Proposal/implementation_proposal.md`](../Proposal/implementation_proposal.md) §7): Arena Stage 3 is its stage 1, Arena Stages 4–5 are its stage 5, and its stage 9 is Arena Stage 5 plus Track C — mapping in [proposal §14](../Proposal/reflex_arena.md#14-build-stages).
+- **V1-wide plan** ([`../Proposal/implementation_proposal.md`](../Proposal/implementation_proposal.md) §7): Arena Stage 3 is its stage 1, Arena Stages 4–5 are its stage 5, and its stage 9 is Arena Stage 5 plus Track C — mapping in [proposal §12](../Proposal/reflex_arena.md#12-build-stages).
 - **Identity & Auth:** shipped; decisions in [`../Foundational/design-notes.md`](../Foundational/design-notes.md#identity--auth-v1-emailpassword-sessions-verification-reset-account-lifecycle); remaining work in [`out-of-scope-for-v1/`](out-of-scope-for-v1/README.md). Stages 1–3 have no dependency on it; Stage 4 needs `current_verified_user`, `GET /users/me` and the existing API client, plus the shared export (#43).
 - **Track A:** the cross-track positions are in [proposal §15](../Proposal/reflex_arena.md#15-track-a-interlocks); they need both owners' sign-off.
 

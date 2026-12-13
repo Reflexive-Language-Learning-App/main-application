@@ -11,17 +11,17 @@ These are open questions whose answers are expensive to change once code exists 
 ## Priority 1 — gates the API shape; wrong now means a rebuild later
 
 ### 1. What crosses the wire for scoring
-> **Status:** Proposed / Resolved in [`reflex_arena.md`](reflex_arena.md#9-wire-contract--layered-anti-cheat-resolves-decisions-1--2)
+> **Status:** Proposed / Resolved in [`reflex_arena.md`](reflex_arena.md#8-wire-contract--layered-anti-cheat-resolves-decisions-1--2)
 
 `ReflexArena` adopts **local 0ms auto-advance** paired with a **single end-of-sprint event-log submission (`POST /sprints/{session_id}/submit`)** containing per-word `{word_id, typed_answer, reaction_ms, deleted_units, is_skipped}` records and inter-keystroke interval stats. The server independently verifies every answer against the issued session batches and recomputes `Net Score`, `Typing Accuracy %`, and `is_struggling` flags. This avoids per-keystroke network lag and free-tier WebSocket drops while staying extensible to post-V1 keystroke heatmaps without a contract rewrite.
 
 ### 2. Anti-cheat / authoritative time source
-> **Status:** Proposed / Resolved in [`reflex_arena.md`](reflex_arena.md#9-wire-contract--layered-anti-cheat-resolves-decisions-1--2)
+> **Status:** Proposed / Resolved in [`reflex_arena.md`](reflex_arena.md#8-wire-contract--layered-anti-cheat-resolves-decisions-1--2)
 
 Authoritative sprint duration is enforced via a server-side `sprint_session` row (`started_at = NOW()`, `expires_at = NOW() + duration + 2.5s` network grace window, plus `sum(reaction_ms) <= duration + 500ms`), keeping the backend stateless across multiple instances. Combined with single-use session idempotency, batch-bound `word_id` verification, realistic unit-speed ceilings (replacing the loose `score × 250ms` heuristic), and inter-keystroke cadence variance checks.
 
 ### 3. Render cold-start vs. the reflex-timing core loop
-> **Status:** Resolved for V1 demos in [`reflex_arena.md`](reflex_arena.md#10-decision-register): the server is warmed manually before a demo; a keep-alive pinger and Neon tuning are deferred.
+> **Status:** Resolved for V1 demos in [`reflex_arena.md`](reflex_arena.md#14-decision-register): the server is warmed manually before a demo; a keep-alive pinger and Neon tuning are deferred.
 Render's free tier spins down after ~15 min idle and takes 30–50+ seconds to wake. For most apps that's an annoyance; for an app whose core loop is "open it, sprint immediately," a cold first request directly undercuts the product's own value proposition.
 - Needs a decision now: accept it for V1 demo-only use, pay for a non-sleeping tier, or add a keep-alive ping (which itself eats into the $0 story).
 - Doesn't get fixed later without either a cost decision or a UX decision (loading-state design) — it's a product decision, not a config tweak.
@@ -76,7 +76,7 @@ Nothing in the stack addresses error tracking, request tracing, or job-failure a
 | iOS PWA constraints | Web Push only on iOS 16.4+, with background execution and storage-eviction caveats under ITP. | Native/Capacitor shell sidesteps platform-specific carve-outs. |
 
 **Counterweights:**
-- Current V1 scoring and server-side anti-cheat tolerance (`reflex_arena.md` §9) work cleanly on JS — the timing precision risk concentrates in roadmapped features (per-key latency heatmaps), not V1.
+- Current V1 scoring and server-side anti-cheat tolerance (`reflex_arena.md` §8) work cleanly on JS — the timing precision risk concentrates in roadmapped features (per-key latency heatmaps), not V1.
 - A full native rewrite forfeits the $0/month hosting story and Vue's hiring/iteration-speed advantage — a real cost against Axiom 4 and Axiom 6, especially pre-implementation.
 - Capacitor-wrapping the existing Vite SPA (already the stated Phase-2 path) buys native shell + push + background execution without a rewrite — but does **not** fix the `event.code`-on-mobile gap, since it's still a WebView running web input APIs.
 - Flutter's `HardwareKeyboard`/`KeyEvent.physicalKey` is a legitimate direct comparison point if scancode-level input is the actual requirement.

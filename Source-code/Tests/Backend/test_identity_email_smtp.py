@@ -14,6 +14,7 @@ cycle `test_identity_stage4.py`/`test_identity_stage5.py` cover — those
 two are left exactly as they were.
 """
 
+import email as stdlib_email
 import logging
 import ssl
 import subprocess
@@ -97,6 +98,7 @@ def fake_smtp_server(tmp_path, monkeypatch):
             smtp_user="test@example.com",
             smtp_pass="irrelevant-fake-server-accepts-anything",
             email_from="no-reply@example.com",
+            frontend_url="https://app.example.com",
         ),
     )
 
@@ -134,6 +136,20 @@ def unreachable_smtp(monkeypatch):
     )
 
 
+def _decoded_bodies(raw_mime: str) -> tuple[str | None, dict[str, str]]:
+    """Parse a captured MIME message into `(subject, {content_type: decoded_body})`."""
+    msg = stdlib_email.message_from_string(raw_mime)
+    bodies: dict[str, str] = {}
+    for part in msg.walk():
+        if part.is_multipart():
+            continue
+        payload = part.get_payload(decode=True)
+        if payload is not None:
+            charset = part.get_content_charset() or "utf-8"
+            bodies[part.get_content_type()] = payload.decode(charset)
+    return msg["Subject"], bodies
+
+
 async def test_verification_email_sent_via_smtp_when_configured(fake_smtp_server) -> None:
     await email_mod.deliver_verification_email(
         "someone@example.com", "fake-jwt-token-123"
@@ -141,10 +157,13 @@ async def test_verification_email_sent_via_smtp_when_configured(fake_smtp_server
 
     assert fake_smtp_server.messages, "fake SMTP server received nothing"
     mail_from, rcpt_tos, content = fake_smtp_server.messages[0]
+    subject, bodies = _decoded_bodies(content)
     assert mail_from == "no-reply@example.com"
     assert rcpt_tos == ["someone@example.com"]
-    assert "fake-jwt-token-123" in content
-    assert "Verify your email" in content
+    assert subject == "Verify your email"
+    assert "https://app.example.com/auth/verify-email?token=fake-jwt-token-123" in bodies["text/plain"]
+    assert "https://app.example.com/auth/verify-email?token=fake-jwt-token-123" in bodies["text/html"]
+    assert "Click here to verify your email" in bodies["text/html"]
 
 
 async def test_password_reset_email_sent_via_smtp_when_configured(fake_smtp_server) -> None:
@@ -154,10 +173,13 @@ async def test_password_reset_email_sent_via_smtp_when_configured(fake_smtp_serv
 
     assert fake_smtp_server.messages, "fake SMTP server received nothing"
     mail_from, rcpt_tos, content = fake_smtp_server.messages[0]
+    subject, bodies = _decoded_bodies(content)
     assert mail_from == "no-reply@example.com"
     assert rcpt_tos == ["someone@example.com"]
-    assert "fake-reset-token-456" in content
-    assert "Reset your password" in content
+    assert subject == "Reset your password"
+    assert "https://app.example.com/auth/reset-password?token=fake-reset-token-456" in bodies["text/plain"]
+    assert "https://app.example.com/auth/reset-password?token=fake-reset-token-456" in bodies["text/html"]
+    assert "Click here to reset your password" in bodies["text/html"]
 
 
 async def test_verification_email_falls_back_to_log_on_smtp_failure(

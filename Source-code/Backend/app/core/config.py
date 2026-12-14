@@ -16,6 +16,11 @@ class Settings(BaseSettings):
     app_name: str = "Reflexive Language Learning App"
     environment: str = "development"
 
+    # Base URL of the frontend SPA (no trailing slash). Used by
+    # `identity/email.py` to build clickable verification and password-reset
+    # links (`/auth/verify-email?token=...`, `/auth/reset-password?token=...`).
+    frontend_url: str = "http://localhost:5173"
+
     # Neon (Postgres) — pooled endpoint for the async SQLAlchemy engine.
     # See Documentation/Proposal/pre_implementation_decisions.md §5.
     database_url: str = "postgresql+asyncpg://postgres:postgres@localhost:5433/reflexive"

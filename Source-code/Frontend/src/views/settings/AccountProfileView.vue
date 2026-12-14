@@ -10,9 +10,10 @@
  * three get `StubToggle`/a disabled-looking field rather than a form
  * that would submit to nowhere.
  */
-import { ref } from "vue";
+import { onMounted, ref } from "vue";
 
 import { ApiError } from "@/lib/api/client";
+import { getMe, requestVerifyEmail } from "@/lib/api/identity";
 import { useAuthStore } from "@/store/auth";
 
 import SettingsCard from "@/components/settings/SettingsCard.vue";
@@ -20,12 +21,41 @@ import StubToggle from "@/components/settings/StubToggle.vue";
 
 const auth = useAuthStore();
 
+const isVerified = ref<boolean | null>(null);
+const resendBusy = ref(false);
+const resendMessage = ref<string | null>(null);
+const resendError = ref<string | null>(null);
+
 const editingEmail = ref(false);
 const newEmail = ref("");
 const currentPassword = ref("");
 const busy = ref(false);
 const error = ref<string | null>(null);
 const success = ref<string | null>(null);
+
+onMounted(async () => {
+  try {
+    const me = await getMe();
+    isVerified.value = me.is_verified;
+  } catch {
+    // Non-fatal: email still shows from `auth.email`; badge simply stays hidden.
+  }
+});
+
+async function handleResendVerification() {
+  if (!auth.email) return;
+  resendBusy.value = true;
+  resendMessage.value = null;
+  resendError.value = null;
+  try {
+    await requestVerifyEmail(auth.email);
+    resendMessage.value = "Verification link sent. Check your inbox.";
+  } catch {
+    resendError.value = "Couldn't send the verification email. Please try again.";
+  } finally {
+    resendBusy.value = false;
+  }
+}
 
 function startEdit() {
   newEmail.value = auth.email ?? "";
@@ -40,6 +70,8 @@ async function submitEmailChange() {
   error.value = null;
   try {
     await auth.changeEmail(newEmail.value, currentPassword.value);
+    isVerified.value = false;
+    resendMessage.value = null;
     success.value = "Email changed. A verification link has been sent to the new address.";
     editingEmail.value = false;
   } catch (err) {
@@ -60,7 +92,34 @@ async function submitEmailChange() {
   <SettingsCard title="Account & Profile">
     <div>
       <dt class="font-medium text-ink">Email</dt>
-      <dd class="mt-1 text-muted">{{ auth.email }}</dd>
+      <dd class="mt-1 flex flex-wrap items-center gap-2 text-muted">
+        <span>{{ auth.email }}</span>
+        <span
+          v-if="isVerified === true"
+          class="rounded-full bg-success/15 px-2 py-0.5 text-xs font-medium text-success"
+        >
+          Verified
+        </span>
+        <span
+          v-else-if="isVerified === false"
+          class="rounded-full bg-danger/15 px-2 py-0.5 text-xs font-medium text-danger"
+        >
+          Unverified
+        </span>
+      </dd>
+
+      <div v-if="isVerified === false && !editingEmail" class="mt-2">
+        <button
+          type="button"
+          :disabled="resendBusy"
+          class="rounded-md border border-accent px-3 py-1.5 text-sm font-medium text-accent hover:bg-accent hover:text-white disabled:opacity-60"
+          @click="handleResendVerification"
+        >
+          {{ resendBusy ? "Sending…" : "Resend verification email" }}
+        </button>
+        <p v-if="resendMessage" role="status" class="mt-2 text-success">{{ resendMessage }}</p>
+        <p v-if="resendError" role="alert" class="mt-2 text-danger">{{ resendError }}</p>
+      </div>
 
       <form v-if="editingEmail" class="mt-3 max-w-sm space-y-2" @submit.prevent="submitEmailChange">
         <label class="block">

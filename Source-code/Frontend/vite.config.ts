@@ -51,7 +51,7 @@ export default defineConfig({
   },
   test: {
     // Specs are kept under Source-code/Tests/Frontend, not next to the code.
-    include: [here("../Tests/Frontend/**/*.{test,spec}.ts")],
+    include: [here("../Tests/Frontend/**/*.{test,spec}.ts").replaceAll("\\", "/")],
     // @vue/test-utils mount() needs a DOM.
     environment: "jsdom",
   },

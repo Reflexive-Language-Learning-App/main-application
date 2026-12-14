@@ -180,7 +180,14 @@ export async function confirmPasswordReset(token: string, password: string): Pro
   });
 }
 
-// --- Not live yet (Stage 4, "queued") ---
+// --- Stage 4 (live): email verification -----------------------------------
+
+export async function requestVerifyEmail(email: string): Promise<void> {
+  await apiRequest("/api/identity/verify-email/send", {
+    method: "POST",
+    body: JSON.stringify({ email }),
+  });
+}
 
 export async function confirmVerifyEmail(token: string): Promise<void> {
   await apiRequest("/api/identity/verify-email/confirm", {

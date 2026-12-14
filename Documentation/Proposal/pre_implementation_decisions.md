@@ -21,6 +21,7 @@ These are open questions whose answers are expensive to change once code exists 
 Authoritative sprint duration is enforced via a server-side `sprint_session` row (`started_at = NOW()`, `expires_at = NOW() + duration + 2.5s` network grace window, plus `sum(reaction_ms) <= duration + 500ms`), keeping the backend stateless across multiple instances. Combined with single-use session idempotency, batch-bound `word_id` verification, realistic unit-speed ceilings (replacing the loose `score × 250ms` heuristic), and inter-keystroke cadence variance checks.
 
 ### 3. Render cold-start vs. the reflex-timing core loop
+> **Status:** Resolved for V1 demos in [`reflex_arena.md`](reflex_arena.md#14-decision-register): the server is warmed manually before a demo; a keep-alive pinger and Neon tuning are deferred.
 Render's free tier spins down after ~15 min idle and takes 30–50+ seconds to wake. For most apps that's an annoyance; for an app whose core loop is "open it, sprint immediately," a cold first request directly undercuts the product's own value proposition.
 - Needs a decision now: accept it for V1 demo-only use, pay for a non-sleeping tier, or add a keep-alive ping (which itself eats into the $0 story).
 - Doesn't get fixed later without either a cost decision or a UX decision (loading-state design) — it's a product decision, not a config tweak.

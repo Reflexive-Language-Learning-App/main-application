@@ -1,0 +1,147 @@
+{
+  "isCorrect": [
+    {
+      "typed": "Café",
+      "accepted": [
+        "café"
+      ],
+      "expected": true
+    },
+    {
+      "typed": "cafe",
+      "accepted": [
+        "café"
+      ],
+      "expected": false
+    },
+    {
+      "typed": "CAFÉ",
+      "accepted": [
+        "café"
+      ],
+      "expected": true
+    },
+    {
+      "typed": "café",
+      "accepted": [
+        "café"
+      ],
+      "expected": true
+    },
+    {
+      "typed": "anos",
+      "accepted": [
+        "años"
+      ],
+      "expected": false
+    },
+    {
+      "typed": "año",
+      "accepted": [
+        "año"
+      ],
+      "expected": true
+    },
+    {
+      "typed": "ANO",
+      "accepted": [
+        "año"
+      ],
+      "expected": false
+    },
+    {
+      "typed": "carro",
+      "accepted": [
+        "coche",
+        "carro",
+        "auto"
+      ],
+      "expected": true
+    },
+    {
+      "typed": "auto",
+      "accepted": [
+        "automóvil",
+        "auto"
+      ],
+      "expected": true
+    },
+    {
+      "typed": "automóvil",
+      "accepted": [
+        "automóvil",
+        "auto"
+      ],
+      "expected": true
+    },
+    {
+      "typed": "camion",
+      "accepted": [
+        "camión"
+      ],
+      "expected": false
+    },
+    {
+      "typed": "pinguino",
+      "accepted": [
+        "pingüino"
+      ],
+      "expected": false
+    },
+    {
+      "typed": "PINGÜINO",
+      "accepted": [
+        "pingüino"
+      ],
+      "expected": true
+    },
+    {
+      "typed": "",
+      "accepted": [
+        "a"
+      ],
+      "expected": false
+    },
+    {
+      "typed": "a",
+      "accepted": [],
+      "expected": false
+    },
+    {
+      "typed": "cas",
+      "accepted": [
+        "casa"
+      ],
+      "expected": false
+    },
+    {
+      "typed": "casas",
+      "accepted": [
+        "casa"
+      ],
+      "expected": false
+    }
+  ],
+  "normalizeAnswer": [
+    {
+      "input": "Café",
+      "output": "café"
+    },
+    {
+      "input": "café",
+      "output": "café"
+    },
+    {
+      "input": "ÑANDÚ",
+      "output": "ñandú"
+    },
+    {
+      "input": "pingüino",
+      "output": "pingüino"
+    },
+    {
+      "input": "",
+      "output": ""
+    }
+  ]
+}

@@ -1,0 +1,302 @@
+[
+  {
+    "typed": "casa",
+    "units": 4,
+    "graphemes": 4
+  },
+  {
+    "typed": "año",
+    "units": 3,
+    "graphemes": 3
+  },
+  {
+    "typed": "café",
+    "units": 5,
+    "graphemes": 4
+  },
+  {
+    "typed": "pingüino",
+    "units": 9,
+    "graphemes": 8
+  },
+  {
+    "typed": "camión",
+    "units": 7,
+    "graphemes": 6
+  },
+  {
+    "typed": "árbol",
+    "units": 6,
+    "graphemes": 5
+  },
+  {
+    "typed": "mañana",
+    "units": 6,
+    "graphemes": 6
+  },
+  {
+    "typed": "vergüenza",
+    "units": 10,
+    "graphemes": 9
+  },
+  {
+    "typed": "lápiz",
+    "units": 6,
+    "graphemes": 5
+  },
+  {
+    "typed": "murciélago",
+    "units": 11,
+    "graphemes": 10
+  },
+  {
+    "typed": "teléfono",
+    "units": 9,
+    "graphemes": 8
+  },
+  {
+    "typed": "inglés",
+    "units": 7,
+    "graphemes": 6
+  },
+  {
+    "typed": "también",
+    "units": 8,
+    "graphemes": 7
+  },
+  {
+    "typed": "música",
+    "units": 7,
+    "graphemes": 6
+  },
+  {
+    "typed": "adiós",
+    "units": 6,
+    "graphemes": 5
+  },
+  {
+    "typed": "niño",
+    "units": 4,
+    "graphemes": 4
+  },
+  {
+    "typed": "señor",
+    "units": 5,
+    "graphemes": 5
+  },
+  {
+    "typed": "ñu",
+    "units": 2,
+    "graphemes": 2
+  },
+  {
+    "typed": "",
+    "units": 0,
+    "graphemes": 0
+  },
+  {
+    "typed": "CAFÉ",
+    "units": 5,
+    "graphemes": 4
+  },
+  {
+    "typed": "café",
+    "units": 5,
+    "graphemes": 4
+  },
+  {
+    "typed": "pingüino",
+    "units": 9,
+    "graphemes": 8
+  },
+  {
+    "typed": "á",
+    "units": 2,
+    "graphemes": 1
+  },
+  {
+    "typed": "ü",
+    "units": 2,
+    "graphemes": 1
+  },
+  {
+    "typed": "aeiou",
+    "units": 5,
+    "graphemes": 5
+  },
+  {
+    "typed": "áéíóú",
+    "units": 10,
+    "graphemes": 5
+  },
+  {
+    "typed": "Ñandú",
+    "units": 6,
+    "graphemes": 5
+  },
+  {
+    "typed": "agua",
+    "units": 4,
+    "graphemes": 4
+  },
+  {
+    "typed": "sol",
+    "units": 3,
+    "graphemes": 3
+  },
+  {
+    "typed": "mar",
+    "units": 3,
+    "graphemes": 3
+  },
+  {
+    "typed": "pan",
+    "units": 3,
+    "graphemes": 3
+  },
+  {
+    "typed": "perro",
+    "units": 5,
+    "graphemes": 5
+  },
+  {
+    "typed": "grande",
+    "units": 6,
+    "graphemes": 6
+  },
+  {
+    "typed": "comer",
+    "units": 5,
+    "graphemes": 5
+  },
+  {
+    "typed": "hablar",
+    "units": 6,
+    "graphemes": 6
+  },
+  {
+    "typed": "libro",
+    "units": 5,
+    "graphemes": 5
+  },
+  {
+    "typed": "ciudad",
+    "units": 6,
+    "graphemes": 6
+  },
+  {
+    "typed": "amigo",
+    "units": 5,
+    "graphemes": 5
+  },
+  {
+    "typed": "ventana",
+    "units": 7,
+    "graphemes": 7
+  },
+  {
+    "typed": "restaurante",
+    "units": 11,
+    "graphemes": 11
+  },
+  {
+    "typed": "mariposa",
+    "units": 8,
+    "graphemes": 8
+  },
+  {
+    "typed": "universidad",
+    "units": 11,
+    "graphemes": 11
+  },
+  {
+    "typed": "elefante",
+    "units": 8,
+    "graphemes": 8
+  },
+  {
+    "typed": "refrigerador",
+    "units": 12,
+    "graphemes": 12
+  },
+  {
+    "typed": "computadora",
+    "units": 11,
+    "graphemes": 11
+  },
+  {
+    "typed": "montaña",
+    "units": 7,
+    "graphemes": 7
+  },
+  {
+    "typed": "pequeño",
+    "units": 7,
+    "graphemes": 7
+  },
+  {
+    "typed": "sueño",
+    "units": 5,
+    "graphemes": 5
+  },
+  {
+    "typed": "otoño",
+    "units": 5,
+    "graphemes": 5
+  },
+  {
+    "typed": "piña",
+    "units": 4,
+    "graphemes": 4
+  },
+  {
+    "typed": "banco",
+    "units": 5,
+    "graphemes": 5
+  },
+  {
+    "typed": "lección",
+    "units": 8,
+    "graphemes": 7
+  },
+  {
+    "typed": "fácil",
+    "units": 6,
+    "graphemes": 5
+  },
+  {
+    "typed": "difícil",
+    "units": 8,
+    "graphemes": 7
+  },
+  {
+    "typed": "aeropuerto",
+    "units": 10,
+    "graphemes": 10
+  },
+  {
+    "typed": "cigüeña",
+    "units": 8,
+    "graphemes": 7
+  },
+  {
+    "typed": "ambigüedad",
+    "units": 11,
+    "graphemes": 10
+  },
+  {
+    "typed": "coche",
+    "units": 5,
+    "graphemes": 5
+  },
+  {
+    "typed": "automóvil",
+    "units": 10,
+    "graphemes": 9
+  },
+  {
+    "typed": "vivir",
+    "units": 5,
+    "graphemes": 5
+  }
+]

@@ -1,0 +1,1911 @@
+[
+  {
+    "name": "accent pending is exposed (acute)",
+    "keys": [
+      {
+        "code": "Quote"
+      }
+    ],
+    "expected": {
+      "buffer": "",
+      "pendingAccent": "acute",
+      "deletedUnits": 0
+    }
+  },
+  {
+    "name": "accent pending is exposed (diaeresis)",
+    "keys": [
+      {
+        "code": "Quote",
+        "shift": true
+      }
+    ],
+    "expected": {
+      "buffer": "",
+      "pendingAccent": "diaeresis",
+      "deletedUnits": 0
+    }
+  },
+  {
+    "name": "acute + each vowel",
+    "keys": [
+      {
+        "code": "Quote"
+      },
+      {
+        "code": "KeyA"
+      },
+      {
+        "code": "Quote"
+      },
+      {
+        "code": "KeyE"
+      },
+      {
+        "code": "Quote"
+      },
+      {
+        "code": "KeyI"
+      },
+      {
+        "code": "Quote"
+      },
+      {
+        "code": "KeyO"
+      },
+      {
+        "code": "Quote"
+      },
+      {
+        "code": "KeyU"
+      }
+    ],
+    "expected": {
+      "buffer": "áéíóú",
+      "pendingAccent": null,
+      "deletedUnits": 0
+    }
+  },
+  {
+    "name": "diaeresis + u",
+    "keys": [
+      {
+        "code": "Quote",
+        "shift": true
+      },
+      {
+        "code": "KeyU"
+      }
+    ],
+    "expected": {
+      "buffer": "ü",
+      "pendingAccent": null,
+      "deletedUnits": 0
+    }
+  },
+  {
+    "name": "diaeresis + non-u is a stray accent",
+    "keys": [
+      {
+        "code": "Quote",
+        "shift": true
+      },
+      {
+        "code": "KeyE"
+      }
+    ],
+    "expected": {
+      "buffer": "e",
+      "pendingAccent": null,
+      "deletedUnits": 1
+    }
+  },
+  {
+    "name": "stray accent before a consonant",
+    "keys": [
+      {
+        "code": "Quote"
+      },
+      {
+        "code": "KeyT"
+      }
+    ],
+    "expected": {
+      "buffer": "t",
+      "pendingAccent": null,
+      "deletedUnits": 1
+    }
+  },
+  {
+    "name": "acute + semicolon: accent dropped, n-tilde typed",
+    "keys": [
+      {
+        "code": "Quote"
+      },
+      {
+        "code": "Semicolon"
+      }
+    ],
+    "expected": {
+      "buffer": "ñ",
+      "pendingAccent": null,
+      "deletedUnits": 1
+    }
+  },
+  {
+    "name": "accent then Backspace cancels (1 unit)",
+    "keys": [
+      {
+        "code": "KeyA"
+      },
+      {
+        "code": "Quote"
+      },
+      {
+        "code": "Backspace"
+      }
+    ],
+    "expected": {
+      "buffer": "a",
+      "pendingAccent": null,
+      "deletedUnits": 1
+    }
+  },
+  {
+    "name": "repeating the accent key cancels",
+    "keys": [
+      {
+        "code": "Quote"
+      },
+      {
+        "code": "Quote"
+      }
+    ],
+    "expected": {
+      "buffer": "",
+      "pendingAccent": null,
+      "deletedUnits": 1
+    }
+  },
+  {
+    "name": "acute then shifted accent key cancels, starts nothing",
+    "keys": [
+      {
+        "code": "Quote"
+      },
+      {
+        "code": "Quote",
+        "shift": true
+      }
+    ],
+    "expected": {
+      "buffer": "",
+      "pendingAccent": null,
+      "deletedUnits": 1
+    }
+  },
+  {
+    "name": "Backspace removes an accented char (2 units)",
+    "keys": [
+      {
+        "code": "KeyC"
+      },
+      {
+        "code": "KeyA"
+      },
+      {
+        "code": "KeyF"
+      },
+      {
+        "code": "Quote"
+      },
+      {
+        "code": "KeyE"
+      },
+      {
+        "code": "Backspace"
+      }
+    ],
+    "expected": {
+      "buffer": "caf",
+      "pendingAccent": null,
+      "deletedUnits": 2
+    }
+  },
+  {
+    "name": "Backspace removes a plain char (1 unit)",
+    "keys": [
+      {
+        "code": "KeyC"
+      },
+      {
+        "code": "KeyA"
+      },
+      {
+        "code": "Backspace"
+      }
+    ],
+    "expected": {
+      "buffer": "c",
+      "pendingAccent": null,
+      "deletedUnits": 1
+    }
+  },
+  {
+    "name": "Backspace removes n-tilde (1 unit)",
+    "keys": [
+      {
+        "code": "Semicolon"
+      },
+      {
+        "code": "Backspace"
+      }
+    ],
+    "expected": {
+      "buffer": "",
+      "pendingAccent": null,
+      "deletedUnits": 1
+    }
+  },
+  {
+    "name": "Backspace on empty buffer is a no-op",
+    "keys": [
+      {
+        "code": "Backspace"
+      }
+    ],
+    "expected": {
+      "buffer": "",
+      "pendingAccent": null,
+      "deletedUnits": 0
+    }
+  },
+  {
+    "name": "deleted units accumulate",
+    "keys": [
+      {
+        "code": "Quote"
+      },
+      {
+        "code": "KeyT"
+      },
+      {
+        "code": "KeyA"
+      },
+      {
+        "code": "Backspace"
+      },
+      {
+        "code": "Backspace"
+      }
+    ],
+    "expected": {
+      "buffer": "",
+      "pendingAccent": null,
+      "deletedUnits": 3
+    }
+  },
+  {
+    "name": "Shift on a letter still gives lowercase",
+    "keys": [
+      {
+        "code": "KeyA",
+        "shift": true
+      }
+    ],
+    "expected": {
+      "buffer": "a",
+      "pendingAccent": null,
+      "deletedUnits": 0
+    }
+  },
+  {
+    "name": "Shift held on the vowel after an acute",
+    "keys": [
+      {
+        "code": "Quote"
+      },
+      {
+        "code": "KeyE",
+        "shift": true
+      }
+    ],
+    "expected": {
+      "buffer": "é",
+      "pendingAccent": null,
+      "deletedUnits": 0
+    }
+  },
+  {
+    "name": "Shift on semicolon gives n-tilde",
+    "keys": [
+      {
+        "code": "Semicolon",
+        "shift": true
+      }
+    ],
+    "expected": {
+      "buffer": "ñ",
+      "pendingAccent": null,
+      "deletedUnits": 0
+    }
+  },
+  {
+    "name": "digits, space and IntlBackslash are ignored",
+    "keys": [
+      {
+        "code": "Digit1"
+      },
+      {
+        "code": "IntlBackslash"
+      },
+      {
+        "code": "Space"
+      },
+      {
+        "code": "KeyA"
+      }
+    ],
+    "expected": {
+      "buffer": "a",
+      "pendingAccent": null,
+      "deletedUnits": 0
+    }
+  },
+  {
+    "name": "an ignored key does not clear a pending accent",
+    "keys": [
+      {
+        "code": "Quote"
+      },
+      {
+        "code": "Digit1"
+      },
+      {
+        "code": "KeyA"
+      }
+    ],
+    "expected": {
+      "buffer": "á",
+      "pendingAccent": null,
+      "deletedUnits": 0
+    }
+  },
+  {
+    "name": "type cafe with accent",
+    "keys": [
+      {
+        "code": "KeyC"
+      },
+      {
+        "code": "KeyA"
+      },
+      {
+        "code": "KeyF"
+      },
+      {
+        "code": "Quote"
+      },
+      {
+        "code": "KeyE"
+      }
+    ],
+    "expected": {
+      "buffer": "café",
+      "pendingAccent": null,
+      "deletedUnits": 0
+    }
+  },
+  {
+    "name": "type casa",
+    "keys": [
+      {
+        "code": "KeyC"
+      },
+      {
+        "code": "KeyA"
+      },
+      {
+        "code": "KeyS"
+      },
+      {
+        "code": "KeyA"
+      }
+    ],
+    "expected": {
+      "buffer": "casa",
+      "pendingAccent": null,
+      "deletedUnits": 0
+    }
+  },
+  {
+    "name": "type agua",
+    "keys": [
+      {
+        "code": "KeyA"
+      },
+      {
+        "code": "KeyG"
+      },
+      {
+        "code": "KeyU"
+      },
+      {
+        "code": "KeyA"
+      }
+    ],
+    "expected": {
+      "buffer": "agua",
+      "pendingAccent": null,
+      "deletedUnits": 0
+    }
+  },
+  {
+    "name": "type sol",
+    "keys": [
+      {
+        "code": "KeyS"
+      },
+      {
+        "code": "KeyO"
+      },
+      {
+        "code": "KeyL"
+      }
+    ],
+    "expected": {
+      "buffer": "sol",
+      "pendingAccent": null,
+      "deletedUnits": 0
+    }
+  },
+  {
+    "name": "type mar",
+    "keys": [
+      {
+        "code": "KeyM"
+      },
+      {
+        "code": "KeyA"
+      },
+      {
+        "code": "KeyR"
+      }
+    ],
+    "expected": {
+      "buffer": "mar",
+      "pendingAccent": null,
+      "deletedUnits": 0
+    }
+  },
+  {
+    "name": "type pan",
+    "keys": [
+      {
+        "code": "KeyP"
+      },
+      {
+        "code": "KeyA"
+      },
+      {
+        "code": "KeyN"
+      }
+    ],
+    "expected": {
+      "buffer": "pan",
+      "pendingAccent": null,
+      "deletedUnits": 0
+    }
+  },
+  {
+    "name": "type perro",
+    "keys": [
+      {
+        "code": "KeyP"
+      },
+      {
+        "code": "KeyE"
+      },
+      {
+        "code": "KeyR"
+      },
+      {
+        "code": "KeyR"
+      },
+      {
+        "code": "KeyO"
+      }
+    ],
+    "expected": {
+      "buffer": "perro",
+      "pendingAccent": null,
+      "deletedUnits": 0
+    }
+  },
+  {
+    "name": "type grande",
+    "keys": [
+      {
+        "code": "KeyG"
+      },
+      {
+        "code": "KeyR"
+      },
+      {
+        "code": "KeyA"
+      },
+      {
+        "code": "KeyN"
+      },
+      {
+        "code": "KeyD"
+      },
+      {
+        "code": "KeyE"
+      }
+    ],
+    "expected": {
+      "buffer": "grande",
+      "pendingAccent": null,
+      "deletedUnits": 0
+    }
+  },
+  {
+    "name": "type comer",
+    "keys": [
+      {
+        "code": "KeyC"
+      },
+      {
+        "code": "KeyO"
+      },
+      {
+        "code": "KeyM"
+      },
+      {
+        "code": "KeyE"
+      },
+      {
+        "code": "KeyR"
+      }
+    ],
+    "expected": {
+      "buffer": "comer",
+      "pendingAccent": null,
+      "deletedUnits": 0
+    }
+  },
+  {
+    "name": "type hablar",
+    "keys": [
+      {
+        "code": "KeyH"
+      },
+      {
+        "code": "KeyA"
+      },
+      {
+        "code": "KeyB"
+      },
+      {
+        "code": "KeyL"
+      },
+      {
+        "code": "KeyA"
+      },
+      {
+        "code": "KeyR"
+      }
+    ],
+    "expected": {
+      "buffer": "hablar",
+      "pendingAccent": null,
+      "deletedUnits": 0
+    }
+  },
+  {
+    "name": "type libro",
+    "keys": [
+      {
+        "code": "KeyL"
+      },
+      {
+        "code": "KeyI"
+      },
+      {
+        "code": "KeyB"
+      },
+      {
+        "code": "KeyR"
+      },
+      {
+        "code": "KeyO"
+      }
+    ],
+    "expected": {
+      "buffer": "libro",
+      "pendingAccent": null,
+      "deletedUnits": 0
+    }
+  },
+  {
+    "name": "type ciudad",
+    "keys": [
+      {
+        "code": "KeyC"
+      },
+      {
+        "code": "KeyI"
+      },
+      {
+        "code": "KeyU"
+      },
+      {
+        "code": "KeyD"
+      },
+      {
+        "code": "KeyA"
+      },
+      {
+        "code": "KeyD"
+      }
+    ],
+    "expected": {
+      "buffer": "ciudad",
+      "pendingAccent": null,
+      "deletedUnits": 0
+    }
+  },
+  {
+    "name": "type amigo",
+    "keys": [
+      {
+        "code": "KeyA"
+      },
+      {
+        "code": "KeyM"
+      },
+      {
+        "code": "KeyI"
+      },
+      {
+        "code": "KeyG"
+      },
+      {
+        "code": "KeyO"
+      }
+    ],
+    "expected": {
+      "buffer": "amigo",
+      "pendingAccent": null,
+      "deletedUnits": 0
+    }
+  },
+  {
+    "name": "type ventana",
+    "keys": [
+      {
+        "code": "KeyV"
+      },
+      {
+        "code": "KeyE"
+      },
+      {
+        "code": "KeyN"
+      },
+      {
+        "code": "KeyT"
+      },
+      {
+        "code": "KeyA"
+      },
+      {
+        "code": "KeyN"
+      },
+      {
+        "code": "KeyA"
+      }
+    ],
+    "expected": {
+      "buffer": "ventana",
+      "pendingAccent": null,
+      "deletedUnits": 0
+    }
+  },
+  {
+    "name": "type restaurante",
+    "keys": [
+      {
+        "code": "KeyR"
+      },
+      {
+        "code": "KeyE"
+      },
+      {
+        "code": "KeyS"
+      },
+      {
+        "code": "KeyT"
+      },
+      {
+        "code": "KeyA"
+      },
+      {
+        "code": "KeyU"
+      },
+      {
+        "code": "KeyR"
+      },
+      {
+        "code": "KeyA"
+      },
+      {
+        "code": "KeyN"
+      },
+      {
+        "code": "KeyT"
+      },
+      {
+        "code": "KeyE"
+      }
+    ],
+    "expected": {
+      "buffer": "restaurante",
+      "pendingAccent": null,
+      "deletedUnits": 0
+    }
+  },
+  {
+    "name": "type mariposa",
+    "keys": [
+      {
+        "code": "KeyM"
+      },
+      {
+        "code": "KeyA"
+      },
+      {
+        "code": "KeyR"
+      },
+      {
+        "code": "KeyI"
+      },
+      {
+        "code": "KeyP"
+      },
+      {
+        "code": "KeyO"
+      },
+      {
+        "code": "KeyS"
+      },
+      {
+        "code": "KeyA"
+      }
+    ],
+    "expected": {
+      "buffer": "mariposa",
+      "pendingAccent": null,
+      "deletedUnits": 0
+    }
+  },
+  {
+    "name": "type universidad",
+    "keys": [
+      {
+        "code": "KeyU"
+      },
+      {
+        "code": "KeyN"
+      },
+      {
+        "code": "KeyI"
+      },
+      {
+        "code": "KeyV"
+      },
+      {
+        "code": "KeyE"
+      },
+      {
+        "code": "KeyR"
+      },
+      {
+        "code": "KeyS"
+      },
+      {
+        "code": "KeyI"
+      },
+      {
+        "code": "KeyD"
+      },
+      {
+        "code": "KeyA"
+      },
+      {
+        "code": "KeyD"
+      }
+    ],
+    "expected": {
+      "buffer": "universidad",
+      "pendingAccent": null,
+      "deletedUnits": 0
+    }
+  },
+  {
+    "name": "type elefante",
+    "keys": [
+      {
+        "code": "KeyE"
+      },
+      {
+        "code": "KeyL"
+      },
+      {
+        "code": "KeyE"
+      },
+      {
+        "code": "KeyF"
+      },
+      {
+        "code": "KeyA"
+      },
+      {
+        "code": "KeyN"
+      },
+      {
+        "code": "KeyT"
+      },
+      {
+        "code": "KeyE"
+      }
+    ],
+    "expected": {
+      "buffer": "elefante",
+      "pendingAccent": null,
+      "deletedUnits": 0
+    }
+  },
+  {
+    "name": "type refrigerador",
+    "keys": [
+      {
+        "code": "KeyR"
+      },
+      {
+        "code": "KeyE"
+      },
+      {
+        "code": "KeyF"
+      },
+      {
+        "code": "KeyR"
+      },
+      {
+        "code": "KeyI"
+      },
+      {
+        "code": "KeyG"
+      },
+      {
+        "code": "KeyE"
+      },
+      {
+        "code": "KeyR"
+      },
+      {
+        "code": "KeyA"
+      },
+      {
+        "code": "KeyD"
+      },
+      {
+        "code": "KeyO"
+      },
+      {
+        "code": "KeyR"
+      }
+    ],
+    "expected": {
+      "buffer": "refrigerador",
+      "pendingAccent": null,
+      "deletedUnits": 0
+    }
+  },
+  {
+    "name": "type computadora",
+    "keys": [
+      {
+        "code": "KeyC"
+      },
+      {
+        "code": "KeyO"
+      },
+      {
+        "code": "KeyM"
+      },
+      {
+        "code": "KeyP"
+      },
+      {
+        "code": "KeyU"
+      },
+      {
+        "code": "KeyT"
+      },
+      {
+        "code": "KeyA"
+      },
+      {
+        "code": "KeyD"
+      },
+      {
+        "code": "KeyO"
+      },
+      {
+        "code": "KeyR"
+      },
+      {
+        "code": "KeyA"
+      }
+    ],
+    "expected": {
+      "buffer": "computadora",
+      "pendingAccent": null,
+      "deletedUnits": 0
+    }
+  },
+  {
+    "name": "type año",
+    "keys": [
+      {
+        "code": "KeyA"
+      },
+      {
+        "code": "Semicolon"
+      },
+      {
+        "code": "KeyO"
+      }
+    ],
+    "expected": {
+      "buffer": "año",
+      "pendingAccent": null,
+      "deletedUnits": 0
+    }
+  },
+  {
+    "name": "type niño",
+    "keys": [
+      {
+        "code": "KeyN"
+      },
+      {
+        "code": "KeyI"
+      },
+      {
+        "code": "Semicolon"
+      },
+      {
+        "code": "KeyO"
+      }
+    ],
+    "expected": {
+      "buffer": "niño",
+      "pendingAccent": null,
+      "deletedUnits": 0
+    }
+  },
+  {
+    "name": "type mañana",
+    "keys": [
+      {
+        "code": "KeyM"
+      },
+      {
+        "code": "KeyA"
+      },
+      {
+        "code": "Semicolon"
+      },
+      {
+        "code": "KeyA"
+      },
+      {
+        "code": "KeyN"
+      },
+      {
+        "code": "KeyA"
+      }
+    ],
+    "expected": {
+      "buffer": "mañana",
+      "pendingAccent": null,
+      "deletedUnits": 0
+    }
+  },
+  {
+    "name": "type montaña",
+    "keys": [
+      {
+        "code": "KeyM"
+      },
+      {
+        "code": "KeyO"
+      },
+      {
+        "code": "KeyN"
+      },
+      {
+        "code": "KeyT"
+      },
+      {
+        "code": "KeyA"
+      },
+      {
+        "code": "Semicolon"
+      },
+      {
+        "code": "KeyA"
+      }
+    ],
+    "expected": {
+      "buffer": "montaña",
+      "pendingAccent": null,
+      "deletedUnits": 0
+    }
+  },
+  {
+    "name": "type pequeño",
+    "keys": [
+      {
+        "code": "KeyP"
+      },
+      {
+        "code": "KeyE"
+      },
+      {
+        "code": "KeyQ"
+      },
+      {
+        "code": "KeyU"
+      },
+      {
+        "code": "KeyE"
+      },
+      {
+        "code": "Semicolon"
+      },
+      {
+        "code": "KeyO"
+      }
+    ],
+    "expected": {
+      "buffer": "pequeño",
+      "pendingAccent": null,
+      "deletedUnits": 0
+    }
+  },
+  {
+    "name": "type sueño",
+    "keys": [
+      {
+        "code": "KeyS"
+      },
+      {
+        "code": "KeyU"
+      },
+      {
+        "code": "KeyE"
+      },
+      {
+        "code": "Semicolon"
+      },
+      {
+        "code": "KeyO"
+      }
+    ],
+    "expected": {
+      "buffer": "sueño",
+      "pendingAccent": null,
+      "deletedUnits": 0
+    }
+  },
+  {
+    "name": "type señor",
+    "keys": [
+      {
+        "code": "KeyS"
+      },
+      {
+        "code": "KeyE"
+      },
+      {
+        "code": "Semicolon"
+      },
+      {
+        "code": "KeyO"
+      },
+      {
+        "code": "KeyR"
+      }
+    ],
+    "expected": {
+      "buffer": "señor",
+      "pendingAccent": null,
+      "deletedUnits": 0
+    }
+  },
+  {
+    "name": "type otoño",
+    "keys": [
+      {
+        "code": "KeyO"
+      },
+      {
+        "code": "KeyT"
+      },
+      {
+        "code": "KeyO"
+      },
+      {
+        "code": "Semicolon"
+      },
+      {
+        "code": "KeyO"
+      }
+    ],
+    "expected": {
+      "buffer": "otoño",
+      "pendingAccent": null,
+      "deletedUnits": 0
+    }
+  },
+  {
+    "name": "type piña",
+    "keys": [
+      {
+        "code": "KeyP"
+      },
+      {
+        "code": "KeyI"
+      },
+      {
+        "code": "Semicolon"
+      },
+      {
+        "code": "KeyA"
+      }
+    ],
+    "expected": {
+      "buffer": "piña",
+      "pendingAccent": null,
+      "deletedUnits": 0
+    }
+  },
+  {
+    "name": "type café",
+    "keys": [
+      {
+        "code": "KeyC"
+      },
+      {
+        "code": "KeyA"
+      },
+      {
+        "code": "KeyF"
+      },
+      {
+        "code": "Quote"
+      },
+      {
+        "code": "KeyE"
+      }
+    ],
+    "expected": {
+      "buffer": "café",
+      "pendingAccent": null,
+      "deletedUnits": 0
+    }
+  },
+  {
+    "name": "type camión",
+    "keys": [
+      {
+        "code": "KeyC"
+      },
+      {
+        "code": "KeyA"
+      },
+      {
+        "code": "KeyM"
+      },
+      {
+        "code": "KeyI"
+      },
+      {
+        "code": "Quote"
+      },
+      {
+        "code": "KeyO"
+      },
+      {
+        "code": "KeyN"
+      }
+    ],
+    "expected": {
+      "buffer": "camión",
+      "pendingAccent": null,
+      "deletedUnits": 0
+    }
+  },
+  {
+    "name": "type árbol",
+    "keys": [
+      {
+        "code": "Quote"
+      },
+      {
+        "code": "KeyA"
+      },
+      {
+        "code": "KeyR"
+      },
+      {
+        "code": "KeyB"
+      },
+      {
+        "code": "KeyO"
+      },
+      {
+        "code": "KeyL"
+      }
+    ],
+    "expected": {
+      "buffer": "árbol",
+      "pendingAccent": null,
+      "deletedUnits": 0
+    }
+  },
+  {
+    "name": "type lápiz",
+    "keys": [
+      {
+        "code": "KeyL"
+      },
+      {
+        "code": "Quote"
+      },
+      {
+        "code": "KeyA"
+      },
+      {
+        "code": "KeyP"
+      },
+      {
+        "code": "KeyI"
+      },
+      {
+        "code": "KeyZ"
+      }
+    ],
+    "expected": {
+      "buffer": "lápiz",
+      "pendingAccent": null,
+      "deletedUnits": 0
+    }
+  },
+  {
+    "name": "type música",
+    "keys": [
+      {
+        "code": "KeyM"
+      },
+      {
+        "code": "Quote"
+      },
+      {
+        "code": "KeyU"
+      },
+      {
+        "code": "KeyS"
+      },
+      {
+        "code": "KeyI"
+      },
+      {
+        "code": "KeyC"
+      },
+      {
+        "code": "KeyA"
+      }
+    ],
+    "expected": {
+      "buffer": "música",
+      "pendingAccent": null,
+      "deletedUnits": 0
+    }
+  },
+  {
+    "name": "type teléfono",
+    "keys": [
+      {
+        "code": "KeyT"
+      },
+      {
+        "code": "KeyE"
+      },
+      {
+        "code": "KeyL"
+      },
+      {
+        "code": "Quote"
+      },
+      {
+        "code": "KeyE"
+      },
+      {
+        "code": "KeyF"
+      },
+      {
+        "code": "KeyO"
+      },
+      {
+        "code": "KeyN"
+      },
+      {
+        "code": "KeyO"
+      }
+    ],
+    "expected": {
+      "buffer": "teléfono",
+      "pendingAccent": null,
+      "deletedUnits": 0
+    }
+  },
+  {
+    "name": "type inglés",
+    "keys": [
+      {
+        "code": "KeyI"
+      },
+      {
+        "code": "KeyN"
+      },
+      {
+        "code": "KeyG"
+      },
+      {
+        "code": "KeyL"
+      },
+      {
+        "code": "Quote"
+      },
+      {
+        "code": "KeyE"
+      },
+      {
+        "code": "KeyS"
+      }
+    ],
+    "expected": {
+      "buffer": "inglés",
+      "pendingAccent": null,
+      "deletedUnits": 0
+    }
+  },
+  {
+    "name": "type también",
+    "keys": [
+      {
+        "code": "KeyT"
+      },
+      {
+        "code": "KeyA"
+      },
+      {
+        "code": "KeyM"
+      },
+      {
+        "code": "KeyB"
+      },
+      {
+        "code": "KeyI"
+      },
+      {
+        "code": "Quote"
+      },
+      {
+        "code": "KeyE"
+      },
+      {
+        "code": "KeyN"
+      }
+    ],
+    "expected": {
+      "buffer": "también",
+      "pendingAccent": null,
+      "deletedUnits": 0
+    }
+  },
+  {
+    "name": "type murciélago",
+    "keys": [
+      {
+        "code": "KeyM"
+      },
+      {
+        "code": "KeyU"
+      },
+      {
+        "code": "KeyR"
+      },
+      {
+        "code": "KeyC"
+      },
+      {
+        "code": "KeyI"
+      },
+      {
+        "code": "Quote"
+      },
+      {
+        "code": "KeyE"
+      },
+      {
+        "code": "KeyL"
+      },
+      {
+        "code": "KeyA"
+      },
+      {
+        "code": "KeyG"
+      },
+      {
+        "code": "KeyO"
+      }
+    ],
+    "expected": {
+      "buffer": "murciélago",
+      "pendingAccent": null,
+      "deletedUnits": 0
+    }
+  },
+  {
+    "name": "type banco",
+    "keys": [
+      {
+        "code": "KeyB"
+      },
+      {
+        "code": "KeyA"
+      },
+      {
+        "code": "KeyN"
+      },
+      {
+        "code": "KeyC"
+      },
+      {
+        "code": "KeyO"
+      }
+    ],
+    "expected": {
+      "buffer": "banco",
+      "pendingAccent": null,
+      "deletedUnits": 0
+    }
+  },
+  {
+    "name": "type lección",
+    "keys": [
+      {
+        "code": "KeyL"
+      },
+      {
+        "code": "KeyE"
+      },
+      {
+        "code": "KeyC"
+      },
+      {
+        "code": "KeyC"
+      },
+      {
+        "code": "KeyI"
+      },
+      {
+        "code": "Quote"
+      },
+      {
+        "code": "KeyO"
+      },
+      {
+        "code": "KeyN"
+      }
+    ],
+    "expected": {
+      "buffer": "lección",
+      "pendingAccent": null,
+      "deletedUnits": 0
+    }
+  },
+  {
+    "name": "type fácil",
+    "keys": [
+      {
+        "code": "KeyF"
+      },
+      {
+        "code": "Quote"
+      },
+      {
+        "code": "KeyA"
+      },
+      {
+        "code": "KeyC"
+      },
+      {
+        "code": "KeyI"
+      },
+      {
+        "code": "KeyL"
+      }
+    ],
+    "expected": {
+      "buffer": "fácil",
+      "pendingAccent": null,
+      "deletedUnits": 0
+    }
+  },
+  {
+    "name": "type difícil",
+    "keys": [
+      {
+        "code": "KeyD"
+      },
+      {
+        "code": "KeyI"
+      },
+      {
+        "code": "KeyF"
+      },
+      {
+        "code": "Quote"
+      },
+      {
+        "code": "KeyI"
+      },
+      {
+        "code": "KeyC"
+      },
+      {
+        "code": "KeyI"
+      },
+      {
+        "code": "KeyL"
+      }
+    ],
+    "expected": {
+      "buffer": "difícil",
+      "pendingAccent": null,
+      "deletedUnits": 0
+    }
+  },
+  {
+    "name": "type aeropuerto",
+    "keys": [
+      {
+        "code": "KeyA"
+      },
+      {
+        "code": "KeyE"
+      },
+      {
+        "code": "KeyR"
+      },
+      {
+        "code": "KeyO"
+      },
+      {
+        "code": "KeyP"
+      },
+      {
+        "code": "KeyU"
+      },
+      {
+        "code": "KeyE"
+      },
+      {
+        "code": "KeyR"
+      },
+      {
+        "code": "KeyT"
+      },
+      {
+        "code": "KeyO"
+      }
+    ],
+    "expected": {
+      "buffer": "aeropuerto",
+      "pendingAccent": null,
+      "deletedUnits": 0
+    }
+  },
+  {
+    "name": "type pingüino",
+    "keys": [
+      {
+        "code": "KeyP"
+      },
+      {
+        "code": "KeyI"
+      },
+      {
+        "code": "KeyN"
+      },
+      {
+        "code": "KeyG"
+      },
+      {
+        "code": "Quote",
+        "shift": true
+      },
+      {
+        "code": "KeyU"
+      },
+      {
+        "code": "KeyI"
+      },
+      {
+        "code": "KeyN"
+      },
+      {
+        "code": "KeyO"
+      }
+    ],
+    "expected": {
+      "buffer": "pingüino",
+      "pendingAccent": null,
+      "deletedUnits": 0
+    }
+  },
+  {
+    "name": "type vergüenza",
+    "keys": [
+      {
+        "code": "KeyV"
+      },
+      {
+        "code": "KeyE"
+      },
+      {
+        "code": "KeyR"
+      },
+      {
+        "code": "KeyG"
+      },
+      {
+        "code": "Quote",
+        "shift": true
+      },
+      {
+        "code": "KeyU"
+      },
+      {
+        "code": "KeyE"
+      },
+      {
+        "code": "KeyN"
+      },
+      {
+        "code": "KeyZ"
+      },
+      {
+        "code": "KeyA"
+      }
+    ],
+    "expected": {
+      "buffer": "vergüenza",
+      "pendingAccent": null,
+      "deletedUnits": 0
+    }
+  },
+  {
+    "name": "type cigüeña",
+    "keys": [
+      {
+        "code": "KeyC"
+      },
+      {
+        "code": "KeyI"
+      },
+      {
+        "code": "KeyG"
+      },
+      {
+        "code": "Quote",
+        "shift": true
+      },
+      {
+        "code": "KeyU"
+      },
+      {
+        "code": "KeyE"
+      },
+      {
+        "code": "Semicolon"
+      },
+      {
+        "code": "KeyA"
+      }
+    ],
+    "expected": {
+      "buffer": "cigüeña",
+      "pendingAccent": null,
+      "deletedUnits": 0
+    }
+  },
+  {
+    "name": "type ambigüedad",
+    "keys": [
+      {
+        "code": "KeyA"
+      },
+      {
+        "code": "KeyM"
+      },
+      {
+        "code": "KeyB"
+      },
+      {
+        "code": "KeyI"
+      },
+      {
+        "code": "KeyG"
+      },
+      {
+        "code": "Quote",
+        "shift": true
+      },
+      {
+        "code": "KeyU"
+      },
+      {
+        "code": "KeyE"
+      },
+      {
+        "code": "KeyD"
+      },
+      {
+        "code": "KeyA"
+      },
+      {
+        "code": "KeyD"
+      }
+    ],
+    "expected": {
+      "buffer": "ambigüedad",
+      "pendingAccent": null,
+      "deletedUnits": 0
+    }
+  },
+  {
+    "name": "type coche",
+    "keys": [
+      {
+        "code": "KeyC"
+      },
+      {
+        "code": "KeyO"
+      },
+      {
+        "code": "KeyC"
+      },
+      {
+        "code": "KeyH"
+      },
+      {
+        "code": "KeyE"
+      }
+    ],
+    "expected": {
+      "buffer": "coche",
+      "pendingAccent": null,
+      "deletedUnits": 0
+    }
+  },
+  {
+    "name": "type automóvil",
+    "keys": [
+      {
+        "code": "KeyA"
+      },
+      {
+        "code": "KeyU"
+      },
+      {
+        "code": "KeyT"
+      },
+      {
+        "code": "KeyO"
+      },
+      {
+        "code": "KeyM"
+      },
+      {
+        "code": "Quote"
+      },
+      {
+        "code": "KeyO"
+      },
+      {
+        "code": "KeyV"
+      },
+      {
+        "code": "KeyI"
+      },
+      {
+        "code": "KeyL"
+      }
+    ],
+    "expected": {
+      "buffer": "automóvil",
+      "pendingAccent": null,
+      "deletedUnits": 0
+    }
+  },
+  {
+    "name": "type mañana",
+    "keys": [
+      {
+        "code": "KeyM"
+      },
+      {
+        "code": "KeyA"
+      },
+      {
+        "code": "Semicolon"
+      },
+      {
+        "code": "KeyA"
+      },
+      {
+        "code": "KeyN"
+      },
+      {
+        "code": "KeyA"
+      }
+    ],
+    "expected": {
+      "buffer": "mañana",
+      "pendingAccent": null,
+      "deletedUnits": 0
+    }
+  },
+  {
+    "name": "type vivir",
+    "keys": [
+      {
+        "code": "KeyV"
+      },
+      {
+        "code": "KeyI"
+      },
+      {
+        "code": "KeyV"
+      },
+      {
+        "code": "KeyI"
+      },
+      {
+        "code": "KeyR"
+      }
+    ],
+    "expected": {
+      "buffer": "vivir",
+      "pendingAccent": null,
+      "deletedUnits": 0
+    }
+  }
+]

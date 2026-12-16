@@ -63,6 +63,7 @@ const routes: RouteRecordRaw[] = [
     component: AppLayout,
     children: [
       { path: "", name: "home", component: () => import("@/views/home/HomeView.vue") },
+      { path: "arena", name: "arena", component: () => import("@/views/arena/ArenaView.vue") },
       {
         // `SettingsLayout` renders the sidebar + <RouterView/> for one
         // bucket at a time (Account, Security, Notifications, Privacy,

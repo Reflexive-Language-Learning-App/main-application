@@ -31,6 +31,9 @@ async function handleLogout() {
           Reflexive
         </RouterLink>
         <nav class="flex items-center gap-2 text-sm md:gap-4">
+          <RouterLink :to="{ name: 'arena' }" class="flex items-center px-1 text-night-muted hover:text-paper pointer-coarse:min-h-11 pointer-coarse:px-2"
+            >Arena</RouterLink
+          >
           <RouterLink :to="{ name: 'settings' }" class="flex items-center px-1 text-night-muted hover:text-paper pointer-coarse:min-h-11 pointer-coarse:px-2"
             >Settings</RouterLink
           >

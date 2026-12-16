@@ -160,14 +160,28 @@ describe("purity: lib/arena has no Vue, DOM or network dependency", () => {
     eager: true,
   }) as Record<string, string>;
 
+  // The rule is about USING these, so a comment that merely mentions one is fine.
+  const stripComments = (src: string) => src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:])\/\/.*$/gm, "$1");
+  const violations = (src: string) => {
+    const code = stripComments(src);
+    return [
+      ...(/from\s+["']vue/.test(code) ? ["imports vue"] : []),
+      ...(code.match(/\b(fetch|XMLHttpRequest|WebSocket|localStorage|sessionStorage)\b/g) ?? []),
+    ];
+  };
+
+  it("the checker itself flags real uses and ignores mere mentions in comments", () => {
+    expect(violations('const r = await fetch("/x");')).toEqual(["fetch"]);
+    expect(violations("localStorage.setItem('a','b');")).toEqual(["localStorage"]);
+    expect(violations('import { ref } from "vue";')).toEqual(["imports vue"]);
+    expect(violations("// uses localStorage\n/* fetch WebSocket */\nconst a = 1;")).toEqual([]);
+  });
+
   it("finds the engine sources (guards against the glob silently matching nothing)", () => {
     expect(Object.keys(sources).length).toBeGreaterThanOrEqual(8);
   });
 
   it("no source file imports vue or uses fetch/XHR/WebSocket/storage", () => {
-    for (const [file, src] of Object.entries(sources)) {
-      expect(src, file).not.toMatch(/from\s+["']vue/);
-      expect(src, file).not.toMatch(/\b(fetch|XMLHttpRequest|WebSocket|localStorage|sessionStorage)\b/);
-    }
+    for (const [file, src] of Object.entries(sources)) expect(violations(src), file).toEqual([]);
   });
 });

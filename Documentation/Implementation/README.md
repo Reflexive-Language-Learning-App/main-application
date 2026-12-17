@@ -7,6 +7,7 @@ Each doc here is one ladder: a table of stages, each `done`, `current`, `next`, 
 | Ladder | Status | Current stage |
 |---|---|---|
 | [Reflex Arena — Spanish pilot](Reflex%20Arena%20%E2%80%94%20Initial%20Implementation%2C%20Spanish%20Pilot.md) | stages 1–4 specified (Stages 1–2 client-only), no code yet | stage 1 `current` (stage 2 is `next`) |
+| [Track A — Core loop](Track%20A%20%E2%80%94%20Initial%20Implementation%2C%20Core%20Loop.md) | stages TA-1 and TA-2 specified, no code yet | TA-1 `current` (TA-2 is `blocked` on Reflex Arena stage 3) |
 | [`out-of-scope-for-v1/`](out-of-scope-for-v1/README.md) | directory — stages 1–6 of Identity & Auth shipped and retired to `Foundational/design-notes.md`; what's left (rate limiting, guest mode, GitHub OAuth) lives here, not started | see directory |
 
 **Rules for this folder**

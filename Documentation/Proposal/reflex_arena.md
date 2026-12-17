@@ -2,7 +2,7 @@
 
 > **Status:** Proposal. Stages 1–4 are specified in the build ladder [`../Implementation/Reflex Arena — Initial Implementation, Spanish Pilot.md`](../Implementation/Reflex%20Arena%20%E2%80%94%20Initial%20Implementation%2C%20Spanish%20Pilot.md) (Stages 1–2 are next to build); everything else here is target design, not built.
 > **Location:** `Documentation/Proposal/reflex_arena.md`
-> **Related Docs:** [`project_axioms.md`](../Foundational/project_axioms.md), [`tech_stack.md`](../Foundational/tech_stack.md), [`pre_implementation_decisions.md`](pre_implementation_decisions.md), [`implementation_proposal.md`](implementation_proposal.md), [`track-a/`](track-a/README.md), [`../Foundational/design-notes.md`](../Foundational/design-notes.md) (Identity & Auth decisions)
+> **Related Docs:** [`project_axioms.md`](../Foundational/project_axioms.md), [`tech_stack.md`](../Foundational/tech_stack.md), [`pre_implementation_decisions.md`](pre_implementation_decisions.md), [`track-a-v1-approach/`](track-a-v1-approach/README.md) (Track A), [`../Foundational/design-notes.md`](../Foundational/design-notes.md) (Identity & Auth decisions)
 > **Labels used below:** **[V1]** ships in the first release (Stages 1–5) · **[Later]** designed but deliberately not in V1 · **[Cut]** rejected. Decision status for every question lives in [§14](#14-decision-register).
 
 ---
@@ -316,7 +316,7 @@ Credentials and transport (cookie by default, Bearer fallback) are handled entir
 In Ranked and Unranked Timed, if the page is hidden for more than **1.5 s in total** (`visibilitychange`), the run is voided with a message; Zen pauses instead **[Later]**. `visibilitychange` fires on tab switch, minimise, app switch and screen-off. A window merely visible beside the sprint is not detected — accepted (§13). Window `blur` is deliberately not used to void a run (it fires on harmless clicks); it only drives the cosmetic focus overlay. The client reports hidden time, so this is a UX guard, not a security control.
 
 ### 8.5 Dependencies
-- **Identity & Auth** (shipped; decisions in [`../Foundational/design-notes.md`](../Foundational/design-notes.md#identity--auth-v1-emailpassword-sessions-verification-reset-account-lifecycle)): `GET /users/me`, `current_verified_user`, and a cookie-by-default / Bearer-fallback transport that handles Safari. A **named shared export** of the user dependencies is still to be agreed with the Identity builders (§14 #43) and must land before Stage 4. Rate limiting, guest mode and GitHub OAuth are still queued in [`../Implementation/out-of-scope-for-v1/`](../Implementation/out-of-scope-for-v1/README.md). Verification emails are console-logged in V1 (no provider), so the Ranked gate is demonstrable but not user-facing.
+- **Identity & Auth** (shipped; decisions in [`../Foundational/design-notes.md`](../Foundational/design-notes.md#identity--auth-v1-emailpassword-sessions-verification-reset-account-lifecycle)): `GET /users/me`, `current_verified_user`, and a cookie-by-default / Bearer-fallback transport that handles Safari. A **named shared export** of the user dependencies is still to be agreed with the Identity builders (§14 #43) and must land before Stage 4. Rate limiting, guest mode and GitHub OAuth are still queued in [`../Implementation/out-of-scope-for-v1/`](../Implementation/out-of-scope-for-v1/README.md). Verification and reset emails are sent over SMTP (Gmail with an App Password by default), so the Ranked email gate works for real users.
 - **Neon:** Identity was verified on local Postgres only, and `core/db.py` has no pool tuning. Stage 4 is not `done` until it has run against **real Neon** — pool settings (`pool_pre_ping`, plus asyncpg statement-cache settings if the pooled endpoint is used, to verify), migrations over the direct connection, the Spanish seed loaded, and one real sprint on the deployed setup. `core/db.py` is shared with Identity, so whoever deploys first lands it.
 
 ---
@@ -330,7 +330,7 @@ Separate boards per language × modality × duration × timeframe would create 2
 - **Official Curated Presets only:** Default tab is **`60s Standard`** (Top 2,000 Open pool). In V1 it is **Text-only**; it becomes Text + Image at Stage 8. Optional preset tabs (`60s Audio`, `30s Blitz`) are **[Later]**. Custom configs (char-length filters, Closed Studied pool, `120s`, Arithmetic, Zen/Gauntlet) are strictly **Unranked / Personal Best**.
 - **One row per user:** the user's best Ranked run for that preset, ordered by §5.3.
 - **Input-method filter [V1 UI; second value arrives with Stage 7]:** every run stores its observed `input_method` (§10.5). The board has a filter (All / Keyboard / OS keyboard) rather than separate boards. The default view follows the user's most recent run's observed method; a first-time visitor gets a device guess (touch-only with no fine pointer → OS keyboard, otherwise physical). A visible chip always states the active filter, and the user's own row stays reachable.
-- **Eligibility:** signed-in users only. The **soft email-verification gate** is settled by Identity (`current_verified_user`, starting with ranked submission) and is checked at `/start` (§8.2). Verification emails are console-logged in V1, so it is demonstrable but not user-facing; a real provider is a later Identity decision.
+- **Eligibility:** signed-in users only. The **soft email-verification gate** is settled by Identity (`current_verified_user`, starting with ranked submission) and is checked at `/start` (§8.2). Verification emails are sent over SMTP (Identity design notes), so the gate works for real users; a production mail provider is a later Identity decision.
 - **Row-Level Transparency:** clicking a row opens a **View Details** modal showing `Net Score`, `Words Solved`, `Typing Accuracy %`, `Skips`, `Sec/Word`, input method (and Japanese input mode), and date.
 - **Timeframes:** open — Weekly / All-Time split vs. All-Time only (suggested: All-Time only, with Weekly added later) (§14 #27).
 
@@ -439,7 +439,7 @@ Stages 1–5 are the complete Spanish, Text-only V1 slice. The ladder, with per-
 | 11 | Unranked customizer | §11.3, Script Drill (§11.4) |
 | 12 | More languages | Layouts and content as data |
 
-**Relation to the V1-wide plan.** [`implementation_proposal.md`](implementation_proposal.md) §7 sequences both tracks. Its stage 1 (content schema + seed one language) is Arena Stage 3; its stage 5 (Track B Ranked core, Open pool) is Arena Stages 4–5, with Arena Stages 1–2 as client-only precursors; its stage 6 (closed pools + telemetry to Track A) is the Later work in §6 and §15; its stage 9 (leaderboards) is Arena Stage 5 plus Track C.
+**Relation to Track A.** This ladder's Stage 3 (the Spanish seed) is also the shared seed Track A builds on: Track A's TA-2 waits for it, and the first cross-track flow (TA-7) needs Stage 2. The meeting points are listed in [`track-a-v1-approach/track_a_v1_approach.md`](track-a-v1-approach/track_a_v1_approach.md) §8; this doc's positions on the six flows are in §15.
 
 **Backlog (not staged):** in-app touch keyboard, anti-cheat hardening (rate limits after Identity's queued stage, flag/shadow tooling, top-of-board manual review, heartbeat, answer hashing, throttling `/next-batch` to what the speed ceiling allows), the Closed pool once Track A exists, Arithmetic.
 
@@ -463,7 +463,7 @@ Discussed and accepted, not loose ends:
 ---
 - **CSP, CORS and the Origin allowlist are not anti-cheat controls.** They are browser-enforced and protect users from injected scripts; devtools, userscripts and non-browser clients are unaffected. CSP is still worth adding as general hardening.
 - **The speed ceiling is log-only until Stage 5**, because no score is public before then.
-- **Verification emails are console-logged in V1,** so the Ranked email gate cannot be exercised by real users until a provider exists.
+- **Email delivery depends on the configured SMTP account** (Gmail with an App Password by default), so the Ranked email gate depends on it.
 - **The vocabulary itself is not secret:** the words come from public, openly licensed sources, so scraping batches yields nothing that cannot be downloaded directly. The real exposure is a bot reading answers live, already accepted above.
 
 ---
@@ -538,21 +538,21 @@ Statuses: **Settled** (decided and reflected above) · **Awaiting** (needs appro
 
 ## 15. Track A Interlocks
 
-The six data flows and open items O1–O8 are analysed in [`track-a/track_a_functional_oriented_design.md`](track-a/track_a_functional_oriented_design.md) (§7, §10); that doc is their home. This section records only **the Arena's position** on each; the cross-track contract still needs both owners' sign-off.
+The six data flows are defined in [`track-a-v1-approach/track_a_v1_approach.md`](track-a-v1-approach/track_a_v1_approach.md) §7; that doc is their home. This section records only **the Arena's position** on each; the cross-track contract still needs both owners' sign-off.
 
-| Topic (Track A flow / item) | Arena position |
+| Topic | Arena position |
 | :--- | :--- |
 | `vocabulary` ownership and word IDs | `Content` owns it. Arena Stage 3 creates the table first with the Arena columns; Track A adds its own later. The ID basis is §14 #21 — the Track A lead must confirm the schema before Stage 3 starts. |
-| Flow 1 — studied pool (O2) | No Closed pool in V1. Track A defines "unlocked"; the `pool` parameter stays extensible (`open`, later `studied` and `deck:<id>`). |
+| Flow 1 — studied pool | No Closed pool in V1. Track A defines what counts as "unlocked"/studied; the `pool` parameter stays extensible (`open`, later `studied` and `deck:<id>`). |
 | Flow 2 — custom-deck pool | Later; same `pool` extension. |
-| Flow 3 — telemetry to FSRS (O1, O4, O6) | V1 writes **nothing** to Track A. Confirming O4: §8 step 4 is conditional on mode per §6.2 — Ranked and Arithmetic never write; Zen and Unranked-Closed do; Open only after the opt-in. The Arena's preference (O1) is that writes go through `Immersion`'s public functions, not direct table access. How reflex telemetry becomes an FSRS rating (O6) is open. |
-| Flow 4 — reflex stats / `is_struggling` (O7, F3) | V1 stores the full per-word log in `sprint_runs.word_log` (§8.2), so "Graduated Words" can be computed later; the `is_struggling` flag itself is not computed in V1. |
+| Flow 3 — telemetry to FSRS | V1 writes **nothing** to Track A. Step 4 of the wire contract (§8) is conditional on mode per §6.2: Ranked and Arithmetic never write; Zen and Unranked-Closed do; Open only after the opt-in. The Arena's preference is that writes go through `Immersion`'s public functions, not direct table access (Track A's agreement is still needed). How reflex telemetry becomes an FSRS rating is open. |
+| Flow 4 — reflex stats / `is_struggling` | V1 stores the full per-word log in `sprint_runs.word_log` (§8.2), so "Graduated Words" can be computed later; the `is_struggling` flag itself is not computed in V1. |
 | Flow 5 — "Add to Study Deck" | A placeholder on the skipped-word review screen, disabled until Track A exposes the function. |
 | Flow 6 — slow-reflex words | Later. |
 | Images and audio | One canonical image per word for Ranked; Track A's per-word rotation conflicts, so `word_images` needs a canonical flag. One asset pipeline and one licence policy (§14 #22, #44, #45). |
 | Script Primer and layouts | The Arena's layout data and on-screen keyboard are reusable by the Primer; do not build a second layout set. Script Drill (§11.4) would share a `script_characters` dataset with the Primer. |
-| Mobile policy (O8, F5) | Unreconciled: the Arena plans an OS-keyboard path (Stage 7); Track A hard-blocks mobile. Needs one app-wide decision. |
-| Profile fields (F1) | `native_language`, display name and `ja_input_mode` have no home yet (`profiles` is unbuilt) — §14 #35. |
+| Mobile policy | Unreconciled: the Arena plans an OS-keyboard path (Stage 7); Track A hard-blocks mobile. Needs one app-wide decision. |
+| Profile fields | `native_language`, display name and `ja_input_mode` have no home yet (`profiles` is unbuilt) — §14 #35. |
 
 ---
 

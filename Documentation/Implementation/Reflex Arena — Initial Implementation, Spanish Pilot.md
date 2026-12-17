@@ -162,7 +162,7 @@ Open questions per stage are in [proposal §14.3](../Proposal/reflex_arena.md#14
 
 ## 8. Timeline
 
-Rough sizes in focused working days, **guesses with no velocity data** (the V1-wide plan deliberately does not estimate). Replace them with actuals once Stages 1–2 ship.
+Rough sizes in focused working days, **guesses with no velocity data** (Track A's ladder likewise gives none). Replace them with actuals once Stages 1–2 ship.
 
 | Stage | Days | Depends on |
 |---|---|---|
@@ -176,10 +176,10 @@ Stages 6 and later are sized when each becomes `next`. Sequential total ≈ 18�
 
 ## 9. Relation to Other Docs
 
-- **V1-wide plan** ([`../Proposal/implementation_proposal.md`](../Proposal/implementation_proposal.md) §7): Arena Stage 3 is its stage 1, Arena Stages 4–5 are its stage 5, and its stage 9 is Arena Stage 5 plus Track C — mapping in [proposal §12](../Proposal/reflex_arena.md#12-build-stages).
+- **Track A (the other lane):** the ladders meet at this ladder's Stage 3 (the shared Spanish seed, which gates Track A's TA-2) and later at TA-7, which needs Stage 2 — see [`../Proposal/track-a-v1-approach/track_a_v1_approach.md`](../Proposal/track-a-v1-approach/track_a_v1_approach.md) §8.
 - **Identity & Auth:** shipped; decisions in [`../Foundational/design-notes.md`](../Foundational/design-notes.md#identity--auth-v1-emailpassword-sessions-verification-reset-account-lifecycle); remaining work in [`out-of-scope-for-v1/`](out-of-scope-for-v1/README.md). Stages 1–3 have no dependency on it; Stage 4 needs `current_verified_user`, `GET /users/me` and the existing API client, plus the shared export (#43).
-- **Track A:** the cross-track positions are in [proposal §15](../Proposal/reflex_arena.md#15-track-a-interlocks); they need both owners' sign-off.
+- **Track A positions:** the Arena's position on each cross-track flow is in [proposal §15](../Proposal/reflex_arena.md#15-track-a-interlocks); both owners must sign off.
 
 ## 10. Baseline (Axiom 6)
 
-Verified 2026-12-11 on `main` (`5ee6624`): backend 89 passed against a real local Postgres 16 (not Neon); frontend 124 passed across 17 files; the Playwright cross-site E2E was not run. Commits since are documentation-only. Re-run before starting each stage.
+Verified on `main` at `fb70a9d`: backend 89 passed against a real local Postgres 16 (not Neon); frontend 126 passed across 18 files; the Playwright cross-site E2E was not run. Re-run before starting each stage.

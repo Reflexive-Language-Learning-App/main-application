@@ -1,8 +1,8 @@
 # V1 Implementation Proposal
 
-> **Status:** Proposal (not committed to — promote to [`../Implementation/`](../Implementation/README.md) when a developer commits to a Track A stage)
-> **Derived from:** [`../Foundational/initial Idea.md`](../Foundational/initial%20Idea.md) — the origin concept blueprint, kept unchanged as history — updated against everything decided since
-> **Reconciled with:** [`reflex_arena.md`](reflex_arena.md) (Track B target design), the Track B build ladder [`../Implementation/Reflex Arena — Initial Implementation, Spanish Pilot.md`](../Implementation/Reflex%20Arena%20%E2%80%94%20Initial%20Implementation%2C%20Spanish%20Pilot.md), [`track-a/`](track-a/README.md), [`pre_implementation_decisions.md`](pre_implementation_decisions.md), [`../Foundational/tech_stack.md`](../Foundational/tech_stack.md), [`../Foundational/architecture.md`](../Foundational/architecture.md), [`../Foundational/design-notes.md`](../Foundational/design-notes.md)
+> **Status:** Proposal (not committed to — promote to [`../Implementation/`](../../Implementation/README.md) when a developer commits to a Track A stage)
+> **Derived from:** [`../Foundational/initial Idea.md`](../../Foundational/initial%20Idea.md) — the origin concept blueprint, kept unchanged as history — updated against everything decided since
+> **Reconciled with:** [`reflex_arena.md`](../reflex_arena.md) (Track B target design), the Track B build ladder [`../Implementation/Reflex Arena — Initial Implementation, Spanish Pilot.md`](../../Implementation/Reflex%20Arena%20%E2%80%94%20Initial%20Implementation%2C%20Spanish%20Pilot.md), [``](README.md), [`pre_implementation_decisions.md`](../pre_implementation_decisions.md), [`../Foundational/tech_stack.md`](../../Foundational/tech_stack.md), [`../Foundational/architecture.md`](../../Foundational/architecture.md), [`../Foundational/design-notes.md`](../../Foundational/design-notes.md)
 > **Baseline:** backend 89 tests and frontend 124 tests pass (run 2026-12-12; later commits are docs-only). Only Identity & Auth is built. `Immersion`, `ReflexArena`, `Content` and `Social` are empty routing stubs.
 
 ## 0. Falsifiable question (per `AGENTS.md`)
@@ -55,7 +55,7 @@ Product vision, the two-tier language model, and the three tracks are unchanged 
 | C2 anti-cheat: `score × 250ms ≤ duration` | Replaced by a server-side `sprint_session` and a four-call contract (`/start`, `/begin`, `/next-batch`, `/submit`) with owner, replay, two-sided time window, issued-word, answer, time-budget and speed-ceiling checks | `reflex_arena.md` §8 |
 | Ranked score = words solved | `Net Score` from solved effort units × typing accuracy minus skip penalties, with a defined tie-break chain | `reflex_arena.md` §5 |
 | Build order: Track B core before Track A core | Replaced by two lanes sharing one stage (§7). Track B's first two stages are client-only and need no backend at all | Spanish pilot §1 |
-| Track A is available on any viewport | Track A hard-blocks mobile for V1. Track B's V1 is physical keyboard only; its OS-keyboard path is Stage 7. Unreconciled | `track-a/…design.md` F5 |
+| Track A is available on any viewport | Track A hard-blocks mobile for V1. Track B's V1 is physical keyboard only; its OS-keyboard path is Stage 7. Unreconciled | `…design.md` F5 |
 | GenAI model/hosting choice | Still deferred; the swappable `LLM_PROVIDER` boundary is settled | `architecture.md`; origin §4 |
 
 ---
@@ -77,11 +77,11 @@ Each row keeps the origin feature and adds only what later documents changed or 
 | A7 | Lyric and Text Lab | `.mp3` or pasted text to 8–12 words, 2–4 notes, 5 cloze questions; 3 bundled sample songs | Asynchronous via events; never blocks a request. "Push to Reflex Arena" is not in Track B's current docs |
 | A8 | Daily Culture Drill | Per-locale cron, 3 difficulty variants, 15-question pool (10 served), 30-day non-repeat log | Pre-seeded rows keep demos from stalling on external APIs |
 
-Track A constraints that apply to every A-feature (from [`track-a/track_a_initial_proposal.md`](track-a/track_a_initial_proposal.md)): functional over polished; no streak-guilt or loss-framed copy; no mid-exercise resume; desktop-only with a hard block; accessibility out of V1; English-only content that must not hard-code a single language into layout or architecture; ES2023 build target; no hard runtime dependency on a live LLM.
+Track A constraints that apply to every A-feature (from [`track_a_initial_proposal.md`](track_a_initial_proposal.md)): functional over polished; no streak-guilt or loss-framed copy; no mid-exercise resume; desktop-only with a hard block; accessibility out of V1; English-only content that must not hard-code a single language into layout or architecture; ES2023 build target; no hard runtime dependency on a live LLM.
 
 ### Track B
 
-Specified in [`reflex_arena.md`](reflex_arena.md) with its own **[V1]** / **[Later]** labels; not restated. The mechanics that shape the data model are `effort_units` scoring (§2), `context_hint` (§3), `Net Score` and the skip penalty (§5), struggling-word detection (§6, Later), batches (§7), and the wire contract (§8).
+Specified in [`reflex_arena.md`](../reflex_arena.md) with its own **[V1]** / **[Later]** labels; not restated. The mechanics that shape the data model are `effort_units` scoring (§2), `context_hint` (§3), `Net Score` and the skip penalty (§5), struggling-word detection (§6, Later), batches (§7), and the wire contract (§8).
 
 ### Track C
 
@@ -114,7 +114,7 @@ The origin draft's 10 tables, updated. "Owner" is the module that should write t
 
 **Stable word ID.** Both tracks key on it: Track B's per-word log and Track A's `user_word_progress` rows. `reflex_arena.md` gives two bases: §3.1 `(language_code, target_word, reading, sense_tag)` and decision #21 UUIDv5 of language + lemma + part of speech + sense, with a frozen `pool_version = 1` (awaiting confirmation). One must be chosen before the first seed (design doc O8).
 
-**Gaps the proposals expose** (evidence in `track-a/track_a_functional_oriented_design.md` §9). Each needs a decision before the dependent stage:
+**Gaps the proposals expose** (evidence in `track_a_functional_oriented_design.md` §9). Each needs a decision before the dependent stage:
 
 - **G1** — per-user, per-language Track A state: placement rank and Focus Track.
 - **G2** — a word↔sentence link so A4 and A5 can find sentences containing a given word.
@@ -144,13 +144,13 @@ flowchart LR
     Social --> Identity
 ```
 
-Rule from `architecture.md`: a module depends on another's public interface, never its internals. The `Immersion` ↔ `ReflexArena` pair is the only two-way dependency, and it is dotted because **Track B's V1 makes no call into `Immersion` and `Immersion` makes none into it**. The six future flows and the functions that carry them are in [`track-a/track_a_functional_oriented_design.md`](track-a/track_a_functional_oriented_design.md) §5.2 and §7. `Social` reading `sprint_runs` is a one-way read of a table `ReflexArena` owns, and should go through a function for the same reason.
+Rule from `architecture.md`: a module depends on another's public interface, never its internals. The `Immersion` ↔ `ReflexArena` pair is the only two-way dependency, and it is dotted because **Track B's V1 makes no call into `Immersion` and `Immersion` makes none into it**. The six future flows and the functions that carry them are in [`track_a_functional_oriented_design.md`](track_a_functional_oriented_design.md) §5.2 and §7. `Social` reading `sprint_runs` is a one-way read of a table `ReflexArena` owns, and should go through a function for the same reason.
 
 ---
 
 ## 7. Proposed stage ladder
 
-Two lanes plus one shared stage. Each stage is small enough to ship and revert alone and ends in a test that can fail. Before any stage starts, rerun the baseline (Axiom 6). Stages are not estimated in days: the Track A calendar window in `track-a/track_a_initial_proposal.md` §2 is a constraint, not an effort estimate, and there is no velocity data yet.
+Two lanes plus one shared stage. Each stage is small enough to ship and revert alone and ends in a test that can fail. Before any stage starts, rerun the baseline (Axiom 6). Stages are not estimated in days: the Track A calendar window in `track_a_initial_proposal.md` §2 is a constraint, not an effort estimate, and there is no velocity data yet.
 
 **How settled each stage is** (the "Firmness" column):
 

@@ -1,0 +1,897 @@
+[
+  {
+    "name": "spec example: 38 solved, 2 skipped, 12 deleted -> 211",
+    "words": [
+      {
+        "wordId": "w0",
+        "outcome": "solved",
+        "typedAnswer": "ciudad",
+        "deletedUnits": 1,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w1",
+        "outcome": "solved",
+        "typedAnswer": "camino",
+        "deletedUnits": 1,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w2",
+        "outcome": "solved",
+        "typedAnswer": "cuerpo",
+        "deletedUnits": 1,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w3",
+        "outcome": "solved",
+        "typedAnswer": "ventan",
+        "deletedUnits": 1,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w4",
+        "outcome": "solved",
+        "typedAnswer": "tomate",
+        "deletedUnits": 1,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w5",
+        "outcome": "solved",
+        "typedAnswer": "sillas",
+        "deletedUnits": 1,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w6",
+        "outcome": "solved",
+        "typedAnswer": "playas",
+        "deletedUnits": 1,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w7",
+        "outcome": "solved",
+        "typedAnswer": "bosque",
+        "deletedUnits": 1,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w8",
+        "outcome": "solved",
+        "typedAnswer": "pueblo",
+        "deletedUnits": 1,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w9",
+        "outcome": "solved",
+        "typedAnswer": "nombre",
+        "deletedUnits": 1,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w10",
+        "outcome": "solved",
+        "typedAnswer": "jardin",
+        "deletedUnits": 1,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w11",
+        "outcome": "solved",
+        "typedAnswer": "ciudad",
+        "deletedUnits": 1,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w12",
+        "outcome": "solved",
+        "typedAnswer": "camino",
+        "deletedUnits": 0,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w13",
+        "outcome": "solved",
+        "typedAnswer": "cuerpo",
+        "deletedUnits": 0,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w14",
+        "outcome": "solved",
+        "typedAnswer": "ventan",
+        "deletedUnits": 0,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w15",
+        "outcome": "solved",
+        "typedAnswer": "tomate",
+        "deletedUnits": 0,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w16",
+        "outcome": "solved",
+        "typedAnswer": "sillas",
+        "deletedUnits": 0,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w17",
+        "outcome": "solved",
+        "typedAnswer": "playas",
+        "deletedUnits": 0,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w18",
+        "outcome": "solved",
+        "typedAnswer": "bosque",
+        "deletedUnits": 0,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w19",
+        "outcome": "solved",
+        "typedAnswer": "pueblo",
+        "deletedUnits": 0,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w20",
+        "outcome": "solved",
+        "typedAnswer": "nombre",
+        "deletedUnits": 0,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w21",
+        "outcome": "solved",
+        "typedAnswer": "jardin",
+        "deletedUnits": 0,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w22",
+        "outcome": "solved",
+        "typedAnswer": "ciudad",
+        "deletedUnits": 0,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w23",
+        "outcome": "solved",
+        "typedAnswer": "camino",
+        "deletedUnits": 0,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w24",
+        "outcome": "solved",
+        "typedAnswer": "cuerpo",
+        "deletedUnits": 0,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w25",
+        "outcome": "solved",
+        "typedAnswer": "ventan",
+        "deletedUnits": 0,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w26",
+        "outcome": "solved",
+        "typedAnswer": "tomate",
+        "deletedUnits": 0,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w27",
+        "outcome": "solved",
+        "typedAnswer": "sillas",
+        "deletedUnits": 0,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w28",
+        "outcome": "solved",
+        "typedAnswer": "playas",
+        "deletedUnits": 0,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w29",
+        "outcome": "solved",
+        "typedAnswer": "bosque",
+        "deletedUnits": 0,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w30",
+        "outcome": "solved",
+        "typedAnswer": "pueblo",
+        "deletedUnits": 0,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w31",
+        "outcome": "solved",
+        "typedAnswer": "nombre",
+        "deletedUnits": 0,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w32",
+        "outcome": "solved",
+        "typedAnswer": "jardin",
+        "deletedUnits": 0,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w33",
+        "outcome": "solved",
+        "typedAnswer": "ciudad",
+        "deletedUnits": 0,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w34",
+        "outcome": "solved",
+        "typedAnswer": "camino",
+        "deletedUnits": 0,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w35",
+        "outcome": "solved",
+        "typedAnswer": "cuerpo",
+        "deletedUnits": 0,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w36",
+        "outcome": "solved",
+        "typedAnswer": "ventan",
+        "deletedUnits": 0,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w37",
+        "outcome": "solved",
+        "typedAnswer": "tomate",
+        "deletedUnits": 0,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w40",
+        "outcome": "skipped",
+        "typedAnswer": "",
+        "deletedUnits": 3,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w41",
+        "outcome": "skipped",
+        "typedAnswer": "",
+        "deletedUnits": 0,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w42",
+        "outcome": "unfinished",
+        "typedAnswer": "",
+        "deletedUnits": 5,
+        "canonicalEffortUnits": 6
+      }
+    ],
+    "expected": {
+      "solvedUnits": 228,
+      "deletedUnits": 12,
+      "accuracy": 0.95,
+      "skips": 2,
+      "skipPenalty": 6,
+      "wordsSolved": 38,
+      "netScore": 211
+    }
+  },
+  {
+    "name": "mismatch scored as unsolved -> 206",
+    "words": [
+      {
+        "wordId": "w0",
+        "outcome": "solved",
+        "typedAnswer": "ciudad",
+        "deletedUnits": 1,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w1",
+        "outcome": "solved",
+        "typedAnswer": "camino",
+        "deletedUnits": 1,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w2",
+        "outcome": "solved",
+        "typedAnswer": "cuerpo",
+        "deletedUnits": 1,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w3",
+        "outcome": "solved",
+        "typedAnswer": "ventan",
+        "deletedUnits": 1,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w4",
+        "outcome": "solved",
+        "typedAnswer": "tomate",
+        "deletedUnits": 1,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w5",
+        "outcome": "solved",
+        "typedAnswer": "sillas",
+        "deletedUnits": 1,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w6",
+        "outcome": "solved",
+        "typedAnswer": "playas",
+        "deletedUnits": 1,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w7",
+        "outcome": "solved",
+        "typedAnswer": "bosque",
+        "deletedUnits": 1,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w8",
+        "outcome": "solved",
+        "typedAnswer": "pueblo",
+        "deletedUnits": 1,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w9",
+        "outcome": "solved",
+        "typedAnswer": "nombre",
+        "deletedUnits": 1,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w10",
+        "outcome": "solved",
+        "typedAnswer": "jardin",
+        "deletedUnits": 1,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w11",
+        "outcome": "solved",
+        "typedAnswer": "ciudad",
+        "deletedUnits": 0,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w12",
+        "outcome": "solved",
+        "typedAnswer": "camino",
+        "deletedUnits": 0,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w13",
+        "outcome": "solved",
+        "typedAnswer": "cuerpo",
+        "deletedUnits": 0,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w14",
+        "outcome": "solved",
+        "typedAnswer": "ventan",
+        "deletedUnits": 0,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w15",
+        "outcome": "solved",
+        "typedAnswer": "tomate",
+        "deletedUnits": 0,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w16",
+        "outcome": "solved",
+        "typedAnswer": "sillas",
+        "deletedUnits": 0,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w17",
+        "outcome": "solved",
+        "typedAnswer": "playas",
+        "deletedUnits": 0,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w18",
+        "outcome": "solved",
+        "typedAnswer": "bosque",
+        "deletedUnits": 0,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w19",
+        "outcome": "solved",
+        "typedAnswer": "pueblo",
+        "deletedUnits": 0,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w20",
+        "outcome": "solved",
+        "typedAnswer": "nombre",
+        "deletedUnits": 0,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w21",
+        "outcome": "solved",
+        "typedAnswer": "jardin",
+        "deletedUnits": 0,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w22",
+        "outcome": "solved",
+        "typedAnswer": "ciudad",
+        "deletedUnits": 0,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w23",
+        "outcome": "solved",
+        "typedAnswer": "camino",
+        "deletedUnits": 0,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w24",
+        "outcome": "solved",
+        "typedAnswer": "cuerpo",
+        "deletedUnits": 0,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w25",
+        "outcome": "solved",
+        "typedAnswer": "ventan",
+        "deletedUnits": 0,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w26",
+        "outcome": "solved",
+        "typedAnswer": "tomate",
+        "deletedUnits": 0,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w27",
+        "outcome": "solved",
+        "typedAnswer": "sillas",
+        "deletedUnits": 0,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w28",
+        "outcome": "solved",
+        "typedAnswer": "playas",
+        "deletedUnits": 0,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w29",
+        "outcome": "solved",
+        "typedAnswer": "bosque",
+        "deletedUnits": 0,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w30",
+        "outcome": "solved",
+        "typedAnswer": "pueblo",
+        "deletedUnits": 0,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w31",
+        "outcome": "solved",
+        "typedAnswer": "nombre",
+        "deletedUnits": 0,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w32",
+        "outcome": "solved",
+        "typedAnswer": "jardin",
+        "deletedUnits": 0,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w33",
+        "outcome": "solved",
+        "typedAnswer": "ciudad",
+        "deletedUnits": 0,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w34",
+        "outcome": "solved",
+        "typedAnswer": "camino",
+        "deletedUnits": 0,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w35",
+        "outcome": "solved",
+        "typedAnswer": "cuerpo",
+        "deletedUnits": 0,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w36",
+        "outcome": "solved",
+        "typedAnswer": "ventan",
+        "deletedUnits": 0,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w50",
+        "outcome": "skipped",
+        "typedAnswer": "",
+        "deletedUnits": 0,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w51",
+        "outcome": "skipped",
+        "typedAnswer": "",
+        "deletedUnits": 0,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w52",
+        "outcome": "unfinished",
+        "typedAnswer": "",
+        "deletedUnits": 1,
+        "canonicalEffortUnits": 6
+      }
+    ],
+    "expected": {
+      "solvedUnits": 222,
+      "deletedUnits": 11,
+      "accuracy": 0.95279,
+      "skips": 2,
+      "skipPenalty": 6,
+      "wordsSolved": 37,
+      "netScore": 206
+    }
+  },
+  {
+    "name": "empty run",
+    "words": [],
+    "expected": {
+      "solvedUnits": 0,
+      "deletedUnits": 0,
+      "accuracy": 1.0,
+      "skips": 0,
+      "skipPenalty": 0,
+      "wordsSolved": 0,
+      "netScore": 0
+    }
+  },
+  {
+    "name": "all skipped: score clamps to 0",
+    "words": [
+      {
+        "wordId": "w1",
+        "outcome": "skipped",
+        "typedAnswer": "",
+        "deletedUnits": 0,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w2",
+        "outcome": "skipped",
+        "typedAnswer": "",
+        "deletedUnits": 0,
+        "canonicalEffortUnits": 6
+      }
+    ],
+    "expected": {
+      "solvedUnits": 0,
+      "deletedUnits": 0,
+      "accuracy": 1.0,
+      "skips": 2,
+      "skipPenalty": 6,
+      "wordsSolved": 0,
+      "netScore": 0
+    }
+  },
+  {
+    "name": "perfect run",
+    "words": [
+      {
+        "wordId": "w1",
+        "outcome": "solved",
+        "typedAnswer": "casa",
+        "deletedUnits": 0,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w2",
+        "outcome": "solved",
+        "typedAnswer": "agua",
+        "deletedUnits": 0,
+        "canonicalEffortUnits": 6
+      }
+    ],
+    "expected": {
+      "solvedUnits": 8,
+      "deletedUnits": 0,
+      "accuracy": 1.0,
+      "skips": 0,
+      "skipPenalty": 0,
+      "wordsSolved": 2,
+      "netScore": 8
+    }
+  },
+  {
+    "name": "half rounds up (2.5 -> 3)",
+    "words": [
+      {
+        "wordId": "w1",
+        "outcome": "solved",
+        "typedAnswer": "mundo",
+        "deletedUnits": 5,
+        "canonicalEffortUnits": 6
+      }
+    ],
+    "expected": {
+      "solvedUnits": 5,
+      "deletedUnits": 5,
+      "accuracy": 0.5,
+      "skips": 0,
+      "skipPenalty": 0,
+      "wordsSolved": 1,
+      "netScore": 3
+    }
+  },
+  {
+    "name": "6.125 rounds down to 6",
+    "words": [
+      {
+        "wordId": "w1",
+        "outcome": "solved",
+        "typedAnswer": "ventana",
+        "deletedUnits": 1,
+        "canonicalEffortUnits": 6
+      }
+    ],
+    "expected": {
+      "solvedUnits": 7,
+      "deletedUnits": 1,
+      "accuracy": 0.875,
+      "skips": 0,
+      "skipPenalty": 0,
+      "wordsSolved": 1,
+      "netScore": 6
+    }
+  },
+  {
+    "name": "deletions on skipped and unfinished words are excluded",
+    "words": [
+      {
+        "wordId": "w1",
+        "outcome": "solved",
+        "typedAnswer": "casa",
+        "deletedUnits": 0,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w2",
+        "outcome": "skipped",
+        "typedAnswer": "",
+        "deletedUnits": 100,
+        "canonicalEffortUnits": 4
+      },
+      {
+        "wordId": "w3",
+        "outcome": "unfinished",
+        "typedAnswer": "",
+        "deletedUnits": 50,
+        "canonicalEffortUnits": 6
+      }
+    ],
+    "expected": {
+      "solvedUnits": 4,
+      "deletedUnits": 0,
+      "accuracy": 1.0,
+      "skips": 1,
+      "skipPenalty": 2,
+      "wordsSolved": 1,
+      "netScore": 2
+    }
+  },
+  {
+    "name": "units follow the typed variant, not the canonical word",
+    "words": [
+      {
+        "wordId": "w1",
+        "outcome": "solved",
+        "typedAnswer": "auto",
+        "deletedUnits": 0,
+        "canonicalEffortUnits": 5
+      }
+    ],
+    "expected": {
+      "solvedUnits": 4,
+      "deletedUnits": 0,
+      "accuracy": 1.0,
+      "skips": 0,
+      "skipPenalty": 0,
+      "wordsSolved": 1,
+      "netScore": 4
+    }
+  },
+  {
+    "name": "accented answer counts 2 per accent",
+    "words": [
+      {
+        "wordId": "w1",
+        "outcome": "solved",
+        "typedAnswer": "café",
+        "deletedUnits": 0,
+        "canonicalEffortUnits": 5
+      }
+    ],
+    "expected": {
+      "solvedUnits": 5,
+      "deletedUnits": 0,
+      "accuracy": 1.0,
+      "skips": 0,
+      "skipPenalty": 0,
+      "wordsSolved": 1,
+      "netScore": 5
+    }
+  },
+  {
+    "name": "skip penalty by canonical units 1,3,4,5,9",
+    "words": [
+      {
+        "wordId": "w1",
+        "outcome": "solved",
+        "typedAnswer": "ciudad",
+        "deletedUnits": 0,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w2",
+        "outcome": "solved",
+        "typedAnswer": "camino",
+        "deletedUnits": 0,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w3",
+        "outcome": "solved",
+        "typedAnswer": "cuerpo",
+        "deletedUnits": 0,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w4",
+        "outcome": "solved",
+        "typedAnswer": "tomate",
+        "deletedUnits": 0,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w5",
+        "outcome": "solved",
+        "typedAnswer": "sillas",
+        "deletedUnits": 0,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w10",
+        "outcome": "skipped",
+        "typedAnswer": "",
+        "deletedUnits": 0,
+        "canonicalEffortUnits": 1
+      },
+      {
+        "wordId": "w11",
+        "outcome": "skipped",
+        "typedAnswer": "",
+        "deletedUnits": 0,
+        "canonicalEffortUnits": 3
+      },
+      {
+        "wordId": "w12",
+        "outcome": "skipped",
+        "typedAnswer": "",
+        "deletedUnits": 0,
+        "canonicalEffortUnits": 4
+      },
+      {
+        "wordId": "w13",
+        "outcome": "skipped",
+        "typedAnswer": "",
+        "deletedUnits": 0,
+        "canonicalEffortUnits": 5
+      },
+      {
+        "wordId": "w14",
+        "outcome": "skipped",
+        "typedAnswer": "",
+        "deletedUnits": 0,
+        "canonicalEffortUnits": 9
+      }
+    ],
+    "expected": {
+      "solvedUnits": 30,
+      "deletedUnits": 0,
+      "accuracy": 1.0,
+      "skips": 5,
+      "skipPenalty": 14,
+      "wordsSolved": 5,
+      "netScore": 16
+    }
+  },
+  {
+    "name": "negative result clamps to 0",
+    "words": [
+      {
+        "wordId": "w1",
+        "outcome": "solved",
+        "typedAnswer": "ya",
+        "deletedUnits": 0,
+        "canonicalEffortUnits": 6
+      },
+      {
+        "wordId": "w2",
+        "outcome": "skipped",
+        "typedAnswer": "",
+        "deletedUnits": 0,
+        "canonicalEffortUnits": 20
+      }
+    ],
+    "expected": {
+      "solvedUnits": 2,
+      "deletedUnits": 0,
+      "accuracy": 1.0,
+      "skips": 1,
+      "skipPenalty": 10,
+      "wordsSolved": 1,
+      "netScore": 0
+    }
+  }
+]

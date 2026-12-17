@@ -276,7 +276,7 @@ Places where the models above don't connect to the documents as written. "No col
 
 ## 10. Open items and limitations
 
-**Questions for the Track B collaborator and developers** (nothing here is decided). Numbers are referenced from [`../implementation_proposal.md`](../implementation_proposal.md).
+**Questions for the Track B collaborator and developers** (nothing here is decided). Numbers are referenced from [`implementation_proposal.md`](implementation_proposal.md).
 
 | # | Question | Needed by |
 | :-: | :--- | :--- |

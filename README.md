@@ -60,3 +60,4 @@ Licensed under the [Apache License 2.0](LICENSE).
 [FastAPI-url]: https://fastapi.tiangolo.com/
 [PostgreSQL]: https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white&style=flat
 [PostgreSQL-url]: https://www.postgresql.org/
+

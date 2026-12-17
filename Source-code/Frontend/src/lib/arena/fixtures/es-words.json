@@ -1,0 +1,558 @@
+[
+  {
+    "id": "es-001",
+    "prompt": "house",
+    "pos": "noun",
+    "context_hint": null,
+    "answer": "casa",
+    "accepted_answers": [
+      "casa"
+    ],
+    "effort_units": 4
+  },
+  {
+    "id": "es-002",
+    "prompt": "water",
+    "pos": "noun",
+    "context_hint": null,
+    "answer": "agua",
+    "accepted_answers": [
+      "agua"
+    ],
+    "effort_units": 4
+  },
+  {
+    "id": "es-003",
+    "prompt": "sun",
+    "pos": "noun",
+    "context_hint": null,
+    "answer": "sol",
+    "accepted_answers": [
+      "sol"
+    ],
+    "effort_units": 3
+  },
+  {
+    "id": "es-004",
+    "prompt": "sea",
+    "pos": "noun",
+    "context_hint": null,
+    "answer": "mar",
+    "accepted_answers": [
+      "mar"
+    ],
+    "effort_units": 3
+  },
+  {
+    "id": "es-005",
+    "prompt": "bread",
+    "pos": "noun",
+    "context_hint": null,
+    "answer": "pan",
+    "accepted_answers": [
+      "pan"
+    ],
+    "effort_units": 3
+  },
+  {
+    "id": "es-006",
+    "prompt": "dog",
+    "pos": "noun",
+    "context_hint": null,
+    "answer": "perro",
+    "accepted_answers": [
+      "perro"
+    ],
+    "effort_units": 5
+  },
+  {
+    "id": "es-007",
+    "prompt": "big",
+    "pos": "adj",
+    "context_hint": null,
+    "answer": "grande",
+    "accepted_answers": [
+      "grande"
+    ],
+    "effort_units": 6
+  },
+  {
+    "id": "es-008",
+    "prompt": "to eat",
+    "pos": "verb",
+    "context_hint": null,
+    "answer": "comer",
+    "accepted_answers": [
+      "comer"
+    ],
+    "effort_units": 5
+  },
+  {
+    "id": "es-009",
+    "prompt": "to speak",
+    "pos": "verb",
+    "context_hint": null,
+    "answer": "hablar",
+    "accepted_answers": [
+      "hablar"
+    ],
+    "effort_units": 6
+  },
+  {
+    "id": "es-010",
+    "prompt": "book",
+    "pos": "noun",
+    "context_hint": null,
+    "answer": "libro",
+    "accepted_answers": [
+      "libro"
+    ],
+    "effort_units": 5
+  },
+  {
+    "id": "es-011",
+    "prompt": "city",
+    "pos": "noun",
+    "context_hint": null,
+    "answer": "ciudad",
+    "accepted_answers": [
+      "ciudad"
+    ],
+    "effort_units": 6
+  },
+  {
+    "id": "es-012",
+    "prompt": "friend",
+    "pos": "noun",
+    "context_hint": null,
+    "answer": "amigo",
+    "accepted_answers": [
+      "amigo"
+    ],
+    "effort_units": 5
+  },
+  {
+    "id": "es-013",
+    "prompt": "window",
+    "pos": "noun",
+    "context_hint": null,
+    "answer": "ventana",
+    "accepted_answers": [
+      "ventana"
+    ],
+    "effort_units": 7
+  },
+  {
+    "id": "es-014",
+    "prompt": "restaurant",
+    "pos": "noun",
+    "context_hint": null,
+    "answer": "restaurante",
+    "accepted_answers": [
+      "restaurante"
+    ],
+    "effort_units": 11
+  },
+  {
+    "id": "es-015",
+    "prompt": "butterfly",
+    "pos": "noun",
+    "context_hint": null,
+    "answer": "mariposa",
+    "accepted_answers": [
+      "mariposa"
+    ],
+    "effort_units": 8
+  },
+  {
+    "id": "es-016",
+    "prompt": "university",
+    "pos": "noun",
+    "context_hint": null,
+    "answer": "universidad",
+    "accepted_answers": [
+      "universidad"
+    ],
+    "effort_units": 11
+  },
+  {
+    "id": "es-017",
+    "prompt": "elephant",
+    "pos": "noun",
+    "context_hint": null,
+    "answer": "elefante",
+    "accepted_answers": [
+      "elefante"
+    ],
+    "effort_units": 8
+  },
+  {
+    "id": "es-018",
+    "prompt": "refrigerator",
+    "pos": "noun",
+    "context_hint": null,
+    "answer": "refrigerador",
+    "accepted_answers": [
+      "refrigerador",
+      "nevera",
+      "frigorífico"
+    ],
+    "effort_units": 12
+  },
+  {
+    "id": "es-019",
+    "prompt": "computer",
+    "pos": "noun",
+    "context_hint": null,
+    "answer": "computadora",
+    "accepted_answers": [
+      "computadora",
+      "ordenador"
+    ],
+    "effort_units": 11
+  },
+  {
+    "id": "es-020",
+    "prompt": "year",
+    "pos": "noun",
+    "context_hint": null,
+    "answer": "año",
+    "accepted_answers": [
+      "año"
+    ],
+    "effort_units": 3
+  },
+  {
+    "id": "es-021",
+    "prompt": "child (boy)",
+    "pos": "noun",
+    "context_hint": null,
+    "answer": "niño",
+    "accepted_answers": [
+      "niño"
+    ],
+    "effort_units": 4
+  },
+  {
+    "id": "es-022",
+    "prompt": "morning",
+    "pos": "noun",
+    "context_hint": "time of day",
+    "answer": "mañana",
+    "accepted_answers": [
+      "mañana"
+    ],
+    "effort_units": 6
+  },
+  {
+    "id": "es-023",
+    "prompt": "mountain",
+    "pos": "noun",
+    "context_hint": null,
+    "answer": "montaña",
+    "accepted_answers": [
+      "montaña"
+    ],
+    "effort_units": 7
+  },
+  {
+    "id": "es-024",
+    "prompt": "small",
+    "pos": "adj",
+    "context_hint": null,
+    "answer": "pequeño",
+    "accepted_answers": [
+      "pequeño"
+    ],
+    "effort_units": 7
+  },
+  {
+    "id": "es-025",
+    "prompt": "dream",
+    "pos": "noun",
+    "context_hint": null,
+    "answer": "sueño",
+    "accepted_answers": [
+      "sueño"
+    ],
+    "effort_units": 5
+  },
+  {
+    "id": "es-026",
+    "prompt": "sir",
+    "pos": "noun",
+    "context_hint": null,
+    "answer": "señor",
+    "accepted_answers": [
+      "señor"
+    ],
+    "effort_units": 5
+  },
+  {
+    "id": "es-027",
+    "prompt": "autumn",
+    "pos": "noun",
+    "context_hint": null,
+    "answer": "otoño",
+    "accepted_answers": [
+      "otoño"
+    ],
+    "effort_units": 5
+  },
+  {
+    "id": "es-028",
+    "prompt": "pineapple",
+    "pos": "noun",
+    "context_hint": null,
+    "answer": "piña",
+    "accepted_answers": [
+      "piña"
+    ],
+    "effort_units": 4
+  },
+  {
+    "id": "es-029",
+    "prompt": "coffee",
+    "pos": "noun",
+    "context_hint": null,
+    "answer": "café",
+    "accepted_answers": [
+      "café"
+    ],
+    "effort_units": 5
+  },
+  {
+    "id": "es-030",
+    "prompt": "truck",
+    "pos": "noun",
+    "context_hint": null,
+    "answer": "camión",
+    "accepted_answers": [
+      "camión"
+    ],
+    "effort_units": 7
+  },
+  {
+    "id": "es-031",
+    "prompt": "tree",
+    "pos": "noun",
+    "context_hint": null,
+    "answer": "árbol",
+    "accepted_answers": [
+      "árbol"
+    ],
+    "effort_units": 6
+  },
+  {
+    "id": "es-032",
+    "prompt": "pencil",
+    "pos": "noun",
+    "context_hint": null,
+    "answer": "lápiz",
+    "accepted_answers": [
+      "lápiz"
+    ],
+    "effort_units": 6
+  },
+  {
+    "id": "es-033",
+    "prompt": "music",
+    "pos": "noun",
+    "context_hint": null,
+    "answer": "música",
+    "accepted_answers": [
+      "música"
+    ],
+    "effort_units": 7
+  },
+  {
+    "id": "es-034",
+    "prompt": "telephone",
+    "pos": "noun",
+    "context_hint": null,
+    "answer": "teléfono",
+    "accepted_answers": [
+      "teléfono"
+    ],
+    "effort_units": 9
+  },
+  {
+    "id": "es-035",
+    "prompt": "English",
+    "pos": "adj",
+    "context_hint": null,
+    "answer": "inglés",
+    "accepted_answers": [
+      "inglés"
+    ],
+    "effort_units": 7
+  },
+  {
+    "id": "es-036",
+    "prompt": "also",
+    "pos": "adv",
+    "context_hint": null,
+    "answer": "también",
+    "accepted_answers": [
+      "también"
+    ],
+    "effort_units": 8
+  },
+  {
+    "id": "es-037",
+    "prompt": "bat (animal)",
+    "pos": "noun",
+    "context_hint": "animal",
+    "answer": "murciélago",
+    "accepted_answers": [
+      "murciélago"
+    ],
+    "effort_units": 11
+  },
+  {
+    "id": "es-038",
+    "prompt": "bank",
+    "pos": "noun",
+    "context_hint": "finance",
+    "answer": "banco",
+    "accepted_answers": [
+      "banco"
+    ],
+    "effort_units": 5
+  },
+  {
+    "id": "es-039",
+    "prompt": "lesson",
+    "pos": "noun",
+    "context_hint": null,
+    "answer": "lección",
+    "accepted_answers": [
+      "lección"
+    ],
+    "effort_units": 8
+  },
+  {
+    "id": "es-040",
+    "prompt": "easy",
+    "pos": "adj",
+    "context_hint": null,
+    "answer": "fácil",
+    "accepted_answers": [
+      "fácil"
+    ],
+    "effort_units": 6
+  },
+  {
+    "id": "es-041",
+    "prompt": "difficult",
+    "pos": "adj",
+    "context_hint": null,
+    "answer": "difícil",
+    "accepted_answers": [
+      "difícil"
+    ],
+    "effort_units": 8
+  },
+  {
+    "id": "es-042",
+    "prompt": "airport",
+    "pos": "noun",
+    "context_hint": null,
+    "answer": "aeropuerto",
+    "accepted_answers": [
+      "aeropuerto"
+    ],
+    "effort_units": 10
+  },
+  {
+    "id": "es-043",
+    "prompt": "penguin",
+    "pos": "noun",
+    "context_hint": null,
+    "answer": "pingüino",
+    "accepted_answers": [
+      "pingüino"
+    ],
+    "effort_units": 9
+  },
+  {
+    "id": "es-044",
+    "prompt": "shame",
+    "pos": "noun",
+    "context_hint": null,
+    "answer": "vergüenza",
+    "accepted_answers": [
+      "vergüenza"
+    ],
+    "effort_units": 10
+  },
+  {
+    "id": "es-045",
+    "prompt": "stork",
+    "pos": "noun",
+    "context_hint": null,
+    "answer": "cigüeña",
+    "accepted_answers": [
+      "cigüeña"
+    ],
+    "effort_units": 8
+  },
+  {
+    "id": "es-046",
+    "prompt": "ambiguity",
+    "pos": "noun",
+    "context_hint": null,
+    "answer": "ambigüedad",
+    "accepted_answers": [
+      "ambigüedad"
+    ],
+    "effort_units": 11
+  },
+  {
+    "id": "es-047",
+    "prompt": "car",
+    "pos": "noun",
+    "context_hint": null,
+    "answer": "coche",
+    "accepted_answers": [
+      "coche",
+      "carro",
+      "auto"
+    ],
+    "effort_units": 5
+  },
+  {
+    "id": "es-048",
+    "prompt": "automobile (formal)",
+    "pos": "noun",
+    "context_hint": "formal",
+    "answer": "automóvil",
+    "accepted_answers": [
+      "automóvil",
+      "auto"
+    ],
+    "effort_units": 10
+  },
+  {
+    "id": "es-049",
+    "prompt": "tomorrow",
+    "pos": "adv",
+    "context_hint": null,
+    "answer": "mañana",
+    "accepted_answers": [
+      "mañana"
+    ],
+    "effort_units": 6
+  },
+  {
+    "id": "es-050",
+    "prompt": "to live",
+    "pos": "verb",
+    "context_hint": null,
+    "answer": "vivir",
+    "accepted_answers": [
+      "vivir"
+    ],
+    "effort_units": 5
+  }
+]

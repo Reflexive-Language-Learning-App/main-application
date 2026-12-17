@@ -23,6 +23,7 @@ function makeRouter() {
     routes: [
       { path: "/app", name: "home", component: { template: "<div>home content</div>" } },
       { path: "/app/settings", name: "settings", component: { template: "<div>settings content</div>" } },
+      { path: "/app/arena", name: "arena", component: { template: "<div>arena content</div>" } },
       { path: "/auth/login", name: "login", component: { template: "<div />" } },
     ],
   });

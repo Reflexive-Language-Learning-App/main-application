@@ -23,10 +23,10 @@ Feature scope, priority, and technical approach are still being worked out — s
 
 ## Status
 
->[!WARNING]
->This project is in early planning. Only backend, frontend, and test scaffolding exists; no features are implemented yet.
+>[!NOTE]
+>Identity & Auth (email sign-up, login, verification, password reset) and Reflex Arena Stages 1–2 are complete. Track A's scheduling core (TA-1/TA-2) is in progress, blocked in part on Reflex Arena Stage 3's vocabulary table. No learner-facing screen is live yet — see [Milestones](../../milestones) for current stage status.
 >
->The project axioms, system architecture, and V1 tech stack are settled, while the data model and feature proposals remain under review before build work begins.
+>The project axioms, system architecture, and V1 tech stack are settled, while the data model and some feature proposals remain under review.
 
 ## Documentation
 
@@ -60,4 +60,3 @@ Licensed under the [Apache License 2.0](LICENSE).
 [FastAPI-url]: https://fastapi.tiangolo.com/
 [PostgreSQL]: https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white&style=flat
 [PostgreSQL-url]: https://www.postgresql.org/
-

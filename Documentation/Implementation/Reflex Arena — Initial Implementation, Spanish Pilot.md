@@ -176,7 +176,7 @@ Stages 6 and later are sized when each becomes `next`. Sequential total ≈ 18�
 
 ## 9. Relation to Other Docs
 
-- **Track A (the other lane):** the ladders meet at this ladder's Stage 3 (the shared Spanish seed, which gates Track A's TA-2) and later at TA-7, which needs Stage 2 — see [`../Proposal/track-a-v1-approach/track_a_v1_approach.md`](../Proposal/track-a-v1-approach/track_a_v1_approach.md) §8.
+- **Track A (the other lane):** the ladders meet at this ladder's Stage 3 (the shared Spanish seed, which gates Track A's TA-2) and later at TA-7, which needs Stage 2 — see [`../Proposal/track-a-v1/track_a_v1.md`](../Proposal/track-a-v1/track_a_v1.md) §8.
 - **Identity & Auth:** shipped; decisions in [`../Foundational/design-notes.md`](../Foundational/design-notes.md#identity--auth-v1-emailpassword-sessions-verification-reset-account-lifecycle); remaining work in [`out-of-scope-for-v1/`](out-of-scope-for-v1/README.md). Stages 1–3 have no dependency on it; Stage 4 needs `current_verified_user`, `GET /users/me` and the existing API client, plus the shared export (#43).
 - **Track A positions:** the Arena's position on each cross-track flow is in [proposal §15](../Proposal/reflex_arena.md#15-track-a-interlocks); both owners must sign off.
 

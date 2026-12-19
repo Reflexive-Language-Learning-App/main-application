@@ -1,7 +1,7 @@
 # Track A (Immersion) — V1 Approach
 
 > **Status:** Proposal. Stages TA-1 and TA-2 are committed to the build ladder [`../../Implementation/Track A — Initial Implementation, Core Loop.md`](../../Implementation/Track%20A%20%E2%80%94%20Initial%20Implementation%2C%20Core%20Loop.md); TA-3 to TA-8 are proposed and will change when they become `next`.
-> **Location:** `Documentation/Proposal/track-a-v1-approach/track_a_v1_approach.md`
+> **Location:** `Documentation/Proposal/track-a-v1/track_a_v1.md`
 > **Related Docs:** [`../reflex_arena.md`](../reflex_arena.md) (Track B), [`../../Foundational/project_axioms.md`](../../Foundational/project_axioms.md), [`../../Foundational/architecture.md`](../../Foundational/architecture.md), [`../../Foundational/tech_stack.md`](../../Foundational/tech_stack.md), [`../../Foundational/design-notes.md`](../../Foundational/design-notes.md) (Identity & Auth), [`../pre_implementation_decisions.md`](../pre_implementation_decisions.md), [`../../Foundational/initial Idea.md`](../../Foundational/initial%20Idea.md) (origin draft, reference only)
 > **Labels:** **[V1]** ships in the first release · **[Later]** designed but deliberately not in V1 · **[Cut]** rejected. Decision status for every question is in [§9](#9-decision-register).
 > **Numbering:** section numbers in this doc are fixed; new material is added at the end of a section or as a new last section, never by renumbering.

@@ -2,7 +2,7 @@
 
 Dec 16, 2026 · main
 
-Target design: [`../Proposal/track-a-v1-approach/track_a_v1_approach.md`](../Proposal/track-a-v1-approach/track_a_v1_approach.md) — read it first; this doc does not repeat it. It records **what is being built, in what order, and how each stage is checked**, for Track A (the `Immersion` module). Stages TA-1 and TA-2 are specified in full here, because they are built from this document alone; TA-3 to TA-8 are queued and are detailed only when they become `next`.
+Target design: [`../Proposal/track-a-v1/track_a_v1.md`](../Proposal/track-a-v1/track_a_v1.md) — read it first; this doc does not repeat it. It records **what is being built, in what order, and how each stage is checked**, for Track A (the `Immersion` module). Stages TA-1 and TA-2 are specified in full here, because they are built from this document alone; TA-3 to TA-8 are queued and are detailed only when they become `next`.
 
 > **TA-2 must wait for Reflex Arena Stage 3.** It needs the `vocabulary` table and the shared word-ID function that Stage 3 creates ([Reflex Arena ladder](Reflex%20Arena%20%E2%80%94%20Initial%20Implementation%2C%20Spanish%20Pilot.md) §5). **TA-1 waits for nothing** and can be built now, in parallel with Reflex Arena Stages 1–2.
 
@@ -114,7 +114,7 @@ def assemble_queue(due, slow, fresh, *, size=20, fresh_cap=8, mix=(0.4, 0.3, 0.3
 ```
 **Quotas:** `size × mix` rounded by **largest remainder, ties going to due reviews** (20 → 8 / 6 / 6).
 
-**Algorithm** (the approved default in precise form — the freed-slot handling in step 1 and the top-up in step 4 are a formalisation to confirm, [proposal §4.1](../Proposal/track-a-v1-approach/track_a_v1_approach.md)):
+**Algorithm** (the approved default in precise form — the freed-slot handling in step 1 and the top-up in step 4 are a formalisation to confirm, [proposal §4.1](../Proposal/track-a-v1/track_a_v1.md)):
 1. `slow_taken = min(len(slow), quota_slow)`; `freed = quota_slow − slow_taken`.
 2. `due_taken = min(len(due), quota_due + freed)`.
 3. `fresh_taken = min(len(fresh), fresh_cap, size − due_taken − slow_taken)`.
@@ -222,7 +222,7 @@ Exactly one stage is `current`.
 | TA-7 | First cross-track flow: `add_to_study_deck` | queued |
 | TA-8 | Closed pool and telemetry | queued — not staged |
 
-**Open items that must be decided before a queued stage becomes `next`** (the full register is in [proposal §9](../Proposal/track-a-v1-approach/track_a_v1_approach.md)):
+**Open items that must be decided before a queued stage becomes `next`** (the full register is in [proposal §9](../Proposal/track-a-v1/track_a_v1.md)):
 
 | Stage | Open |
 |---|---|

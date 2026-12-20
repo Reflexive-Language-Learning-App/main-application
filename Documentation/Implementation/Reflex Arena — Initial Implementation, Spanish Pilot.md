@@ -106,7 +106,7 @@ All decisions are settled in proposal §14 (#20, 21, 22, 28, 40, 48, 49).
 
 - **`vocabulary`:** `id` (UUIDv5), `language_code`, `target_word` (canonical answer), `reading` (nullable), `sense_tag`, `pos`, `primary_english_gloss`, `context_hint` (nullable), `accepted_answers` (JSONB), `grapheme_count`, `effort_units`, `frequency_rank`, `source`. Unique on `(language_code, target_word, reading, sense_tag)`.
 - **Pool tables:** a pool row (`pool_version`, language, effort-bin edges) and its member list. Ranked uses the frozen `pool_version = 1`.
-- **Seed pipeline:** frozen `wordfreq` ranking → Kaikki form-of lemma mapping → per-lemma frequency (ambiguous forms split equally) → keep nouns, infinitive verbs, adjectives, adverbs → rank → first 2,000 → glosses, `accepted_answers`, units → collision detection and `context_hint` passes 1–2 → hand-fixed review file for leftovers.
+- **Seed pipeline:** frozen `wordfreq` ranking → Kaikki form-of lemma mapping → per-lemma frequency (omit forms with competing function-word readings, split remaining ambiguous forms equally) → keep nouns, infinitive verbs, adjectives, adverbs → rank → first 2,000 → glosses, `accepted_answers`, units → collision detection and `context_hint` passes 1–2 → hand-fixed review file for leftovers.
 - **ID example:** `uuid5(NAMESPACE, "es|tener||verb.1")` — the same inputs give the same ID in every environment; a corrected spelling creates a new entry.
 - **Batch builder:** a pure function `build_batch(pool, rng, exclude_ids, size=30)` — 3 effort bins at the pool's quantiles, a proportional quota per bin by randomized rounding, uniform sampling without replacement inside each bin. A seeded RNG makes tests reproducible.
 - **Acceptance (simulation):** over 100,000 batches each word's frequency is within ±10% of expected, and 95% of batch totals are within ±10% of the mean.
@@ -115,6 +115,14 @@ All decisions are settled in proposal §14 (#20, 21, 22, 28, 40, 48, 49).
 **Tests (proposed; need approval under Axiom 5, #61):** seed idempotence (two runs → identical IDs and row count), ID stability, parity vectors, builder properties (30 unique words, quotas, exclusions), the simulation. **Manual:** review the top 100 and a random 50 of the pool.
 
 **Done when:** the Stage 3 question is answered by the simulation and the idempotence test, and the pool review is recorded. Before starting, the Track A lead must confirm the `vocabulary` schema ([proposal §15](../Proposal/reflex_arena.md#15-track-a-interlocks)).
+
+### Stage 3 quality check and Track A handoff
+
+**Quality check.** Can we remove frequency credited to verbs by ambiguous forms such as *una*, *como* and *para*, retain the other attested forms, and still pass the exposure and effort thresholds? Compare the previous and corrected candidates on the same input snapshot. Inspect the quality report, review the top 100 and the independent sample of 50, and import the reviewed snapshot twice on a fresh database. Keep an existing development V1 separate. A published version stays frozen.
+
+**Recommendation for the Track A lead (TA-3).** When choosing ten *new* words for beginners, try a soft target of four nouns, three verbs, two adjectives and one adverb. Use other eligible words to fill any gap. Keep due reviews on the scheduling algorithm and never postpone a review to meet a target. Compare variety and completion against frequency-only selection before adopting the preference. Track A owns that decision. Arena keeps frequency-based membership and effort-based batches, with no part-of-speech quotas.
+
+The shared contract remains Content's `make_word_id` and the `vocabulary` table. For reproduction and private snapshot import see [the backend guide](../../Source-code/Backend/ARENA_STAGE3.md).
 
 ## 6. Stage 4 — Sessions & Submit
 

@@ -24,6 +24,6 @@ app/
   main.py          wires the module routers together
 ```
 
-Each `modules/<name>/routes.py` is currently an empty `APIRouter()` stub — no vertical slice (endpoint + validation + logic + query, together) has been implemented in any module yet. `GET /health` is the only real endpoint, used as the Axiom 6 baseline check.
+Identity provides the account and authentication routes. Content owns `vocabulary` and `make_word_id`. Reflex Arena owns the versioned pool, importer and batch builder. Stage 3 adds no public endpoints. See [setup](ARENA_STAGE3.md), [acceptance](../../Documentation/Implementation/arena-stage3-acceptance.md) and [data terms](../../DATA_LICENSE.md).
 
 Before adding a slice: confirm `Tests/Backend` passes (`pytest`), per [Axiom 6](../../Documentation/Foundational/project_axioms.md). Several decisions that shape this layer are still open — see [`Documentation/Proposal/pre_implementation_decisions.md`](../../Documentation/Proposal/pre_implementation_decisions.md) (scoring wire contract, anti-cheat timing, connection pooling, job idempotency) — resolve the relevant item before building the slice that depends on it.

@@ -1,9 +1,9 @@
 # Source Code Readme
 
-Build status lives in [`Documentation/Implementation/README.md`](../Documentation/Implementation/README.md) — one staged ladder per feature. The structure below is initial scaffolding laid out against the now-settled stack in [`Documentation/Foundational/tech_stack.md`](../Documentation/Foundational/tech_stack.md) and [`Documentation/Foundational/architecture.md`](../Documentation/Foundational/architecture.md).
+See the [implementation index](../Documentation/Implementation/README.md) and [Spanish pilot acceptance](../Documentation/Implementation/arena-stage3-acceptance.md).
 
 - **[Backend](Backend/)** — FastAPI modular monolith, split by domain module, vertical slices within each module.
 - **[Frontend](Frontend/)** — Vue 3 + Vite SPA/PWA.
-- **[Tests](Tests/)** — `pytest` (backend), `Vitest` (frontend unit), `Playwright` (E2E, not yet scaffolded).
+- **[Tests](Tests/README.md)** — pytest, Vitest and Playwright.
 
-Per [Axiom 4](../Documentation/Foundational/project_axioms.md), this scaffolding is not a feature — no vertical slice is implemented inside any module yet. Per [Axiom 6](../Documentation/Foundational/project_axioms.md), run the baseline health checks in `Tests/` before building on top of this.
+The [Spanish seed and import guide](Backend/ARENA_STAGE3.md) covers the shared vocabulary and Ranked snapshot. Stage 4 will connect server sessions to the fixture-based Arena UI. Recheck the baseline before new work.

@@ -20,14 +20,19 @@ Retain the actual source file, release date, corrections and reports outside
 Git. The snapshot label must identify the input you used. The example uses
 a local folder outside the checkout.
 
+## Accepted pilot or new build?
+
+For the accepted Spanish V1, extract the teammate ZIP under `$HOME/arena-data` and skip to [teammate setup](#quality-pass-and-teammate-setup). Use the candidate digest in the [acceptance record](../../Documentation/Implementation/arena-stage3-acceptance.md). The seed extra is needed only for regeneration. Keep attribution with the files and see the [data licence](../../DATA_LICENSE.md).
+
 ## Build and inspect
 
 ```powershell
 $dir = Join-Path $HOME 'arena-data'
 $inputFile = Join-Path $dir 'kaikki.org-dictionary-Spanish.jsonl'
-$release = Read-Host 'Kaikki snapshot date or release'
-$out = Join-Path $dir 'es-v1'
+$release = '2026-12-20'  # Accepted snapshot label. Verify the source digest first.
+$out = Join-Path $dir 'es-rebuild'
 $flags = @($inputFile, '--snapshot', $release, '--pool-version', '1', '--out', $out)
+$flags += @('--corrections', (Join-Path $dir 'es-v1-corrected/corrections-v2.json'))
 python -m app.modules.reflex_arena.seed @flags
 ```
 
@@ -38,7 +43,7 @@ homographs, sense identity and synonyms. The first concise lexical gloss is a he
 attested heads. Check the ambiguous and unmapped/filtered counts. The Spanish
 alphabet is restricted to NFC letters including ñ, ü and accented vowels.
 
-Create a separate UTF-8 corrections.json keyed by actual review UUIDs. For example:
+For a new candidate only, copy corrections-v2.json into a separate UTF-8 corrections.json keyed by actual review UUIDs. For example:
 
 ```json
 {
@@ -54,13 +59,13 @@ Exclusions backfill from the next ranked entries. Rebuild and review the new
 candidate after corrections. Do not edit generated reports.
 
 ```powershell
-$flags += @('--corrections', (Join-Path $dir 'corrections.json'))
+$flags[-1] = Join-Path $dir 'corrections.json'  # Only for a new candidate
 python -m app.modules.reflex_arena.seed @flags
 ```
 
 ## Publish to the configured database
 
-Skip the corrections step when no overrides are needed. Verify validation.json
+Keep the accepted corrections file for an exact rebuild. Verify validation.json
 reports zero unresolved rows and a passing simulation. Record the reviewer,
 date, findings and review_sha256. Only after manual acceptance, run:
 

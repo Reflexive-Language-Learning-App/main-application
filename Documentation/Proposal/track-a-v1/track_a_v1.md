@@ -186,7 +186,7 @@ Each stage is small enough to ship and revert alone and ends in a test that can 
 | TA-7 | **First cross-track flow:** the public interface plus `add_to_study_deck` from the Arena's skipped-word review | Can Track B call Track A through a function only? | A skipped word added from the Arena results screen appears as New in the fresh pool; a Ranked run changes nothing | Proposed | TA-3; Arena Stage 2; O1 |
 | TA-8 | Closed pool and telemetry (flows 1, 3, 4, 6) | Does reflex telemetry change what Track A schedules? | A struggled word appears in a later slow slice; Ranked and Arithmetic runs change nothing | **Not staged** | TA-7; Track B's Later work staged; O2, O5 |
 
-**TA-2 waits for Reflex Arena Stage 3.** It needs the `vocabulary` table and the shared word-ID function that Stage 3 creates; whichever lane lands the `vocabulary` migration first lets the other proceed. **TA-1 does not wait for anything** and can run in parallel with Arena Stages 1–2.
+**TA-2 handoff.** The Track A lead approved the shared schema. Use the [accepted Arena Stage 3 contract](../../Implementation/arena-stage3-acceptance.md) once its revision is present. Keep progress keyed to the shared UUID.
 
 The lanes meet at the shared seed (Arena Stage 3) and, much later, at TA-7. Which lane runs as the next stage is a sequencing choice for the two owners, not a technical constraint.
 
@@ -227,7 +227,7 @@ Statuses: **Settled** · **Open** (to decide when its stage becomes `next`). Ite
 | TA-6 | Job redelivery semantics; review of GenAI output before it goes live |
 | TA-7 | O1: who writes `user_word_progress` (Arena prefers `Immersion`'s public functions; agreement needed) |
 | TA-8 | O2: what "studied" means (for example, any word past the New state); O5: how reflex telemetry becomes an FSRS rating |
-| Cross-cutting | O7: one mobile policy for the app (Track B plans an OS-keyboard path at its Stage 7; Track A hard-blocks mobile); the Track A lead's sign-off on the `vocabulary` schema before Arena Stage 3 starts; licence |
+| Cross-cutting | O7: one mobile policy for the app (Track B plans an OS-keyboard path at its Stage 7; Track A hard-blocks mobile) · public credits and licence review |
 | Discovery items | Q39 (biggest hesitation before committing to a session); visual vocabulary and attention/measurement (the layers of the discovery conversation not yet answered); the data-contract freeze with the collaborator |
 
 ---

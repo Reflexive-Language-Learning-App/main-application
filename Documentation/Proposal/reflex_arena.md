@@ -2,7 +2,7 @@
 
 > **Status:** Proposal. Stages 1–4 are specified in the build ladder [`../Implementation/Reflex Arena — Initial Implementation, Spanish Pilot.md`](../Implementation/Reflex%20Arena%20%E2%80%94%20Initial%20Implementation%2C%20Spanish%20Pilot.md) (Stages 1–2 are next to build); everything else here is target design, not built.
 > **Location:** `Documentation/Proposal/reflex_arena.md`
-> **Related Docs:** [`project_axioms.md`](../Foundational/project_axioms.md), [`tech_stack.md`](../Foundational/tech_stack.md), [`pre_implementation_decisions.md`](pre_implementation_decisions.md), [`track-a-v1-approach/`](track-a-v1-approach/README.md) (Track A), [`../Foundational/design-notes.md`](../Foundational/design-notes.md) (Identity & Auth decisions)
+> **Related Docs:** [`project_axioms.md`](../Foundational/project_axioms.md), [`tech_stack.md`](../Foundational/tech_stack.md), [`pre_implementation_decisions.md`](pre_implementation_decisions.md), [`track-a-v1/`](track-a-v1/README.md) (Track A), [`../Foundational/design-notes.md`](../Foundational/design-notes.md) (Identity & Auth decisions)
 > **Labels used below:** **[V1]** ships in the first release (Stages 1–5) · **[Later]** designed but deliberately not in V1 · **[Cut]** rejected. Decision status for every question lives in [§14](#14-decision-register).
 
 ---
@@ -439,7 +439,7 @@ Stages 1–5 are the complete Spanish, Text-only V1 slice. The ladder, with per-
 | 11 | Unranked customizer | §11.3, Script Drill (§11.4) |
 | 12 | More languages | Layouts and content as data |
 
-**Relation to Track A.** This ladder's Stage 3 (the Spanish seed) is also the shared seed Track A builds on: Track A's TA-2 waits for it, and the first cross-track flow (TA-7) needs Stage 2. The meeting points are listed in [`track-a-v1-approach/track_a_v1_approach.md`](track-a-v1-approach/track_a_v1_approach.md) §8; this doc's positions on the six flows are in §15.
+**Relation to Track A.** This ladder's Stage 3 (the Spanish seed) is also the shared seed Track A builds on: Track A's TA-2 waits for it, and the first cross-track flow (TA-7) needs Stage 2. The meeting points are listed in [`track-a-v1/track_a_v1.md`](track-a-v1/track_a_v1.md) §8; this doc's positions on the six flows are in §15.
 
 **Backlog (not staged):** in-app touch keyboard, anti-cheat hardening (rate limits after Identity's queued stage, flag/shadow tooling, top-of-board manual review, heartbeat, answer hashing, throttling `/next-batch` to what the speed ceiling allows), the Closed pool once Track A exists, Arithmetic.
 
@@ -538,7 +538,7 @@ Statuses: **Settled** (decided and reflected above) · **Awaiting** (needs appro
 
 ## 15. Track A Interlocks
 
-The six data flows are defined in [`track-a-v1-approach/track_a_v1_approach.md`](track-a-v1-approach/track_a_v1_approach.md) §7; that doc is their home. This section records only **the Arena's position** on each; the cross-track contract still needs both owners' sign-off.
+The six data flows are defined in [`track-a-v1/track_a_v1.md`](track-a-v1/track_a_v1.md) §7; that doc is their home. This section records only **the Arena's position** on each; the cross-track contract still needs both owners' sign-off.
 
 | Topic | Arena position |
 | :--- | :--- |

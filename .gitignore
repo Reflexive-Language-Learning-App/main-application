@@ -1,5 +1,6 @@
 *.txt
 *.patch
+*.xml
 
 # Python (Source-code/Backend)
 __pycache__/

@@ -24,6 +24,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import get_settings
 from app.core.csrf import OriginAllowlistMiddleware
 from app.modules.content.routes import router as content_router
+from app.modules.identity.profiles import router as profile_router
 from app.modules.identity.routes import router as identity_router
 from app.modules.immersion.routes import router as immersion_router
 from app.modules.reflex_arena.routes import router as reflex_arena_router
@@ -51,6 +52,7 @@ app.add_middleware(
 )
 
 app.include_router(identity_router, prefix="/api/identity", tags=["Identity"])
+app.include_router(profile_router, prefix="/api/identity", tags=["Identity"])
 app.include_router(immersion_router, prefix="/api/immersion", tags=["Immersion"])
 app.include_router(reflex_arena_router, prefix="/api/reflex-arena", tags=["ReflexArena"])
 app.include_router(social_router, prefix="/api/social", tags=["Social"])

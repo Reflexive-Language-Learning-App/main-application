@@ -16,7 +16,7 @@ Graduated 2026-12-11 from `Documentation/Proposal/login/{login-and-sessions,regi
 
 **Password strength:** score-based (`zxcvbn`, PyPI package, not `zxcvbn-python`), not rule-based, scoring the email as a `user_inputs` penalty, capped at 128 characters before `zxcvbn` runs. Runs on register, reset, and password change.
 
-**Email verification:** soft-gated — an unverified account can fully register and log in; verification is required per-route as routes need it (`current_verified_user`), starting with ranked leaderboard submission once that route exists. Mechanism is `fastapi-users`' own stateless, signed JWT (self-invalidating when the password changes), accepted over the DB-backed single-use design originally proposed: functionally still single-use in effect, the only real loss is bulk/audit revocation, which nothing in V1 needs.
+**Email verification:** soft-gated — an unverified account can fully register and log in; verification is required per-route as routes need it (`current_verified_user`), first by the profile and Immersion routes, and by ranked leaderboard submission once that route exists. Mechanism is `fastapi-users`' own stateless, signed JWT (self-invalidating when the password changes), accepted over the DB-backed single-use design originally proposed: functionally still single-use in effect, the only real loss is bulk/audit revocation, which nothing in V1 needs.
 
 **Password reset:** same stateless-JWT mechanism as verification; a successful reset (and any password change) revokes every access token and refresh-token family the account holds, across all three transports — this is a tested hook (`tokens.revoke_all_sessions_for_user`), not incidental library behavior. Request/confirm responses are identical whether or not the email is registered (no enumeration leak).
 
@@ -27,3 +27,24 @@ Graduated 2026-12-11 from `Documentation/Proposal/login/{login-and-sessions,regi
 **Wire contract shape:** every endpoint returns `fastapi-users`' own `{detail: "SCREAMING_SNAKE_CODE"}` error shape (sometimes nested, e.g. `{detail: {code, reason}}`), not the `{error: "snake_case_code"}` shape the original proposal specified. This has been true since the first endpoint shipped. **Still an open decision** (not settled by shipping): standardize on `detail` going forward, or add a response-shaping layer — tracked as a carried-over flag in the active implementation ladder, not resolved here.
 
 **Settings UI:** account/session controls live under `/app/settings/*` (`SettingsLayout.vue` + one view per bucket — Account & Profile, Security & Login, Notifications, Privacy & Data, Appearance & Preferences, About), replacing the single flat settings view. Each control is either real or an inert `Stub*` component with a stated reason — never a silently-accepted no-op.
+
+## Track A (Immersion): V1 core loop, TA-1 to TA-3
+
+Graduated 2026-12-21 from the [Track A ladder](../Implementation/Track%20A%20%E2%80%94%20Initial%20Implementation%2C%20Core%20Loop.md), which stays open for TA-4 onwards. Accepted V1 cuts and values to revisit are in [`out-of-scope-for-v1/track-a.md`](out-of-scope-for-v1/track-a.md).
+
+**Scheduling (TA-1).** `py-fsrs` is pinned `>=6,<7` and used only through `immersion/scheduling/review.py`, so a library change stays in one file. Retention 0.9, learning steps 1 and 10 min, relearning 10 min; fuzzing is on in production and off in tests. `now` is always passed in. A session is at most 20 words with at most 8 new: due reviews first (most overdue first), then new words (most common first). The 40/30/30 quotas round by largest remainder with ties to due reviews, and unused quota goes to due reviews. Answer checking is NFC plus `lower()`, accent strict, in `app/core/answer_rules.py`; `casefold()` is not used because it would not match the browser.
+
+**Learner state (TA-2).** `user_word_progress`, `review_logs` (append-only) and `user_language_state` belong to `Immersion`; other modules call its functions. Rows reference the stable `vocabulary.id`, so a re-seed keeps progress. No cascade, because hard delete does not exist.
+
+**Core loop (TA-3).** The server grades and rates; the client reports the typed answer and timing. Response time runs from the prompt appearing to the first keystroke, which measures recall more than typing speed.
+
+| Answer | Rating |
+|---|---|
+| Wrong or skipped | Again |
+| Correct, over 1.5 s and over 1.5x the learner's median (needs 15 samples of the last 50) | Hard |
+| Third or later consecutive fast answer: 1.5 s or less, no deleting, not just studied | Easy |
+| Any other correct answer | Good |
+
+Easy needs a run because one quick answer is weak evidence, and a fixed bar because a consistently quick learner never beats their own median. A new word offers "I know this one" so known material can be skipped through; an answer typed just after seeing the word never counts as fast. The 1.5 s bar is an inference from a [native-language typed picture-naming study](https://pmc.ncbi.nlm.nih.gov/articles/PMC5880862) (Spanish median 1198 ms), not a measured translation threshold.
+
+A client-made `answer_id` and a per-learner lock stop a retry or second tab scheduling a word twice; a word that is not due is rejected. Identity exports `current_user` (signed in, active, verified) from `identity/profiles.py`, which also serves `GET /api/identity/profile`.

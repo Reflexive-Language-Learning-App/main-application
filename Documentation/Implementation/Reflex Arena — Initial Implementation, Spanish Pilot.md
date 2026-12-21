@@ -139,7 +139,7 @@ Rules are in [proposal §8](../Proposal/reflex_arena.md#8-wire-contract--layered
 
 **Frontend:** the Stage 2 loop is reused. The fixture queue becomes an API-backed queue (the buffer rule is `remaining <= 15`), every call goes through the existing API client, the retry states follow proposal §8.3, and the results screen shows the **server's** numbers with a short note if they differ from the local ones.
 
-**Stage 4 entry.** Stage 3 is complete. Agree the shared Identity dependency (#43) before coding.
+**Stage 4 entry.** Stage 3 is complete. Identity now exports `current_user` (verified) from `identity/profiles.py`; agree before coding whether Stage 4 uses it and whether it also needs an active-only one (#43).
 
 **Session requirement — canonical answers.** Track both issued UUIDs and NFC-normalized, case-folded canonical spellings across all batches, including skipped words. Keep accents significant. Two senses of `mejor` can have separate learning histories but must share a single appearance limit per sprint. Select at most one occurrence per spelling, including within the first batch. Preserve distinct vocabulary IDs and frozen membership. If eligible spellings run out, fail explicitly without reissuing a word. Test a same-batch collision, a later refill, case and combining marks, and exhaustion. Rerun the exposure and effort simulation and check multi-batch sessions before accepting the new sampler. Stage 3 currently excludes IDs only.
 

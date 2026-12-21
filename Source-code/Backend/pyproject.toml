@@ -36,7 +36,10 @@ dependencies = [
     # via UserManager.validate_password. The PyPI package is `zxcvbn`
     # (4.5.0+) -- NOT the older, separate `zxcvbn-python` release.
     "zxcvbn>=4.5.0",
-    "fsrs>=2.0", 
+    # Track A TA-1 (Documentation/Implementation/Track A — Initial
+    # Implementation, Core Loop.md §3): the API differs between major
+    # versions of py-fsrs; this pin was checked against 6.3.4.
+    "fsrs>=6,<7",
     "apscheduler>=3.10",
     # Identity & Auth Stage 1 — see
     # Documentation/Implementation/Identity & Auth — Initial Implementation on fastapi-users.md

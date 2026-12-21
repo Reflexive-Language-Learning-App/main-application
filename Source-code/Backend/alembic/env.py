@@ -17,6 +17,7 @@ from app.core.db import Base
 from app.modules.identity import models as identity_models  # noqa: F401
 from app.modules.content import models as content_models  # noqa: F401
 from app.modules.reflex_arena import models as arena_models  # noqa: F401
+from app.modules.immersion.progress import models as immersion_progress_models  # noqa: F401
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.

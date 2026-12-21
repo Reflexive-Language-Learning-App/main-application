@@ -18,12 +18,20 @@ app/
   modules/
     identity/       accounts, auth, guest-mode, profiles
     immersion/       vocabulary, FSRS queue, Lyric/Text Lab, cloze reader
-    reflex_arena/    sprint config, server-side scoring/anti-cheat, arithmetic mode
+    reflex_arena/    frozen pools, batches, sprint sessions and independent scoring
     social/          leaderboards, public decks, upvotes
     content/         shared vocab/sentence/media data, async GenAI jobs
   main.py          wires the module routers together
 ```
 
 Identity provides the account, authentication and profile routes. Immersion provides study sessions and answers. Content owns `vocabulary` and `make_word_id`. Reflex Arena owns the versioned pool, importer and batch builder. The Stage 4 sprint endpoints under `/api/reflex-arena/sprints` require an imported Spanish V1 pool. See [setup](ARENA_STAGE3.md), [acceptance](../../Documentation/Implementation/arena-stage3-acceptance.md) and [data terms](../../DATA_LICENSE.md).
+
+### Arena sessions
+
+Revision `7e19b27dc401` follows `d41f7a9c2b10` and adds `sprint_sessions` and `sprint_runs`. Migrations do not seed data. The current start endpoint selects Spanish pool V1. Keep existing snapshots intact when planning a successor.
+
+All four POST routes under `/api/reflex-arena/sprints` require an active account. Only Ranked start requires verified email. Start issues batch zero, begin sets the clock once, next-batch replays an issued index, and submit verifies ownership before replaying or saving the independently scored result.
+
+Use separate development and test databases. Verify direct migrations and pooled runtime compatibility during [deployment acceptance](../../Documentation/Implementation/arena-stage4-acceptance.md#deployment-checklist).
 
 Before adding a slice: confirm `Tests/Backend` passes (`pytest`), per [Axiom 6](../../Documentation/Foundational/project_axioms.md). Several decisions that shape this layer are still open — see [`Documentation/Proposal/pre_implementation_decisions.md`](../../Documentation/Proposal/pre_implementation_decisions.md) (scoring wire contract, anti-cheat timing, connection pooling, job idempotency) — resolve the relevant item before building the slice that depends on it.

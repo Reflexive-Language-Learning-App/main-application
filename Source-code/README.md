@@ -6,4 +6,4 @@ See the [implementation index](../Documentation/Implementation/README.md) and [S
 - **[Frontend](Frontend/)** — Vue 3 + Vite SPA/PWA.
 - **[Tests](Tests/README.md)** — pytest, Vitest and Playwright.
 
-The [Spanish seed and import guide](Backend/ARENA_STAGE3.md) covers the shared vocabulary and Ranked snapshot. Stage 4 will connect server sessions to the fixture-based Arena UI. Recheck the baseline before new work.
+The Arena UI now loads frozen Spanish batches from the backend. Follow the [seed guide](Backend/ARENA_STAGE3.md) and [Stage 4 verification record](../Documentation/Implementation/arena-stage4-acceptance.md). Recheck the baseline before Stage 4.5. Deployment follows quality review.

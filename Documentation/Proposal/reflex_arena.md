@@ -1,6 +1,6 @@
 # Reflex Arena (Track B) — Design & Scoring Proposal
 
-> **Status:** Proposal. Stages 1–4 are specified in the build ladder [`../Implementation/Reflex Arena — Initial Implementation, Spanish Pilot.md`](../Implementation/Reflex%20Arena%20%E2%80%94%20Initial%20Implementation%2C%20Spanish%20Pilot.md). Stages 1–3 are complete. Stage 4 is the current design task.
+> **Status** · [Stage 4 passed locally](../Implementation/arena-stage4-acceptance.md). The [build ladder](../Implementation/README.md) now places Stage 4.5 before deployment. Real Neon acceptance is required before Stage 5.
 > **Location:** `Documentation/Proposal/reflex_arena.md`
 > **Related Docs:** [`project_axioms.md`](../Foundational/project_axioms.md), [`tech_stack.md`](../Foundational/tech_stack.md), [`pre_implementation_decisions.md`](pre_implementation_decisions.md), [`track-a-v1/`](track-a-v1/README.md) (Track A), [`../Foundational/design-notes.md`](../Foundational/design-notes.md) (Identity & Auth decisions)
 > **Labels used below:** **[V1]** ships in the first release (Stages 1–5) · **[Later]** designed but deliberately not in V1 · **[Cut]** rejected. Decision status for every question lives in [§14](#14-decision-register).
@@ -26,7 +26,7 @@ The build is **template-first, one language at a time**: a language-agnostic eng
 | Word pool | Open dictionary — Top 2,000 content-word lemmas | Closed / Studied pool once Track A exists |
 | Prompt | English gloss + `[pos]` / `context_hint` pills; English is assumed to be the learner's language | Other base languages, `native_language`, target-language synonym clue |
 | Modality | Text → type target word | Image (Stage 8), Audio (Stage 9) |
-| Modes | Unranked Timed 30s / 60s (client-only Stage 2, server-verified Stage 4); Ranked `60s Standard` (Stage 5) | Zen + Gauntlet (Stage 10), custom Unranked incl. length filter and `120s` (Stage 11) |
+| Modes | Unranked Timed 30s / 60s (client-only Stage 2, server-verified Stage 4); Ranked `60s Standard` (Stage 4 sessions, Stage 5 board) | Zen + Gauntlet (Stage 10), custom Unranked incl. length filter and `120s` (Stage 11) |
 | Input | Physical keyboard through the `event.code` key-mapper, with Spanish dead-key accents and the glowing dual-legend on-screen keyboard | Japanese Romaji / JIS Kana (Stage 6), OS soft-keyboard path (Stage 7), in-app touch keyboard (last) |
 | Accounts | Stages 1–2 need no backend; server-verified runs need a signed-in user (Identity email/password has shipped) | Guest play depends on Identity guest mode (post-V1, §14 #34) |
 | Anti-cheat | Server recompute, issued-word check, two-sided time window, one-submit, generous speed ceiling | Rate limits, flag/review tooling, heartbeat, answer hashing |
@@ -317,7 +317,7 @@ In Ranked and Unranked Timed, if the page is hidden for more than **1.5 s in tot
 
 ### 8.5 Dependencies
 - **Identity & Auth** (shipped; decisions in [`../Foundational/design-notes.md`](../Foundational/design-notes.md#identity--auth-v1-emailpassword-sessions-verification-reset-account-lifecycle)): `GET /users/me`, `current_verified_user`, and a cookie-by-default / Bearer-fallback transport that handles Safari. Identity exposes verified `current_user` and active-only `current_active_user` from `profiles.py` (§14 #43). Rate limiting, guest mode and GitHub OAuth are still queued in [`../Implementation/out-of-scope-for-v1/`](../Implementation/out-of-scope-for-v1/README.md). Verification and reset emails are sent over SMTP (Gmail with an App Password by default), so the Ranked email gate works for real users.
-- **Neon:** Identity was verified on local Postgres only, and `core/db.py` has no pool tuning. Stage 4 is not `done` until it has run against **real Neon** — pool settings (`pool_pre_ping`, plus asyncpg statement-cache settings if the pooled endpoint is used, to verify), migrations over the direct connection, the Spanish seed loaded, and one real sprint on the deployed setup. `core/db.py` is shared with Identity, so whoever deploys first lands it.
+- **Neon.** After Stage 4.5, use the [deployment checklist](../Implementation/arena-stage4-acceptance.md#deployment-checklist). Coordinate changes to shared database settings with Identity and Track A. Keep public scores disabled until deployed verification and Stage 5 safeguards are complete.
 
 ---
 
@@ -430,6 +430,8 @@ Stages 1–5 are the complete Spanish, Text-only V1 slice. The ladder, with per-
 | 2 | Sprint loop UI (client-only) | Lobby, countdown, timer, auto-advance, skip, hidden-tab rule, on-screen keyboard, results + skipped-word review |
 | 3 | Words & balanced batches (backend) | Spanish Top-2,000 seed, stable word IDs, stratified batch builder |
 | 4 | Sessions & submit | `/start`, `/begin`, `/next-batch`, `/submit`, the §8.1 checks, stored runs |
+| 4.5 | Quality review | Vocabulary, equivalent prompts, lobby and results usability |
+| Deployment | Real Neon acceptance | Validate the deployed cross-site sprint and failure cases before Stage 5 |
 | 5 | Leaderboard | Ranked `60s Standard`, best run per user, filter, details, soft email gate, speed ceiling enforced |
 | 6 | Japanese | Stateful engine, JIS toggle, kana grading |
 | 7 | OS-keyboard path | `input_method` detection, event rules |
@@ -458,7 +460,7 @@ Discussed and accepted, not loose ends:
 - **The unfinished last word is ignored** (§5.4) — to be improved.
 - **Coarse browser timers** (privacy modes can round timestamps heavily) may make honest timing look chunky; the generous ceiling and 500 ms slack absorb it.
 - **Mixed input methods share one board;** the filter separates them but does not equalise them.
-- **Neon is not yet exercised** by the Identity ladder (local Postgres only), and `core/db.py` has no pool tuning.
+- **Deployment is pending.** Local PostgreSQL verification does not establish Neon connection behaviour. The deployment milestone follows Stage 4.5.
 
 ---
 - **CSP, CORS and the Origin allowlist are not anti-cheat controls.** They are browser-enforced and protect users from injected scripts; devtools, userscripts and non-browser clients are unaffected. CSP is still worth adding as general hardening.
@@ -510,7 +512,7 @@ Statuses: **Settled** (decided and reflected above) · **Awaiting** (needs appro
 | 57 | Mismatch handling | Score as unsolved and log; reject only structural violations (§8.1) |
 | 58 | Rounding | Half up in both languages |
 | 59 | Server unreachable | Retry states, no local fallback (§8.3) |
-| 60 | Neon | Verified against real Neon before Stage 4 is `done` (§8.5) |
+| 60 | Neon | Stage 4 closes locally. Deployment follows Stage 4.5. Real Neon and cross-site verification remain mandatory before Stage 5 (§8.5). |
 | 61 | Stage 4 tests | Approved new backend, parity, sampling, retry and cross-site tests. Existing oracles remain unchanged. |
 | 43 | Identity | Approved active-only export alongside verified current_user. Arena checks verified email at Ranked start only. |
 | — | Stage 1–2 behaviour | `Esc` pressed twice quits (banner, clock keeps running); focus loss shows an overlay and does not void; on-screen keyboard defaults to Beginner; fixtures shuffled |
@@ -524,6 +526,7 @@ Statuses: **Settled** (decided and reflected above) · **Awaiting** (needs appro
 ### 14.3 Open
 | Stage | Open questions |
 |---|---|
+| 4.5 | Which senses need corrections or hints? What defines equivalent questions? How should the lobby and zero-solved accuracy appear? |
 | 5 | #27 timeframes (All-Time only vs. plus Weekly) and the best-run rule; #34 guests / signed-in only; #35 display-name and profile fields; display of deactivated users' rows |
 | 6 | #15 kana-only answers; #18 ANSI/JIS collision check |
 | 7 | Soft-keyboard sign-off; #29 baseline per input method |

@@ -4,13 +4,13 @@ Dec 16, 2026 · main
 
 Target design: [`../Proposal/track-a-v1/track_a_v1.md`](../Proposal/track-a-v1/track_a_v1.md) — read it first; this doc does not repeat it. It records **what is being built, in what order, and how each stage is checked**, for Track A (the `Immersion` module). Stages TA-1 and TA-2 are specified in full here, because they are built from this document alone; TA-3 to TA-8 are queued and are detailed only when they become `next`.
 
-> **TA-2 must wait for Reflex Arena Stage 3.** It needs the `vocabulary` table and the shared word-ID function that Stage 3 creates ([Reflex Arena ladder](Reflex%20Arena%20%E2%80%94%20Initial%20Implementation%2C%20Spanish%20Pilot.md) §5). **TA-1 waits for nothing** and can be built now, in parallel with Reflex Arena Stages 1–2.
+> **Shared vocabulary ready.** [Arena Stage 3](arena-stage3-acceptance.md) is accepted. TA-2 can start after TA-1 when the shared migration and helper are present on its branch.
 
 ## 1. Scope and Decision
 
 **Build Track A stage by stage, pure logic first, database second, screens last.** TA-1 is the scheduling "brain" as pure functions; TA-2 gives it a place to remember; only then does TA-3 add endpoints and screens. Each stage ends in a test that can fail, and no stage adds anything the next one does not need (Axiom 4).
 
-**Why this order.** TA-1 has no dependency, so it starts immediately and gives the first real velocity data. TA-2 is blocked only by the vocabulary table, which both tracks need anyway, so it costs nothing to wait. Before TA-3, the open items listed in §5 must be decided.
+**Why this order.** TA-1 isolates scheduling logic. TA-2 persists the resulting learner state using shared Content IDs. Resolve the open items in §5 before TA-3.
 
 ## 2. Falsifiable Questions
 
@@ -144,7 +144,7 @@ Table-driven `pytest` in the two new files. They need **no database**: the exist
 
 ## 4. TA-2 — Per-learner State (the database)
 
-> **Blocked until Reflex Arena Stage 3 has landed.** Needed from it: (1) the Alembic revision that creates `vocabulary`; (2) the public word-ID function in `Content` (`make_word_id(language_code, target_word, reading, sense_tag) -> UUID`). Also needed before the stage starts: the Track A lead's sign-off on the `vocabulary` schema. TA-2 is not blocked by Identity: the `user` table already exists.
+> **Dependency check.** Use revision `a30e5c01ab12` and import `make_word_id(language_code, target_word, reading, sense_tag)` from `app.modules.content`. The schema has Track A approval. Confirm the current Alembic head before creating the progress migration.
 
 **What it builds.** TA-1 is a calculator; TA-2 gives it a memory. It adds three tables and the functions around them, so that "I reviewed *casa* and got it right" is still true tomorrow, and after the vocabulary is re-seeded.
 - **`user_word_progress`** — one row per learner and word: the FSRS state and when it is next due.
@@ -214,7 +214,7 @@ Exactly one stage is `current`.
 | Stage | Scope | Status |
 | --- | --- | --- |
 | TA-1 | Scheduling core: review function, session builder, answer rules (§3) | **current** |
-| TA-2 | Per-learner state: progress, review log, language state (§4) | **blocked** — waits for Reflex Arena Stage 3 (`vocabulary` table + word-ID function) |
+| TA-2 | Per-learner state: progress, review log, language state (§4) | **next** — after TA-1 and integration of Arena Stage 3 |
 | TA-3 | Core loop: learn batches and review sessions, API + UI (A2 + A3) | queued |
 | TA-4 | Sentence exercises: Jumbler and Cloze (A4, A5) | queued |
 | TA-5 | Placement and Pronunciation (A1, A6) | queued |
@@ -237,7 +237,7 @@ No time estimates are given for any stage, by design; replace that with actuals 
 
 ## 6. Dependencies
 
-- **Reflex Arena:** Stage 3 gates TA-2 (above). Arena Stages 1–2 are client-only and independent of this ladder. The Arena's JSONB per-word log and its decisions on word IDs and the open pool are already settled and are not re-opened here.
+- **Reflex Arena.** See [Stage 3 acceptance and the TA-2 handoff](arena-stage3-acceptance.md). The scheduling tests can use a small fixture. Use the approved snapshot for realistic Spanish sessions.
 - **Identity & Auth:** shipped (email/password with verification over SMTP; `GET /users/me`; `current_verified_user`). TA-1 and TA-2 need only the `user` table. A named shared user-dependency export is needed before TA-3.
 - **Shared code:** the answer-checking rule lives in `app/core/` (non-domain code, per [`architecture.md`](../Foundational/architecture.md)); the Reflex Arena's server (its Stage 4) imports it from there rather than writing a third copy.
 

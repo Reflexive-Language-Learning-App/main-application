@@ -27,7 +27,7 @@ src/
   main.ts          app bootstrap
 ```
 
-The Identity & Auth screens (intro, login, register, forgot/reset password, verify email, home, settings) are in place. Only `register`, `login` and `logout` call live backend routes today; password reset and email verification are wired against the committed wire contract and will 404 until Stages 4–5 ship. There is no `GET /users/me` yet (Stage 6), so a hard refresh drops the session state to "unknown" and sends you back to `/auth/login` even if the cookie is still valid — a known gap documented in `store/auth.ts`.
+Identity screens and the client-only Arena sprint at `/app/arena` are available. The sprint uses fixtures. Stage 4 will connect it to the [accepted Spanish pool](../../Documentation/Implementation/arena-stage3-acceptance.md). Add accessible [data credits](../../THIRD_PARTY_NOTICES.md) before public launch.
 
 Copy `.env.example` to `.env` to point the app at a backend other than `http://localhost:8000`. The script-engine libraries (`wanakana`, `hangul-js`, the keyboard-layout JSON maps) aren't wired in yet; they're added with the Implementation stage that first needs them.
 

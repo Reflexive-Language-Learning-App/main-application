@@ -1,8 +1,8 @@
 # Reflex Arena — Initial Implementation, Spanish Pilot
 
-Dec 13, 2026 · main
+21 December 2026 · Spanish pilot
 
-Target design: [`../Proposal/reflex_arena.md`](../Proposal/reflex_arena.md) — read it first; this doc does not repeat it. It records **what is being built, in what order, and how each stage is checked**: a language-agnostic engine proven on Spanish, **client-only first** (Stages 1–2: no server, no database, no network), then the backend words and verified sprints (Stages 3–4). Stages 1–4 are specified here; Stages 5–12 are queued and detailed only when they become `next`.
+Target design: [`../Proposal/reflex_arena.md`](../Proposal/reflex_arena.md) — read it first; this doc does not repeat it. It records **what is being built, in what order, and how each stage is checked**: a language-agnostic engine proven on Spanish, **client-only first** (Stages 1–2: no server, no database, no network), then the backend words and verified sprints (Stages 3–4). Stages 1–3 are done. Stage 4 is current for planning and Stage 5 is next.
 
 ## 1. Scope and Decision
 
@@ -102,19 +102,27 @@ Constants (3 s, 250 ms, 1.5 s, 2 s banner, durations) live in one config object.
 
 All decisions are settled in proposal §14 (#20, 21, 22, 28, 40, 48, 49).
 
-**Deliverables** (proposed locations; follow the backend README's layout): `vocabulary` in the shared `Content` module, the pool tables and the batch builder in `reflex_arena`, an idempotent seed script, a Python `effort_units`, and the simulation. **No public endpoints** — Stage 4 exposes them.
+**Deliverables** (implemented): `vocabulary` in the shared `Content` module, the pool tables and the batch builder in `reflex_arena`, an idempotent seed script, a Python `effort_units`, and the simulation. **No public endpoints** — Stage 4 exposes them.
 
 - **`vocabulary`:** `id` (UUIDv5), `language_code`, `target_word` (canonical answer), `reading` (nullable), `sense_tag`, `pos`, `primary_english_gloss`, `context_hint` (nullable), `accepted_answers` (JSONB), `grapheme_count`, `effort_units`, `frequency_rank`, `source`. Unique on `(language_code, target_word, reading, sense_tag)`.
 - **Pool tables:** a pool row (`pool_version`, language, effort-bin edges) and its member list. Ranked uses the frozen `pool_version = 1`.
-- **Seed pipeline:** frozen `wordfreq` ranking → Kaikki form-of lemma mapping → per-lemma frequency (ambiguous forms split equally) → keep nouns, infinitive verbs, adjectives, adverbs → rank → first 2,000 → glosses, `accepted_answers`, units → collision detection and `context_hint` passes 1–2 → hand-fixed review file for leftovers.
+- **Seed pipeline:** frozen `wordfreq` ranking → Kaikki form-of lemma mapping → per-lemma frequency (omit forms with competing function-word readings, split remaining ambiguous forms equally) → keep nouns, infinitive verbs, adjectives, adverbs → rank → first 2,000 → glosses, `accepted_answers`, units → collision detection and `context_hint` passes 1–2 → hand-fixed review file for leftovers.
 - **ID example:** `uuid5(NAMESPACE, "es|tener||verb.1")` — the same inputs give the same ID in every environment; a corrected spelling creates a new entry.
 - **Batch builder:** a pure function `build_batch(pool, rng, exclude_ids, size=30)` — 3 effort bins at the pool's quantiles, a proportional quota per bin by randomized rounding, uniform sampling without replacement inside each bin. A seeded RNG makes tests reproducible.
 - **Acceptance (simulation):** over 100,000 batches each word's frequency is within ±10% of expected, and 95% of batch totals are within ±10% of the mean.
 - **Parity:** the Python `effort_units` passes `effort-vectors.json`.
 
-**Tests (proposed; need approval under Axiom 5, #61):** seed idempotence (two runs → identical IDs and row count), ID stability, parity vectors, builder properties (30 unique words, quotas, exclusions), the simulation. **Manual:** review the top 100 and a random 50 of the pool.
+**Verified.** The approved tests cover stable IDs, parity, batch properties, simulation and idempotent import. The vocabulary review covers the first 100 entries and a separate sample of 50.
 
-**Done when:** the Stage 3 question is answered by the simulation and the idempotence test, and the pool review is recorded. Before starting, the Track A lead must confirm the `vocabulary` schema ([proposal §15](../Proposal/reflex_arena.md#15-track-a-interlocks)).
+**Done.** The Track A lead approved the schema. The project owner accepted the corrected Spanish V1 pool on 21 December 2026. See [evidence, limitations and handoff](arena-stage3-acceptance.md).
+
+### Stage 3 quality check and Track A handoff
+
+**Quality check.** Can we remove frequency credited to verbs by ambiguous forms such as *una*, *como* and *para*, retain the other attested forms, and still pass the exposure and effort thresholds? Compare the previous and corrected candidates on the same input snapshot. Inspect the quality report, review the top 100 and the independent sample of 50, and import the reviewed snapshot twice on a fresh database. Keep an existing development V1 separate. A published version stays frozen.
+
+**Recommendation for the Track A lead (TA-3).** When choosing ten *new* words for beginners, try a soft target of four nouns, three verbs, two adjectives and one adverb. Use other eligible words to fill any gap. Keep due reviews on the scheduling algorithm and never postpone a review to meet a target. Compare variety and completion against frequency-only selection before adopting the preference. Track A owns that decision. Arena keeps frequency-based membership and effort-based batches, with no part-of-speech quotas.
+
+The shared contract remains Content's `make_word_id` and the `vocabulary` table. For reproduction and private snapshot import see [the backend guide](../../Source-code/Backend/ARENA_STAGE3.md).
 
 ## 6. Stage 4 — Sessions & Submit
 
@@ -131,7 +139,9 @@ Rules are in [proposal §8](../Proposal/reflex_arena.md#8-wire-contract--layered
 
 **Frontend:** the Stage 2 loop is reused. The fixture queue becomes an API-backed queue (the buffer rule is `remaining <= 15`), every call goes through the existing API client, the retry states follow proposal §8.3, and the results screen shows the **server's** numbers with a short note if they differ from the local ones.
 
-**Before Stage 4 starts:** the Identity builders agree a named shared user-dependency export (#43), and Stage 3 is `done`.
+**Stage 4 entry.** Stage 3 is complete. Agree the shared Identity dependency (#43) before coding.
+
+**Session requirement — canonical answers.** Track both issued UUIDs and NFC-normalized, case-folded canonical spellings across all batches, including skipped words. Keep accents significant. Two senses of `mejor` can have separate learning histories but must share a single appearance limit per sprint. Select at most one occurrence per spelling, including within the first batch. Preserve distinct vocabulary IDs and frozen membership. If eligible spellings run out, fail explicitly without reissuing a word. Test a same-batch collision, a later refill, case and combining marks, and exhaustion. Rerun the exposure and effort simulation and check multi-batch sessions before accepting the new sampler. Stage 3 currently excludes IDs only.
 
 **Tests (proposed; need approval, #61):** backend — every reject path (wrong owner, replay returns the original, early and late submit, unissued word, blown time budget), mismatch scoring, one open session per user, `/begin` timeout, `/next-batch` order and limit, the unverified-email block at `/start`, parity vectors, half-up rounding; one Playwright happy-path E2E on the cross-site setup the Identity work established.
 
@@ -145,11 +155,11 @@ Exactly one stage is `current`.
 
 | Stage | Scope | Status |
 | --- | --- | --- |
-| 1 | Engine core, client-only (§3) | **current** |
-| 2 | Sprint loop UI, client-only (§4) | next |
-| 3 | Words & balanced batches, backend (§5) | queued — specified; may run in parallel with 1–2 |
-| 4 | Sessions & submit (§6) | queued — specified; needs Stage 3 and the shared user export |
-| 5 | Leaderboard: Ranked `60s Standard` (Text), best run per user, input-method filter, soft email gate, ceiling enforced | queued — needs #27, 34, 35 |
+| 1 | Engine core, client-only (§3) | **done** |
+| 2 | Sprint loop UI, client-only (§4) | **done** |
+| 3 | Words & balanced batches, backend (§5) | **done** · [acceptance](arena-stage3-acceptance.md) |
+| 4 | Sessions & submit (§6) | **current** · planning, pending Identity #43 |
+| 5 | Leaderboard: Ranked `60s Standard` (Text), best run per user, input-method filter, soft email gate, ceiling enforced | next — needs #27, 34, 35 |
 | 6 | Japanese | queued |
 | 7 | OS-keyboard path and per-run `input_method` | queued |
 | 8 | Image modality | queued |
@@ -162,24 +172,21 @@ Open questions per stage are in [proposal §14.3](../Proposal/reflex_arena.md#14
 
 ## 8. Timeline
 
-Rough sizes in focused working days, **guesses with no velocity data** (Track A's ladder likewise gives none). Replace them with actuals once Stages 1–2 ship.
+Planning estimates in focused working days. No measured durations are available for the completed stages.
 
 | Stage | Days | Depends on |
 |---|---|---|
-| 1 | 2–3 | — |
-| 2 | 3–4 | Stage 1 |
-| 3 | 4–6 | only `effort-vectors.json` from Stage 1; Track A schema confirmation |
-| 4 | 5–7 | Stages 2 and 3; shared user export; real Neon |
-| 5 | 4–6 | Stage 4; display-name decision |
+| 4 | 5–7 | Shared user export, test approval and Neon verification |
+| 5 | 4–6 | Stage 4 and the display-name decision |
 
-Stages 6 and later are sized when each becomes `next`. Sequential total ≈ 18–26 days; with Stage 3 run in parallel the critical path is Stage 1 → 2 → 4 → 5 (≈ 14–20 days, bounded by whichever of Stages 2 and 3 finishes later). Converting to dates needs the demo date and weekly hours.
+Size Stage 6 and later when each becomes next.
 
 ## 9. Relation to Other Docs
 
-- **Track A (the other lane):** the ladders meet at this ladder's Stage 3 (the shared Spanish seed, which gates Track A's TA-2) and later at TA-7, which needs Stage 2 — see [`../Proposal/track-a-v1/track_a_v1.md`](../Proposal/track-a-v1/track_a_v1.md) §8.
+- **Track A (the other lane):** the ladders meet at this ladder's Stage 3 (the shared Spanish seed, accepted for TA-2) and later at TA-7, which needs Stage 2 — see [`../Proposal/track-a-v1/track_a_v1.md`](../Proposal/track-a-v1/track_a_v1.md) §8.
 - **Identity & Auth:** shipped; decisions in [`../Foundational/design-notes.md`](../Foundational/design-notes.md#identity--auth-v1-emailpassword-sessions-verification-reset-account-lifecycle); remaining work in [`out-of-scope-for-v1/`](out-of-scope-for-v1/README.md). Stages 1–3 have no dependency on it; Stage 4 needs `current_verified_user`, `GET /users/me` and the existing API client, plus the shared export (#43).
 - **Track A positions:** the Arena's position on each cross-track flow is in [proposal §15](../Proposal/reflex_arena.md#15-track-a-interlocks); both owners must sign off.
 
 ## 10. Baseline (Axiom 6)
 
-Verified on `main` at `fb70a9d`: backend 89 passed against a real local Postgres 16 (not Neon); frontend 126 passed across 18 files; the Playwright cross-site E2E was not run. Re-run before starting each stage.
+Stage 3 acceptance recorded 108 backend tests passing on PostgreSQL 16. The latest frontend baseline was 449 passes across 23 files. Re-run both suites on the integrated branch before Stage 4. No new browser E2E result is claimed.

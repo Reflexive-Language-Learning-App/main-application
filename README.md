@@ -10,7 +10,7 @@
 
 A multi-script language learning platform that pairs free-form, user-driven immersion with a high-speed typing/vocabulary reflex arena. Learners build vocabulary at their own pace, then push what they've studied into timed sprints that train recall speed as well as recognition — across 10+ writing systems, with a custom in-browser key-mapper so no OS keyboard switching is required.
 
-The concept, scope, and feature set are described in detail in [`Documentation/Foundational/initial Idea.md`](Documentation/Foundational/initial%20Idea.md). That document is an early concept blueprint, not a finalized spec — the V1 architecture and tech stack are now settled in [`Documentation/Foundational/`](Documentation/Foundational/README.md), while the data schema and individual feature specs are still under review in [`Documentation/Proposal/`](Documentation/Proposal/README.md).
+The concept, scope, and feature set are described in detail in [`Documentation/Foundational/initial Idea.md`](Documentation/Foundational/initial%20Idea.md). That document is an early concept blueprint, not a finalized spec — the V1 architecture and tech stack are now settled in [`Documentation/Foundational/`](Documentation/Foundational/README.md), while remaining feature proposals are under review in [`Documentation/Proposal/`](Documentation/Proposal/README.md).
 
 ## Features
 
@@ -24,14 +24,15 @@ Feature scope, priority, and technical approach are still being worked out — s
 ## Status
 
 >[!NOTE]
->Identity & Auth (email sign-up, login, verification, password reset) and Reflex Arena Stages 1–2 are complete. Track A's scheduling core (TA-1/TA-2) is in progress, blocked in part on Reflex Arena Stage 3's vocabulary table. No learner-facing screen is live yet — see [Milestones](../../milestones) for current stage status.
+> Identity & Auth and Reflex Arena Stages 1–3 are complete. The Spanish pilot has 2,000 accepted entries. The Arena UI still uses fixtures until Stage 4 connects sessions and submission. Track A can use the shared vocabulary migration and ID function once this change reaches its branch. See the [implementation index](Documentation/Implementation/README.md).
 >
->The project axioms, system architecture, and V1 tech stack are settled, while the data model and some feature proposals remain under review.
+>The project axioms, system architecture, and V1 tech stack are settled, and the shared vocabulary schema is approved.
 
 ## Documentation
 
 - [Documentation Index](Documentation/) — foundational concept docs, implementation notes, and proposals.
-- [Source Code](Source-code/) — backend, frontend, and test scaffolding.
+- [Source code](Source-code/README.md) and [Spanish seed and import guide](Source-code/Backend/ARENA_STAGE3.md)
+- [Stage 3 acceptance](Documentation/Implementation/arena-stage3-acceptance.md) and [data credits](THIRD_PARTY_NOTICES.md)
 - [AGENTS.md](AGENTS.md) — rules for any AI agent working in this repo.
 
 ## Contributors
@@ -44,7 +45,7 @@ Reflexive Language Learning App wouldn't be possible without these incredible co
 
 ## License
 
-Licensed under the [Apache License 2.0](LICENSE).
+Application code uses [Apache 2.0](LICENSE). The adapted Spanish vocabulary has a [separate data licence](DATA_LICENSE.md).
 
 <!-- MARKDOWN LINKS & IMAGES -->
 <!-- https://www.markdownguide.org/basic-syntax/#reference-style-links -->

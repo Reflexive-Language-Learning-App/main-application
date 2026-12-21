@@ -1,6 +1,6 @@
 # Reflex Arena (Track B) — Design & Scoring Proposal
 
-> **Status:** Proposal. Stages 1–4 are specified in the build ladder [`../Implementation/Reflex Arena — Initial Implementation, Spanish Pilot.md`](../Implementation/Reflex%20Arena%20%E2%80%94%20Initial%20Implementation%2C%20Spanish%20Pilot.md) (Stages 1–2 are next to build); everything else here is target design, not built.
+> **Status:** Proposal. Stages 1–4 are specified in the build ladder [`../Implementation/Reflex Arena — Initial Implementation, Spanish Pilot.md`](../Implementation/Reflex%20Arena%20%E2%80%94%20Initial%20Implementation%2C%20Spanish%20Pilot.md). Stages 1–3 are complete. Stage 4 is the current design task.
 > **Location:** `Documentation/Proposal/reflex_arena.md`
 > **Related Docs:** [`project_axioms.md`](../Foundational/project_axioms.md), [`tech_stack.md`](../Foundational/tech_stack.md), [`pre_implementation_decisions.md`](pre_implementation_decisions.md), [`track-a-v1/`](track-a-v1/README.md) (Track A), [`../Foundational/design-notes.md`](../Foundational/design-notes.md) (Identity & Auth decisions)
 > **Labels used below:** **[V1]** ships in the first release (Stages 1–5) · **[Later]** designed but deliberately not in V1 · **[Cut]** rejected. Decision status for every question lives in [§14](#14-decision-register).
@@ -74,19 +74,19 @@ The TypeScript and Python implementations of `effortUnits` must agree exactly. O
 - **Sense-keyed vocabulary identity:** entries are keyed by `(language_code, target_word, reading, sense_tag)` rather than `target_word` alone, separating homographs such as `辛い` (*karai* / spicy) and `辛い` (*tsurai* / painful). Rows are one per `(lemma, part of speech)` with the primary sense, so `sense_tag = "{pos}.{n}"` (for example `verb.1`); `reading` is empty for Spanish. The same tuple is the stable word-ID hash basis referenced in `pre_implementation_decisions.md` §7 (§14 #21).
 - **True synonyms:** If two target words are genuinely interchangeable for the same prompt with no clean 1–2 word distinction, do **not** invent a fake hint — either include both in `accepted_answers` or keep only the higher-frequency word in the Ranked pool. Points then follow §2.1.
 - **V1 pool construction (§14 #48):** a **lemma** is the dictionary headword that stands for a family of inflected forms (`tengo`, `tienes`, `tuvo` → `tener`; `casas` → `casa`; `buenas` → `bueno`). The Spanish Top 2,000 is built as: take the frozen `wordfreq` ranking → map each surface form to its lemma through Kaikki's form-of links → sum frequencies per lemma → keep only **nouns, infinitive verbs, adjectives and adverbs** (no function words such as `de` / `que` / `se`, proper nouns, or multi-word entries) → rank → take the first 2,000, one row per `(lemma, part of speech)` with its primary sense and gloss.
-  - **Ambiguous forms** (`fue` is `ser` and `ir`; `vino` is *wine* or a form of `venir`) are credited to their candidate lemmas in equal shares; the count is logged and the top 100 are reviewed by hand. Lemma frequencies are therefore an approximation.
+  - **Ambiguous forms.** Omit frequency when Kaikki also identifies a function-word reading. Divide the remaining ambiguous mass equally among eligible heads, for example `fue` between `ser` and `ir`. Review dominant inflections and sense choices. The rankings are estimates.
   - **Hard cases:** plural-only nouns (`vacaciones`) are lemmas as written; gendered pairs (`niño` / `niña`) depend on the dictionary; derived words (`rápido` / `rápidamente`, diminutives) are separate lemmas; participles can be verb forms or their own adjective entry.
   - **Cost:** players learn infinitives, not conjugations — conjugation practice would be a future mode.
 
 ### 3.2 Automated `context_hint` & POS Seeding (`seed_language.py`)
-Most words (`umbrella`, `apple`, `sleep`) are unambiguous and keep `context_hint = NULL` to avoid visual clutter. \1 **(Spanish pilot: passes 1–2 only, with the leftovers hand-fixed from a review file; pass 3 returns when hand-fixing stops scaling.)**
+Use short hints only where they help distinguish meanings. The Spanish pilot uses two deterministic passes followed by manual corrections.
 
-1. **Collision Detection:** After loading the Top 5,000 words (`wordfreq` + `Kaikki.org`), group rows by identical `primary_english_gloss`, identical `target_word` with differing readings (homographs), or identical `reading` with differing meanings (homophones). Only colliding rows (~5–15% of the pool) receive a `context_hint`.
-2. **Deterministic Kaikki Extraction (~80% of collisions):**
+1. **Collision detection.** Group the 2,000 selected entries by English gloss. Check for indistinguishable prompts after considering part of speech and hints. Require matching accepted answer sets or resolve the collision before import.
+2. **Deterministic Kaikki Extraction:**
    - Extract `pos` (`noun`, `verb`, `adj`, `adv`) directly from Kaikki JSONL.
    - Pull domain tags from `senses[].topics` / `senses[].tags` and parenthetical qualifiers inside `glosses` (e.g., `"(of a flavor) spicy"` → `"flavor"`, `"bank (financial institution)"` → `"finance"`).
    - Normalize academic Wiktionary labels (e.g., `"gastronomy"` → `"food"`) via a static lookup table and enforce a strict `<= 2 words / 20 chars` cap.
-3. **Offline Local LLM Backfill (~20% of collisions):** For remaining colliding senses lacking structured Kaikki metadata, run a one-time offline batch through the local Ollama model outputting strict Pydantic JSON (`{"context_hint": "speed"}` vs. `{"context_hint": "time"}`).
+3. **Later only — Offline Local LLM Backfill (~20% of collisions):** For remaining colliding senses lacking structured Kaikki metadata, run a one-time offline batch through the local Ollama model outputting strict Pydantic JSON (`{"context_hint": "speed"}` vs. `{"context_hint": "time"}`).
 
 ### 3.3 UI Placement & Schema Impact
 A timed sprint card must be scannable in `< 150ms`, so `context_hint` is strictly a 1–2 word micro-pill — never a full sentence:
@@ -223,7 +223,7 @@ Batch difficulty varies with word length (a batch of 2-unit words yields far mor
 
 1. Split the pool into **3 effort bins** with edges at the pool's quantiles (edges stored with the pool version).
 2. Each batch takes a fixed quota from each bin, **proportional to the pool**, using randomized rounding so the expected share is exact and the batch always has 30 words.
-3. Within a bin, sample **uniformly without replacement**, excluding words already issued in the session.
+3. Within a bin, sample **uniformly without replacement**, excluding words already issued in the session. Stage 4 must also prevent repeated normalized canonical spellings within or across batches. Keep sense UUIDs distinct.
 
 With quotas matching the pool's proportions every word has the same chance as any other, so no word is systematically over- or under-used, and batch totals stay in a narrow band. **Acceptance test:** over 100,000 simulated batches on the real Spanish pool, each word's frequency is within ±10% of expected and 95% of batch totals are within ±10% of the mean total.
 
@@ -439,7 +439,7 @@ Stages 1–5 are the complete Spanish, Text-only V1 slice. The ladder, with per-
 | 11 | Unranked customizer | §11.3, Script Drill (§11.4) |
 | 12 | More languages | Layouts and content as data |
 
-**Relation to Track A.** This ladder's Stage 3 (the Spanish seed) is also the shared seed Track A builds on: Track A's TA-2 waits for it, and the first cross-track flow (TA-7) needs Stage 2. The meeting points are listed in [`track-a-v1/track_a_v1.md`](track-a-v1/track_a_v1.md) §8; this doc's positions on the six flows are in §15.
+**Relation to Track A.** This ladder's Stage 3 (the Spanish seed) is also the shared seed Track A builds on: TA-2 can use it once integrated, and the first cross-track flow (TA-7) needs Stage 2. The meeting points are listed in [`track-a-v1/track_a_v1.md`](track-a-v1/track_a_v1.md) §8; this doc's positions on the six flows are in §15.
 
 **Backlog (not staged):** in-app touch keyboard, anti-cheat hardening (rate limits after Identity's queued stage, flag/shadow tooling, top-of-board manual review, heartbeat, answer hashing, throttling `/next-batch` to what the speed ceiling allows), the Closed pool once Track A exists, Arithmetic.
 
@@ -492,7 +492,7 @@ Statuses: **Settled** (decided and reflected above) · **Awaiting** (needs appro
 | 19 | Prompt language | English glosses only; English assumed native; no `native_language` in V1 |
 | 20 | Batches | §7.2 stratified batches and acceptance test |
 | 21 | Word IDs & pool versions | UUIDv5 over `(language_code, target_word, reading, sense_tag)` with `sense_tag = "{pos}.{n}"` (reading empty for Spanish); frozen `pool_version = 1`; any change creates a new version and a new board |
-| 22 | Licensing | Build now with `wordfreq` + Kaikki; credits page; both believed CC BY-SA — **verify before launch** |
+| 22 | Licensing | [Data licence](../../DATA_LICENSE.md) and [credits](../../THIRD_PARTY_NOTICES.md) for the accepted snapshot. Verify public notices and in-app credits before launch. |
 | 23 | V1 modalities | Text only; Image, then Audio |
 | 24 | Durations | V1 30 s / 60 s; `120s` Later; `180s` cut |
 | 28 | Stage 3 schema | `vocabulary` + pool tables only; run tables in Stage 4 |
@@ -501,7 +501,7 @@ Statuses: **Settled** (decided and reflected above) · **Awaiting** (needs appro
 | 39 | Spanish variant | One `es` pool; regional synonyms via `accepted_answers`; units follow the typed variant (§2.1) |
 | 40 | Struggling detection | Not in V1; per-word results are stored for later |
 | 41 | Tuning constants | 3 s countdown, 250 ms skip cooldown, 1.5 s hidden threshold (adjustable) |
-| 48 | Pool construction | §3.1: lemma-based content words; ambiguous forms split equally; primary sense only |
+| 48 | Pool construction | §3.1: lemma-based content words; exclude function-word ambiguity, split other ambiguous forms equally; primary sense only |
 | 49 | Hint backfill | Passes 1–2, then hand-fix leftovers from a review file; LLM pass Later |
 | 50 | Per-word log storage | JSONB `word_log` on `sprint_runs`; child table only if Track A needs per-word queries |
 | 51 | Speed ceiling | Logged in Stage 4; enforced from Stage 5 (§8.1) |
@@ -542,7 +542,7 @@ The six data flows are defined in [`track-a-v1/track_a_v1.md`](track-a-v1/track_
 
 | Topic | Arena position |
 | :--- | :--- |
-| `vocabulary` ownership and word IDs | `Content` owns it. Arena Stage 3 creates the table first with the Arena columns; Track A adds its own later. The ID basis is §14 #21 — the Track A lead must confirm the schema before Stage 3 starts. |
+| `vocabulary` ownership and word IDs | `Content` owns it. Arena Stage 3 creates the table first with the Arena columns; Track A adds its own later. The ID basis is §14 #21 — the Track A lead approved the schema. |
 | Flow 1 — studied pool | No Closed pool in V1. Track A defines what counts as "unlocked"/studied; the `pool` parameter stays extensible (`open`, later `studied` and `deck:<id>`). |
 | Flow 2 — custom-deck pool | Later; same `pool` extension. |
 | Flow 3 — telemetry to FSRS | V1 writes **nothing** to Track A. Step 4 of the wire contract (§8) is conditional on mode per §6.2: Ranked and Arithmetic never write; Zen and Unranked-Closed do; Open only after the opt-in. The Arena's preference is that writes go through `Immersion`'s public functions, not direct table access (Track A's agreement is still needed). How reflex telemetry becomes an FSRS rating is open. |

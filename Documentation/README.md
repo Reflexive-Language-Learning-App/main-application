@@ -10,6 +10,13 @@ Docs for this project, organized by **lifecycle**: work flows `Proposal → Impl
 
 Start with [`Foundational/project_axioms.md`](Foundational/project_axioms.md) — every decision below is checked against it.
 
+### Spanish pilot
+
+- [Arena ladder](Implementation/Reflex%20Arena%20%E2%80%94%20Initial%20Implementation%2C%20Spanish%20Pilot.md) and [Stage 3 acceptance](Implementation/arena-stage3-acceptance.md)
+- [Seed and teammate import](../Source-code/Backend/ARENA_STAGE3.md)
+- [Data licence](../DATA_LICENSE.md) and [third-party notices](../THIRD_PARTY_NOTICES.md)
+
+
 See the root [README](../README.md) for a general project overview.
 
 ## Lifecycle rule

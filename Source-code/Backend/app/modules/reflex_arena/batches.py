@@ -18,6 +18,7 @@ def effort_units(typed: str, language: str = "es") -> int:
 class Item:
     word_id: UUID
     effort_units: int
+    spelling: str = ""
 
 
 @dataclass(frozen=True)
@@ -54,7 +55,10 @@ class Pool:
 
 
 def build_batch(pool: Pool, rng: Random, exclude_ids, size: int = 30) -> list[Item]:
-    eligible = [tuple(x for x in group if x.word_id not in exclude_ids)
+    blocked = {x.spelling for group in pool.bins for x in group
+               if x.spelling and x.word_id in exclude_ids} if exclude_ids else set()
+    eligible = [tuple(x for x in group if x.word_id not in exclude_ids
+                      and x.spelling not in blocked)
                 if exclude_ids else group for group in pool.bins]
     if size < 1 or sum(map(len, eligible)) < size:
         raise ValueError("insufficient eligible words or invalid batch size")
@@ -78,6 +82,20 @@ def build_batch(pool: Pool, rng: Random, exclude_ids, size: int = 30) -> list[It
             result.extend(rng.sample(eligible[i], take))
         break
     rng.shuffle(result)
+    # Preserve the original draw unless two senses collide. Refill in-bin first.
+    used = set()
+    for i, item in enumerate(result):
+        key = item.spelling or item.word_id
+        if key in used:
+            group = eligible[bisect_left(pool.edges, item.effort_units)]
+            choices = [x for x in group if (x.spelling or x.word_id) not in used]
+            if not choices:
+                choices = [x for g in eligible for x in g
+                           if (x.spelling or x.word_id) not in used]
+            if not choices:
+                raise ValueError("insufficient distinct spellings")
+            result[i] = item = rng.choice(choices)
+        used.add(item.spelling or item.word_id)
     return result
 
 

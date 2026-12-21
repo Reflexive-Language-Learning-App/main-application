@@ -131,19 +131,25 @@ Rules are in [proposal §8](../Proposal/reflex_arena.md#8-wire-contract--layered
 | Call | Request | Success | Errors (`{detail: CODE}`) |
 |---|---|---|---|
 | `POST /sprints/start` | `{language_code, mode, duration_s}` | `{session_id, words: [...]}` — the first 30-word batch with `word_id`, `prompt`, `pos`, `context_hint`, `accepted_answers` | `EMAIL_NOT_VERIFIED` (Ranked only) |
-| `POST /sprints/{id}/begin` | — | `{begin_at}`; idempotent | session not found, owned by another user, or older than 10 min |
-| `POST /sprints/{id}/next-batch` | — | next batch; indexes are server-assigned and sequential | not begun; more than 10 batches; wrong owner |
+| `POST /sprints/{id}/begin` | — | `{begin_at, server_now}`; idempotent | session not found, owned by another user, or older than 10 min |
+| `POST /sprints/{id}/next-batch` | `{batch_index}` | next batch; indexes are server-assigned and sequential | not begun; more than 10 batches; wrong owner |
 | `POST /sprints/{id}/submit` | `{words: [{word_id, typed_answer, reaction_ms, deleted_units, is_skipped}], input_method}` | `{net_score, solved_units, deleted_units, accuracy, skips, words_solved, mismatches, units_per_sec}`; a repeat returns the stored result | wrong owner, outside the window, unissued word, time budget exceeded |
 
-**Backend:** `sprint_sessions` and `sprint_runs` as in proposal §8.2 (JSONB `word_log`), one Alembic migration on top of Stage 3; constants in config (10 min, −2 s / +60 s, 10 batches, 500 ms slack, ceiling flag **off**). Auth uses the Identity user dependencies; Ranked uses `current_verified_user`.
+**Backend:** `sprint_sessions` and `sprint_runs` as in proposal §8.2 (JSONB `word_log`), revision `7e19b27dc401` after Track A `d41f7a9c2b10`; constants in config (10 min, −2 s / +60 s, 10 batches, 500 ms slack, ceiling flag **off**). Auth uses the Identity user dependencies; Ranked checks verification only at start.
 
 **Frontend:** the Stage 2 loop is reused. The fixture queue becomes an API-backed queue (the buffer rule is `remaining <= 15`), every call goes through the existing API client, the retry states follow proposal §8.3, and the results screen shows the **server's** numbers with a short note if they differ from the local ones.
 
-**Stage 4 entry.** Stage 3 is complete. Identity now exports `current_user` (verified) from `identity/profiles.py`; agree before coding whether Stage 4 uses it and whether it also needs an active-only one (#43).
+**Stage 4 entry.** Identity exports `current_active_user` alongside Track A’s unchanged verified `current_user`. Unranked supports 30 or 60 seconds. Ranked requires a verified account at start and lasts 60 seconds. Leaderboards and speed enforcement remain in Stage 5.
+
+**Implementation contract.** Prefix all four calls with `/api/reflex-arena`. Batch zero comes from start. The client requests the next sequential index and repeats it after a lost response. Return canonical `answer` and `effort_units` alongside accepted variants. At ten batches, let the clock finish without recycling. A new start replaces a live session. Derive expiry from timestamps. A submitted session replays its stored result for the owner even after expiry.
+
+Submit an exact ordered prefix, including skips and excluding the unfinished prompt. An empty prefix is valid. Record prompt-to-action milliseconds, partial skipped input and solved effort per full sprint second. Physical mapped input only. Retry after 1, 2, 4 and 8 seconds. Pending data is scoped by user and expires after 24 hours on recovery. The server never extends its +60 second deadline for new saves.
+
+**Acceptance procedure.** Run both suites and Alembic upgrade, downgrade one revision, upgrade and check on a disposable database. Run the Stage 3 snapshot verifier without `--apply` against the accepted digest to repeat the simulation. For a seeded cross-site test environment, set `ARENA_E2E=1` and `FRONTEND_ORIGIN` in the existing Playwright environment, then run `npx playwright test tests/arena-session.spec.ts --project=chromium` from `Source-code/Tests/E2E`. This creates a test account and a sprint. Use approved test infrastructure only. Record real Neon and forged-submit checks before marking complete.
 
 **Session requirement — canonical answers.** Track both issued UUIDs and NFC-normalized, case-folded canonical spellings across all batches, including skipped words. Keep accents significant. Two senses of `mejor` can have separate learning histories but must share a single appearance limit per sprint. Select at most one occurrence per spelling, including within the first batch. Preserve distinct vocabulary IDs and frozen membership. If eligible spellings run out, fail explicitly without reissuing a word. Test a same-batch collision, a later refill, case and combining marks, and exhaustion. Rerun the exposure and effort simulation and check multi-batch sessions before accepting the new sampler. Stage 3 currently excludes IDs only.
 
-**Tests (proposed; need approval, #61):** backend — every reject path (wrong owner, replay returns the original, early and late submit, unissued word, blown time budget), mismatch scoring, one open session per user, `/begin` timeout, `/next-batch` order and limit, the unverified-email block at `/start`, parity vectors, half-up rounding; one Playwright happy-path E2E on the cross-site setup the Identity work established.
+**Approved test scope (#61):** backend — every reject path (wrong owner, replay returns the original, early and late submit, unissued word, blown time budget), mismatch scoring, one open session per user, `/begin` timeout, `/next-batch` order and limit, the unverified-email block at `/start`, parity vectors, half-up rounding; one Playwright happy-path E2E on the cross-site setup the Identity work established.
 
 **Neon:** Stage 4 is not `done` until it runs against real Neon (proposal §8.5).
 
@@ -158,7 +164,7 @@ Exactly one stage is `current`.
 | 1 | Engine core, client-only (§3) | **done** |
 | 2 | Sprint loop UI, client-only (§4) | **done** |
 | 3 | Words & balanced batches, backend (§5) | **done** · [acceptance](arena-stage3-acceptance.md) |
-| 4 | Sessions & submit (§6) | **current** · planning, pending Identity #43 |
+| 4 | Sessions & submit (§6) | **current** · local implementation, deployed acceptance pending |
 | 5 | Leaderboard: Ranked `60s Standard` (Text), best run per user, input-method filter, soft email gate, ceiling enforced | next — needs #27, 34, 35 |
 | 6 | Japanese | queued |
 | 7 | OS-keyboard path and per-run `input_method` | queued |
@@ -189,4 +195,4 @@ Size Stage 6 and later when each becomes next.
 
 ## 10. Baseline (Axiom 6)
 
-Stage 3 acceptance recorded 108 backend tests passing on PostgreSQL 16. The latest frontend baseline was 449 passes across 23 files. Re-run both suites on the integrated branch before Stage 4. No new browser E2E result is claimed.
+At d1178d9 before Stage 4, PostgreSQL 16 backend tests passed (177) and frontend tests passed (451 in 24 files). Re-run both suites on the integrated branch before Stage 4. No new browser E2E result is claimed.

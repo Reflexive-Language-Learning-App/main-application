@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-11T04:16:15.051Z",
+  "generatedAt": "2026-12-21T09:16:07.909Z",
   "app": {
     "name": "reflexive-frontend",
     "version": "0.0.1"
@@ -7,11 +7,11 @@
   "packages": [
     {
       "name": "pinia",
-      "requested": "^2.1.0",
+      "requested": "^4.1.0",
       "group": "dependencies",
-      "version": "2.3.1",
+      "version": "4.1.0",
       "license": "MIT",
-      "homepage": "https://github.com/vuejs/pinia#readme",
+      "homepage": "https://pinia.vuejs.org",
       "resolved": true
     },
     {
@@ -25,9 +25,9 @@
     },
     {
       "name": "vue-router",
-      "requested": "^4.3.0",
+      "requested": "^5.6.1",
       "group": "dependencies",
-      "version": "4.6.5",
+      "version": "5.7.1",
       "license": "MIT",
       "homepage": "https://router.vuejs.org",
       "resolved": true
@@ -85,7 +85,7 @@
       "name": "fastapi",
       "requested": ">=0.115",
       "group": "python-dependencies",
-      "version": "0.167.0",
+      "version": "0.168.0",
       "license": "MIT",
       "licenseSource": "installed",
       "homepage": "https://github.com/fastapi/fastapi",
@@ -103,7 +103,7 @@
     },
     {
       "name": "fsrs",
-      "requested": ">=2.0",
+      "requested": ">=6,<7",
       "group": "python-dependencies",
       "version": "6.3.4",
       "license": "MIT",
@@ -133,7 +133,7 @@
     },
     {
       "name": "sqlalchemy",
-      "requested": ">=2.0",
+      "requested": ">=2.0.20",
       "group": "python-dependencies",
       "version": "2.0.59",
       "license": "MIT",

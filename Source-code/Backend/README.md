@@ -24,6 +24,6 @@ app/
   main.py          wires the module routers together
 ```
 
-Identity provides the account, authentication and profile routes. Immersion provides study sessions and answers. Content owns `vocabulary` and `make_word_id`. Reflex Arena owns the versioned pool, importer and batch builder. Stage 3 adds no public endpoints. See [setup](ARENA_STAGE3.md), [acceptance](../../Documentation/Implementation/arena-stage3-acceptance.md) and [data terms](../../DATA_LICENSE.md).
+Identity provides the account, authentication and profile routes. Immersion provides study sessions and answers. Content owns `vocabulary` and `make_word_id`. Reflex Arena owns the versioned pool, importer and batch builder. The Stage 4 sprint endpoints under `/api/reflex-arena/sprints` require an imported Spanish V1 pool. See [setup](ARENA_STAGE3.md), [acceptance](../../Documentation/Implementation/arena-stage3-acceptance.md) and [data terms](../../DATA_LICENSE.md).
 
 Before adding a slice: confirm `Tests/Backend` passes (`pytest`), per [Axiom 6](../../Documentation/Foundational/project_axioms.md). Several decisions that shape this layer are still open — see [`Documentation/Proposal/pre_implementation_decisions.md`](../../Documentation/Proposal/pre_implementation_decisions.md) (scoring wire contract, anti-cheat timing, connection pooling, job idempotency) — resolve the relevant item before building the slice that depends on it.

@@ -27,7 +27,7 @@ src/
   main.ts          app bootstrap
 ```
 
-Identity screens and the client-only Arena sprint at `/app/arena` are available. The sprint uses fixtures. Stage 4 will connect it to the [accepted Spanish pool](../../Documentation/Implementation/arena-stage3-acceptance.md). Add accessible [data credits](../../THIRD_PARTY_NOTICES.md) before public launch.
+Identity screens and the server-backed Arena sprint at `/app/arena` are available. Stage 4 requires a signed-in account and the [accepted Spanish pool](../../Documentation/Implementation/arena-stage3-acceptance.md). Add accessible [data credits](../../THIRD_PARTY_NOTICES.md) before public launch.
 
 Copy `.env.example` to `.env` to point the app at a backend other than `http://localhost:8000`. The script-engine libraries (`wanakana`, `hangul-js`, the keyboard-layout JSON maps) aren't wired in yet; they're added with the Implementation stage that first needs them.
 

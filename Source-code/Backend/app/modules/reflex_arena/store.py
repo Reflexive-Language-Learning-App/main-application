@@ -1,4 +1,6 @@
 """Seed in a caller-owned transaction. Never delete or renumber shared words."""
+from unicodedata import normalize
+
 import hashlib
 import json
 
@@ -19,7 +21,7 @@ def checksum(value):
 
 
 def snapshot(words, source):
-    pool = Pool.prepare(Item(w["id"], w["effort_units"]) for w in words)
+    pool = Pool.prepare(Item(w["id"], w["effort_units"], normalize("NFC", w["target_word"]).casefold()) for w in words)
     bins = {item.word_id: i for i, group in enumerate(pool.bins) for item in group}
     members = [dict(word_id=w["id"], effort_bin=bins[w["id"]],
                     **{k: w[k] for k in FIELDS}) for w in words]
@@ -76,6 +78,6 @@ async def load_pool(session, pool_id):
         raise ValueError("missing or incomplete pool")
     groups = [[] for _ in range(len(record.bin_edges) + 1)]
     for row in rows:
-        groups[row.effort_bin].append(Item(row.word_id, row.effort_units))
+        groups[row.effort_bin].append(Item(row.word_id, row.effort_units, normalize("NFC", row.target_word).casefold()))
     return Pool(tuple(tuple(sorted(g, key=lambda x: (x.effort_units, x.word_id)))
                       for g in groups), tuple(record.bin_edges))

@@ -12,6 +12,7 @@ no `ondelete=CASCADE` (doc §4.2: "no cascade").
 
 from sqlalchemy import (
     BigInteger,
+    Boolean,
     Column,
     DateTime,
     Float,
@@ -22,6 +23,7 @@ from sqlalchemy import (
     String,
     UniqueConstraint,
     Uuid,
+    false,
     func,
 )
 
@@ -61,13 +63,18 @@ class ReviewLogEntry(Base):
     recreated later." Nothing updates or deletes a row."""
 
     __tablename__ = "review_logs"
-    __table_args__ = (Index("ix_review_logs_user_reviewed", "user_id", "reviewed_at"),)
+    __table_args__ = (Index("ix_review_logs_user_reviewed", "user_id", "reviewed_at"),
+                      UniqueConstraint("answer_id", name="uq_review_logs_answer_id"))
 
     id = Column(BigInteger, primary_key=True, autoincrement=True)
     user_id = Column(Uuid, ForeignKey("user.id"), nullable=False)
     word_id = Column(Uuid, ForeignKey("vocabulary.id"), nullable=False)
     rating = Column(SmallInteger, nullable=False)  # 1-4
     reviewed_at = Column(DateTime(timezone=True), nullable=False)
+    # TA-3: retry guard, first-keystroke time and the Easy-run flag.
+    answer_id = Column(Uuid)
+    response_ms = Column(Integer)
+    fast = Column(Boolean, nullable=False, server_default=false())
 
 
 class UserLanguageState(Base):

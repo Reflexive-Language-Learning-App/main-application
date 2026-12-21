@@ -24,7 +24,7 @@ Feature scope, priority, and technical approach are still being worked out — s
 ## Status
 
 >[!NOTE]
-> Identity & Auth and Reflex Arena Stages 1–3 are complete. The Spanish pilot has 2,000 accepted entries. The Arena UI still uses fixtures until Stage 4 connects sessions and submission. Track A can use the shared vocabulary migration and ID function once this change reaches its branch. See the [implementation index](Documentation/Implementation/README.md).
+> Identity & Auth, Reflex Arena Stages 1–3 and Track A Stages 1–3 are complete. The Spanish pilot has 2,000 accepted entries. The Arena UI still uses fixtures until Stage 4 connects sessions and submission. Track A has a Spanish study loop with placeholder sentences, audio and images. See the [implementation index](Documentation/Implementation/README.md).
 >
 >The project axioms, system architecture, and V1 tech stack are settled, and the shared vocabulary schema is approved.
 

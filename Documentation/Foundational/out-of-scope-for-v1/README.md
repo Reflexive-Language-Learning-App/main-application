@@ -5,6 +5,7 @@ It covers decision and scope normalisation done to make v1 `The MVP` happen.
 | Doc | Holds |
 |---|---|
 | [`identity-auth.md`](identity-auth.md) | Login/session/account-handling cuts: `fastapi-users` as the interim vehicle, stateless JWT reset/verify tokens, soft email-verification gate, deactivate-not-delete, console-log email delivery, and GitHub OAuth/guest mode/rate limiting all deferred post-V1. |
+| [`track-a.md`](track-a.md) | Track A TA-1 to TA-3: placeholders, untuned rating values and other defaults to review later. |
 
 **Rules for this folder**
 

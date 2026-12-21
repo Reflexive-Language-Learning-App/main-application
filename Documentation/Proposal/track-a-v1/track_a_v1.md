@@ -1,6 +1,6 @@
 # Track A (Immersion) — V1 Approach
 
-> **Status:** Proposal. Stages TA-1 and TA-2 are committed to the build ladder [`../../Implementation/Track A — Initial Implementation, Core Loop.md`](../../Implementation/Track%20A%20%E2%80%94%20Initial%20Implementation%2C%20Core%20Loop.md); TA-3 to TA-8 are proposed and will change when they become `next`.
+> **Status:** Proposal for what is not built yet. TA-1 to TA-3 shipped; their decisions are in the [design notes](../../Foundational/design-notes.md#track-a-immersion-v1-core-loop-ta-1-to-ta-3), which win over this doc. TA-4 to TA-8 are on the [ladder](../../Implementation/Track%20A%20%E2%80%94%20Initial%20Implementation%2C%20Core%20Loop.md) and may change.
 > **Location:** `Documentation/Proposal/track-a-v1/track_a_v1.md`
 > **Related Docs:** [`../reflex_arena.md`](../reflex_arena.md) (Track B), [`../../Foundational/project_axioms.md`](../../Foundational/project_axioms.md), [`../../Foundational/architecture.md`](../../Foundational/architecture.md), [`../../Foundational/tech_stack.md`](../../Foundational/tech_stack.md), [`../../Foundational/design-notes.md`](../../Foundational/design-notes.md) (Identity & Auth), [`../pre_implementation_decisions.md`](../pre_implementation_decisions.md), [`../../Foundational/initial Idea.md`](../../Foundational/initial%20Idea.md) (origin draft, reference only)
 > **Labels:** **[V1]** ships in the first release · **[Later]** designed but deliberately not in V1 · **[Cut]** rejected. Decision status for every question is in [§9](#9-decision-register).
@@ -116,8 +116,8 @@ A second *Good* at the due time moves a card to Review with about 2 days. With t
 ### 4.3 Answer checking **[V1]**
 Answers are compared after Unicode `NFC` normalisation and lowercasing (`str.lower()`, deliberately not `casefold()`, so it matches the browser), accents strict, with no trimming. A word may list several accepted variants. This is the same rule Track B uses for Spanish, so it lives once, in a shared non-domain location (`app/core/`, proposed `answer_rules.py`) consumed by both tracks' servers, and is tested against Track B's grading cases ([`../reflex_arena.md`](../reflex_arena.md) §10.4).
 
-### 4.4 How an answer becomes a rating **[open]**
-FSRS needs one of Again / Hard / Good / Easy per review. How a Track A exercise answer maps onto that is **not decided anywhere** and is raised when TA-3 becomes `next`. (How *reflex-sprint* telemetry would map is a different, later question — O5, §7.)
+### 4.4 How an answer becomes a rating **[V1]**
+Settled and built in TA-3: see the [design notes](../../Foundational/design-notes.md#track-a-immersion-v1-core-loop-ta-1-to-ta-3). How *reflex-sprint* telemetry maps to a rating is a separate, open question (O5, §7).
 
 ---
 
@@ -179,7 +179,6 @@ Each stage is small enough to ship and revert alone and ends in a test that can 
 | :-: | :--- | :--- | :--- | :-: | :--- |
 | **TA-1** | The scheduling "brain", with no database, endpoints or screens: a review function around `py-fsrs`, the session builder (§4.1) and the answer-checking rule | Given the rules, does the builder produce the expected session in every case, and does a review move `due` exactly as the library says? | Table-driven `pytest` over the mix, the empty-slice fallback, ordering, library results and grading | **Settled** | nothing |
 | **TA-2** | The "memory": `user_word_progress`, `review_logs` and `user_language_state` plus the functions that save a review, list due words, list unseen words and read language state | Do learning rows survive a re-seed of the vocabulary? | Re-run the seed; every progress row still points at an existing word | **Settled** | **Reflex Arena Stage 3** (the `vocabulary` table and the shared word-ID function) |
-| TA-3 | The core loop (A2 + A3): learn batches and review sessions end to end, API plus UI | Can a new learner go from an unknown word to a scheduled review? | A seeded user completes a batch and `due` moves | Proposed | TA-1, TA-2; shared `current_user` export (Track B #43); §4.4 |
 | TA-4 | Sentence exercises (A4 Jumbler, A5 Cloze) | Can sentence exercises use studied words? | A jumbled and a cloze exercise are generated for a studied word and graded | Proposed | TA-3; G2 |
 | TA-5 | Placement (A1) and Pronunciation (A6) | Can a learner be placed and practise speaking? | Placement sets a rank that A2 uses | Proposed | TA-3; O4 |
 | TA-6 | GenAI jobs (`LLM_PROVIDER` adapter), A7, A8, grammar card | Do asynchronous jobs stay off the request path and survive redelivery? | Duplicate delivery of one job inserts one deck; the request path has no LLM call | Proposed | Arena Stage 3 seed; job-delivery semantics; GenAI output review |
@@ -221,7 +220,6 @@ Statuses: **Settled** · **Open** (to decide when its stage becomes `next`). Ite
 ### 9.2 Open, by stage
 | Stage | Open items |
 | :-: | :--- |
-| TA-3 | How an exercise answer becomes a rating (§4.4); a named shared `current_user` export with Identity (Track B #43); **A3 needs an example sentence per word, which needs a word-to-sentence link (G2) — or sentences must be empty placeholders at first** |
 | TA-4 | **G2:** the word-to-sentence link, and which stage seeds `sentences` (none does today) |
 | TA-5 | O4: does Pronunciation Studio update FSRS, and from what score |
 | TA-6 | Job redelivery semantics; review of GenAI output before it goes live |
@@ -234,8 +232,8 @@ Statuses: **Settled** · **Open** (to decide when its stage becomes `next`). Ite
 
 ## 10. Known Limitations
 
-- **A desk-check, not proven against code.** Re-run the boundary analysis once TA-1 and TA-3 exist; treat the function-call interface as proven only when Track B first calls it.
-- **TA-3 to TA-8 are the likeliest part to change**; read them as direction, not commitment.
+- **A desk-check, not proven against code.** Treat the function-call interface as proven only when Track B first calls it.
+- **TA-4 to TA-8 are the likeliest part to change**; read them as direction, not commitment.
 - **V1 teaches 2,000 content-word lemmas**: function words (`de`, `que`, `se`) are not taught yet, and the upper frequency-coverage tiers (Fluent 3,500, Native 8,000+) cannot be reached in V1.
 - **The slow-reflex slice is empty**, so V1 sessions are only due reviews and fresh words.
 - **Desktop-only; accessibility out of V1; content quality rests on manual review.**

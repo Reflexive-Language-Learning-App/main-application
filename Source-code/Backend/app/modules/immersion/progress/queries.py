@@ -88,6 +88,10 @@ async def save_review(
     card: CardState,
     rating: Rating,
     reviewed_at: datetime,
+    *,
+    answer_id: UUID | None = None,
+    response_ms: int | None = None,
+    fast: bool = False,
 ) -> None:
     """Upserts the progress row from `card` and appends a `review_logs`
     row, in one transaction."""
@@ -117,6 +121,9 @@ async def save_review(
             word_id=word_id,
             rating=int(rating),
             reviewed_at=reviewed_at,
+            answer_id=answer_id,
+            response_ms=response_ms,
+            fast=fast,
         )
     )
     await session.commit()
@@ -173,3 +180,42 @@ async def set_language_state(
         placement_rank=row.placement_rank,
         focus_track=row.focus_track,
     )
+
+
+async def lock_user(session: AsyncSession, user_id: UUID) -> None:
+    """Serialises one learner's answers until the next commit or rollback."""
+    await session.execute(select(func.pg_advisory_xact_lock(func.hashtext(str(user_id)))))
+
+
+async def get_card(session: AsyncSession, user_id: UUID, word_id: UUID) -> CardState | None:
+    row = await session.scalar(
+        select(UserWordProgress)
+        .where(UserWordProgress.user_id == user_id, UserWordProgress.word_id == word_id)
+        .execution_options(populate_existing=True)
+    )
+    if row is None:
+        return None
+    return CardState(state=row.state, step=row.step, stability=row.stability,
+                     difficulty=row.difficulty, due=row.due, last_review=row.last_review)
+
+
+async def get_review_by_answer(session: AsyncSession, answer_id: UUID) -> ReviewLogEntry | None:
+    return await session.scalar(
+        select(ReviewLogEntry).where(ReviewLogEntry.answer_id == answer_id))
+
+
+async def get_answer_history(
+    session: AsyncSession, user_id: UUID, language_code: str, *, window: int
+) -> tuple[list[bool], list[int]]:
+    """Newest first: `fast` flags of the last answers, and recent correct response times."""
+    base = (
+        select(ReviewLogEntry.fast, ReviewLogEntry.response_ms)
+        .join(Vocabulary, Vocabulary.id == ReviewLogEntry.word_id)
+        .where(ReviewLogEntry.user_id == user_id, Vocabulary.language_code == language_code)
+        .order_by(ReviewLogEntry.id.desc())
+        .limit(window)
+    )
+    flags = [row.fast for row in (await session.execute(base)).all()]
+    correct = base.where(ReviewLogEntry.rating > 1, ReviewLogEntry.response_ms.is_not(None))
+    times = [row.response_ms for row in (await session.execute(correct)).all()]
+    return flags, times

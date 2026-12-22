@@ -17,6 +17,8 @@ import ArenaKeyboard from "./ArenaKeyboard.vue";
 import ArenaPromptCard from "./ArenaPromptCard.vue";
 
 const props = defineProps<{
+  begin?: () => Promise<number>;
+  exhausted?: boolean;
   words: readonly ArenaWord[];
   durationS: number;
   keyboardMode: KeyboardMode;
@@ -28,6 +30,7 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
+  refill: [];
   finished: [run: FinishedRun];
   voided: [info: { hiddenMs: number }];
   quit: [];
@@ -37,6 +40,7 @@ const layout = props.layout ?? spanishLayout;
 const config = props.config ?? ARENA_CONFIG;
 
 const sprint = createSprint({
+  issued: !!props.begin,
   words: props.words,
   durationS: props.durationS,
   clock: props.clock ?? performanceClock,
@@ -53,6 +57,8 @@ const shiftHeld = ref(false);
 let interval: ReturnType<typeof setInterval> | undefined;
 const glowTimers = new Set<ReturnType<typeof setTimeout>>();
 let ended = false;
+const starting = ref(false);
+const empty = ref(false);
 
 const countdownNumber = computed(() => Math.max(1, Math.ceil(snap.value.countdownRemainingMs / 1000)));
 const secondsLeft = computed(() => Math.ceil(snap.value.remainingMs / 1000));
@@ -63,6 +69,19 @@ function refresh(): void {
   sprint.tick();
   snap.value = sprint.snapshot();
   if (ended) return;
+  if (props.begin && sprint.phase === "countdown" && !snap.value.countdownRemainingMs && !starting.value) {
+    starting.value = true;
+    props.begin().then(ms => {
+      if (!ended && ms >= 0) {
+        sprint.acknowledge(ms);
+        refresh();
+      }
+    });
+  }
+  if (props.begin && sprint.phase === "running") {
+    empty.value = sprint.remainingWords() === 0;
+    if (sprint.remainingWords() <= 15 && !props.exhausted) emit("refill");
+  }
   if (sprint.phase === "finished") {
     ended = true;
     stop();
@@ -170,7 +189,7 @@ onBeforeUnmount(() => {
     <template v-if="snap.phase === 'countdown'">
       <div class="flex flex-1 flex-col items-center justify-center gap-3 text-center" data-testid="arena-countdown">
         <p class="text-sm uppercase tracking-widest text-muted">Get ready — keep this tab in front</p>
-        <p class="font-display text-8xl font-semibold text-accent tabular-nums" data-testid="arena-countdown-number">{{ countdownNumber }}</p>
+        <p class="font-display text-8xl font-semibold text-accent tabular-nums" data-testid="arena-countdown-number">{{ starting ? "Connecting…" : countdownNumber }}</p>
       </div>
     </template>
 
@@ -186,7 +205,8 @@ onBeforeUnmount(() => {
         </div>
       </div>
       <div class="flex flex-1 items-center">
-        <ArenaPromptCard :word="snap.word" :buffer="snap.buffer" :pending-glyph="pendingGlyph" />
+        <p v-if="empty" role="status">{{ exhausted ? "All available words completed. Waiting for the timer." : "Reconnecting…" }}</p>
+        <ArenaPromptCard v-else :word="snap.word" :buffer="snap.buffer" :pending-glyph="pendingGlyph" />
       </div>
     </template>
 

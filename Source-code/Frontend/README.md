@@ -27,7 +27,13 @@ src/
   main.ts          app bootstrap
 ```
 
-Identity screens and the client-only Arena sprint at `/app/arena` are available. The sprint uses fixtures. Stage 4 will connect it to the [accepted Spanish pool](../../Documentation/Implementation/arena-stage3-acceptance.md). Add accessible [data credits](../../THIRD_PARTY_NOTICES.md) before public launch.
+Identity screens and the server-backed Arena sprint at `/app/arena` are available. Stage 4 requires a signed-in account and the [accepted Spanish pool](../../Documentation/Implementation/arena-stage3-acceptance.md). Add accessible [data credits](../../THIRD_PARTY_NOTICES.md) before public launch.
+
+Choose Unranked (30 or 60 seconds) or Ranked (60 seconds, verified email required). The countdown precedes begin. Local grading continues while the client refills the buffer. If it empties, the timer continues during reconnection.
+
+The client retries transient errors after 1, 2, 4 and 8 seconds. It retains pending results in memory and, when available, account-scoped local storage. Recovery checks a 24-hour expiry. New submissions must arrive by 60 seconds after the scheduled finish. An already saved result can be replayed later by its owner.
+
+[Stage 4 local checks](../../Documentation/Implementation/arena-stage4-acceptance.md) cover the existing interface. Stage 4.5 will review mode selection, prompt clarity and results presentation.
 
 Copy `.env.example` to `.env` to point the app at a backend other than `http://localhost:8000`. The script-engine libraries (`wanakana`, `hangul-js`, the keyboard-layout JSON maps) aren't wired in yet; they're added with the Implementation stage that first needs them.
 

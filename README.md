@@ -24,7 +24,7 @@ Feature scope, priority, and technical approach are still being worked out — s
 ## Status
 
 >[!NOTE]
-> Identity & Auth, Reflex Arena Stages 1–3 and Track A Stages 1–3 are complete. The Spanish pilot has 2,000 accepted entries. The Arena UI still uses fixtures until Stage 4 connects sessions and submission. Track A has a Spanish study loop with placeholder sentences, audio and images. See the [implementation index](Documentation/Implementation/README.md).
+> Identity and Track A Stages 1–3 are complete. Reflex Arena Stage 4 passed local verification, including checks of the 2,000-entry Spanish pool. Stage 4.5 covers vocabulary and interface quality. Deployment and real Neon verification follow Stage 4.5 and block Stage 5. See the [implementation index](Documentation/Implementation/README.md).
 >
 >The project axioms, system architecture, and V1 tech stack are settled, and the shared vocabulary schema is approved.
 
@@ -32,7 +32,7 @@ Feature scope, priority, and technical approach are still being worked out — s
 
 - [Documentation Index](Documentation/) — foundational concept docs, implementation notes, and proposals.
 - [Source code](Source-code/README.md) and [Spanish seed and import guide](Source-code/Backend/ARENA_STAGE3.md)
-- [Stage 3 acceptance](Documentation/Implementation/arena-stage3-acceptance.md) and [data credits](THIRD_PARTY_NOTICES.md)
+- [Stage 3 acceptance](Documentation/Implementation/arena-stage3-acceptance.md), [Stage 4 local acceptance](Documentation/Implementation/arena-stage4-acceptance.md) and [data credits](THIRD_PARTY_NOTICES.md)
 - [AGENTS.md](AGENTS.md) — rules for any AI agent working in this repo.
 
 ## Contributors

@@ -38,5 +38,5 @@ Keep any earlier experimental V1 database separate. Never overwrite an existing 
 ## Handoff
 
 - **TA-2.** After TA-1 and branch integration, use revision `a30e5c01ab12` and `from app.modules.content import make_word_id`. Check the actual head before creating a migration. Progress references `vocabulary.id`. Use fixtures for isolated tests or the accepted snapshot for integration.
-- **Stage 4.** Settle the shared Identity export (#43), confirm test approval and rerun the baseline. Use frozen member prompts and grading. Prevent duplicate canonical spellings across issued batches while preserving separate senses. The current tests establish UUID uniqueness only.
+- **Stage 4.** Stage 4 adds the active-only Identity export and approved tests. Use frozen member prompts and grading. Prevent duplicate canonical spellings across issued batches while preserving separate senses. Stage 3 originally tested UUID uniqueness only.
 - **V1 playtest.** Check repeated spellings such as *mejor*, cognate difficulty, ambiguous clues, hints and the initial learning mix. Log the word ID and pool version for each finding. Complete public attribution and licence review before launch.

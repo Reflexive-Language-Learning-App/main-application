@@ -69,9 +69,10 @@ export interface Layout {
 export type Outcome = "solved" | "skipped" | "unfinished";
 
 export interface ScoredWord {
+  reactionMs?: number;
   wordId: string;
   outcome: Outcome;
-  /** The accepted variant the player typed ("" unless solved). */
+  /** Accepted variant or partial input for a skipped server prompt. */
   typedAnswer: string;
   /** Deleted units made while typing this word (logged for every outcome). */
   deletedUnits: number;

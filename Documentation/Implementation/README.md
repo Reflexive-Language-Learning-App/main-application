@@ -6,7 +6,7 @@ Each doc here is one ladder: a table of stages, each `done`, `current`, `next`, 
 
 | Ladder | Status | Current stage |
 |---|---|---|
-| [Reflex Arena — Spanish pilot](Reflex%20Arena%20%E2%80%94%20Initial%20Implementation%2C%20Spanish%20Pilot.md) | Stages 1–3 done · [Stage 3 acceptance](arena-stage3-acceptance.md) | Stage 4 `current` for planning · agree Arena decision #43 (shared user dependency) before coding |
+| [Reflex Arena — Spanish pilot](Reflex%20Arena%20%E2%80%94%20Initial%20Implementation%2C%20Spanish%20Pilot.md) | [Stage 3 pool](arena-stage3-acceptance.md) and [Stage 4 local acceptance](arena-stage4-acceptance.md) complete | Stage 4.5 `current` · vocabulary and UI refinement. Deployment follows and blocks Stage 5. |
 | [Track A — Core loop](Track%20A%20%E2%80%94%20Initial%20Implementation%2C%20Core%20Loop.md) | TA-1 to TA-3 done · [decisions](../Foundational/design-notes.md#track-a-immersion-v1-core-loop-ta-1-to-ta-3) | TA-4 `current` for planning · pending the word-to-sentence link |
 | [`out-of-scope-for-v1/`](out-of-scope-for-v1/README.md) | directory — stages 1–6 of Identity & Auth shipped and retired to `Foundational/design-notes.md`; what's left (rate limiting, guest mode, GitHub OAuth) lives here, not started | see directory |
 

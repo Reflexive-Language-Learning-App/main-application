@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Lobby: language and mode (fixed for the pilot), 30 s / 60 s, keyboard display mode,
+// Lobby: Spanish and sprint mode, 30 s / 60 s, keyboard display mode,
 // the special-key cheat-sheet and the optional warm-up drill.
 import { spanishLayout } from "@/lib/arena";
 import { ARENA_CONFIG } from "@/lib/arena/config";
@@ -8,6 +8,8 @@ import { KEYBOARD_MODES, type KeyboardMode } from "@/lib/arena/keyboard-mode";
 
 import ArenaKeyboard from "./ArenaKeyboard.vue";
 
+defineProps<{ connected?: boolean }>();
+const ranked = defineModel<boolean>("ranked", { default: false });
 const durationS = defineModel<number>("durationS", { required: true });
 const keyboardMode = defineModel<KeyboardMode>("keyboardMode", { required: true });
 defineEmits<{ start: []; drill: [] }>();
@@ -27,7 +29,7 @@ const stepText = (steps: { label: string; shift: boolean }[]) =>
   <div class="mx-auto flex w-full max-w-3xl flex-col gap-6" data-testid="arena-lobby">
     <header>
       <h1 class="font-display text-3xl font-semibold text-ink">Reflex Arena</h1>
-      <p class="mt-1 text-sm text-muted">Type the Spanish word for each English prompt, as fast as you can. Practice run — nothing is saved or ranked.</p>
+      <p class="mt-1 text-sm text-muted">Type the Spanish word for each English prompt, as fast as you can. {{ connected ? "Your score is saved after the sprint." : "Practice run — nothing is saved or ranked." }}</p>
     </header>
 
     <section class="grid gap-4 rounded-lg border border-line bg-surface p-4 sm:grid-cols-2">
@@ -37,14 +39,19 @@ const stepText = (steps: { label: string; shift: boolean }[]) =>
       </div>
       <div>
         <p class="text-xs uppercase tracking-widest text-muted">Mode</p>
-        <p class="text-ink" data-testid="arena-mode">Unranked Timed</p>
+        <label v-if="connected" class="flex items-center gap-2">
+          <input v-model="ranked" type="checkbox" @change="durationS = ranked ? 60 : durationS" />
+          Ranked · 60s
+        </label>
+        <p v-if="connected && ranked" class="text-sm text-muted">Verified email required. Skips cost points. Leaderboard coming later.</p>
+        <p v-else class="text-ink" data-testid="arena-mode">Unranked Timed</p>
       </div>
 
       <fieldset>
         <legend class="mb-2 text-xs uppercase tracking-widest text-muted">Length</legend>
         <div class="flex gap-4">
           <label v-for="s in ARENA_CONFIG.durationsS" :key="s" class="flex items-center gap-2 text-ink">
-            <input v-model="durationS" type="radio" name="arena-duration" :value="s" :data-testid="`arena-duration-${s}`" />
+            <input v-model="durationS" :disabled="ranked && s !== 60" type="radio" name="arena-duration" :value="s" :data-testid="`arena-duration-${s}`" />
             {{ s }}s
           </label>
         </div>

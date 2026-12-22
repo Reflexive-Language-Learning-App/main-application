@@ -1,4 +1,4 @@
-from sqlalchemy import Column, ForeignKey, Integer, String, UniqueConstraint, Uuid
+from sqlalchemy import DateTime, Float, Index, text, Column, ForeignKey, Integer, String, UniqueConstraint, Uuid
 from sqlalchemy.dialects.postgresql import JSONB
 
 from app.core.db import Base
@@ -28,3 +28,46 @@ class ArenaMember(Base):
     primary_english_gloss = Column(String, nullable=False)
     context_hint = Column(String(24))
     pos = Column(String(16), nullable=False)
+
+
+
+class SprintContext:
+    user_id = Column(Uuid, ForeignKey("user.id"), nullable=False)
+    language_code = Column(String(16), nullable=False)
+    mode = Column(String(20), nullable=False)
+    pool_version = Column(Integer, nullable=False)
+    duration_s = Column(Integer, nullable=False)
+
+
+class SprintSession(SprintContext, Base):
+    __tablename__ = "sprint_sessions"
+    __table_args__ = (
+        Index("uq_open_sprint", "user_id", unique=True,
+              postgresql_where=text("status IN ('issued', 'begun')")),
+    )
+    session_id = Column(Uuid, primary_key=True)
+    pool_id = Column(ForeignKey(ArenaPool.id), nullable=False)
+    batches = Column(JSONB, nullable=False)
+    started_at = Column(DateTime(timezone=True), nullable=False)
+    begin_at = Column(DateTime(timezone=True))
+    status = Column(String(16), nullable=False)
+
+
+class SprintRun(SprintContext, Base):
+    __tablename__ = "sprint_runs"
+    __table_args__ = (
+        Index("ix_sprint_history", "user_id", "created_at"),
+        Index("ix_sprint_scores", "language_code", "mode", "duration_s", "net_score"),
+    )
+    session_id = Column(ForeignKey(SprintSession.session_id), primary_key=True)
+    word_log = Column(JSONB, nullable=False)
+    input_method = Column(String(24), nullable=False)
+    created_at = Column(DateTime(timezone=True), nullable=False)
+    net_score = Column(Integer, nullable=False)
+    solved_units = Column(Integer, nullable=False)
+    deleted_units = Column(Integer, nullable=False)
+    words_solved = Column(Integer, nullable=False)
+    skips = Column(Integer, nullable=False)
+    mismatches = Column(Integer, nullable=False)
+    accuracy = Column(Float, nullable=False)
+    units_per_sec = Column(Float, nullable=False)

@@ -3,10 +3,9 @@ import { computed, nextTick, onMounted, ref } from "vue";
 
 import { fetchSession, submitAnswer, type AnswerInput, type AnswerResult, type SessionItem } from "@/lib/api/immersion";
 import { performanceClock } from "@/lib/arena/clock";
+import { specialCharacters } from "@/lib/immersion/languages";
 
 type Stage = "loading" | "choose" | "study" | "type" | "result" | "done" | "failed";
-
-const ACCENTS = ["á", "é", "í", "ó", "ú", "ü", "ñ"];
 
 const items = ref<SessionItem[]>([]);
 const index = ref(0);
@@ -19,6 +18,7 @@ const input = ref<HTMLInputElement | null>(null);
 const nextButton = ref<HTMLButtonElement | null>(null);
 
 const item = computed(() => items.value[index.value]);
+const extraLetters = computed(() => specialCharacters(item.value?.language_code));
 
 let shownAt = 0;
 let responseMs: number | null = null;
@@ -151,7 +151,7 @@ onMounted(load);
       </div>
 
       <div v-else-if="stage === 'study'" class="mt-6">
-        <p lang="es" class="font-display text-4xl text-accent">{{ item.answer }}</p>
+        <p :lang="item.language_code" class="font-display text-4xl text-accent">{{ item.answer }}</p>
         <p v-if="item.reading" class="text-muted">{{ item.reading }}</p>
         <p class="mt-3 text-sm text-muted">Example sentence, audio and image are coming later.</p>
         <button type="button" data-test="hide" class="mt-4 rounded-md bg-accent px-4 py-2 text-white" @click="startTyping">
@@ -161,7 +161,7 @@ onMounted(load);
 
       <form v-else-if="stage === 'type'" class="mt-6" @submit.prevent="send(false)">
         <input
-          ref="input" v-model="typed" lang="es" aria-label="Type the Spanish word"
+          ref="input" v-model="typed" aria-label="Type your answer" :lang="item.language_code"
           class="w-full rounded-md border border-line px-3 py-2 font-mono text-xl"
           autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="100"
           :disabled="sending || sendFailed"
@@ -169,7 +169,7 @@ onMounted(load);
         />
         <div class="mt-2 flex gap-1">
           <button
-            v-for="letter in ACCENTS" :key="letter" type="button"
+            v-for="letter in extraLetters" :key="letter" type="button"
             class="rounded border border-line px-3 py-1" :disabled="sending || sendFailed"
             @click="addAccent(letter)"
           >{{ letter }}</button>
@@ -192,7 +192,7 @@ onMounted(load);
         <p :class="result.correct ? 'text-success' : 'text-danger'">
           {{ result.correct ? "Correct" : "Not quite" }}
         </p>
-        <p lang="es" class="font-display text-3xl">{{ result.answer }}</p>
+        <p :lang="item.language_code" class="font-display text-3xl">{{ result.answer }}</p>
         <p class="mt-2 text-sm text-muted">Next review {{ when(result.due) }}.</p>
         <button ref="nextButton" type="button" data-test="next" class="mt-4 rounded-md bg-accent px-4 py-2 text-white" @click="next">
           Next word

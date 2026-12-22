@@ -15,7 +15,7 @@ from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.content.models import Vocabulary
+from app.modules import content
 from app.modules.immersion.progress.models import (
     ReviewLogEntry,
     UserLanguageState,
@@ -33,6 +33,10 @@ class LanguageState:
     focus_track: str | None
 
 
+PAGE = 200
+MAX_SCANNED = 2000
+
+
 async def get_due_words(
     session: AsyncSession,
     user_id: UUID,
@@ -41,19 +45,22 @@ async def get_due_words(
     limit: int,
 ) -> list[DueWord]:
     """Rows with `due <= now`, earliest first, up to `limit`."""
-    stmt = (
-        select(UserWordProgress.word_id, UserWordProgress.due)
-        .join(Vocabulary, Vocabulary.id == UserWordProgress.word_id)
-        .where(
-            UserWordProgress.user_id == user_id,
-            Vocabulary.language_code == language_code,
-            UserWordProgress.due <= now,
-        )
-        .order_by(UserWordProgress.due.asc())
-        .limit(limit)
-    )
-    rows = (await session.execute(stmt)).all()
-    return [DueWord(word_id=row.word_id, due=row.due) for row in rows]
+    due: list[DueWord] = []
+    offset = 0
+    while len(due) < limit:
+        page = (await session.execute(
+            select(UserWordProgress.word_id, UserWordProgress.due)
+            .where(UserWordProgress.user_id == user_id, UserWordProgress.due <= now)
+            .order_by(UserWordProgress.due.asc(), UserWordProgress.id)
+            .limit(PAGE).offset(offset))).all()
+        if not page:
+            break
+        wanted = await content.words_in_language(
+            session, [row.word_id for row in page], language_code)
+        due += [DueWord(word_id=row.word_id, due=row.due) for row in page
+                if row.word_id in wanted]
+        offset += PAGE
+    return due[:limit]
 
 
 async def get_fresh_words(
@@ -66,19 +73,19 @@ async def get_fresh_words(
     and `frequency_rank >= placement_rank`, lowest rank first, up to
     `limit`."""
     state = await get_language_state(session, user_id, language_code)
-    seen = select(UserWordProgress.word_id).where(UserWordProgress.user_id == user_id)
-    stmt = (
-        select(Vocabulary.id, Vocabulary.frequency_rank)
-        .where(
-            Vocabulary.language_code == language_code,
-            Vocabulary.frequency_rank >= state.placement_rank,
-            ~Vocabulary.id.in_(seen),
-        )
-        .order_by(Vocabulary.frequency_rank.asc())
-        .limit(limit)
-    )
-    rows = (await session.execute(stmt)).all()
-    return [FreshWord(word_id=row.id, frequency_rank=row.frequency_rank) for row in rows]
+    seen = set(await session.scalars(
+        select(UserWordProgress.word_id).where(UserWordProgress.user_id == user_id)))
+    fresh: list[FreshWord] = []
+    offset = 0
+    while len(fresh) < limit:
+        page = await content.list_words(
+            session, language_code, min_rank=state.placement_rank, limit=PAGE, offset=offset)
+        if not page:
+            break
+        fresh += [FreshWord(word_id=word.id, frequency_rank=word.frequency_rank)
+                  for word in page if word.id not in seen]
+        offset += PAGE
+    return fresh[:limit]
 
 
 async def save_review(
@@ -207,15 +214,31 @@ async def get_review_by_answer(session: AsyncSession, answer_id: UUID) -> Review
 async def get_answer_history(
     session: AsyncSession, user_id: UUID, language_code: str, *, window: int
 ) -> tuple[list[bool], list[int]]:
-    """Newest first: `fast` flags of the last answers, and recent correct response times."""
-    base = (
-        select(ReviewLogEntry.fast, ReviewLogEntry.response_ms)
-        .join(Vocabulary, Vocabulary.id == ReviewLogEntry.word_id)
-        .where(ReviewLogEntry.user_id == user_id, Vocabulary.language_code == language_code)
-        .order_by(ReviewLogEntry.id.desc())
-        .limit(window)
-    )
-    flags = [row.fast for row in (await session.execute(base)).all()]
-    correct = base.where(ReviewLogEntry.rating > 1, ReviewLogEntry.response_ms.is_not(None))
-    times = [row.response_ms for row in (await session.execute(correct)).all()]
+    """Newest first: `fast` flags of the last answers, and recent correct response times.
+
+    Reads the learner's own log in pages and asks Content which words are in the
+    language; stops once both lists are full or after `MAX_SCANNED` rows.
+    """
+    flags: list[bool] = []
+    times: list[int] = []
+    offset = 0
+    while (len(flags) < window or len(times) < window) and offset < MAX_SCANNED:
+        page = (await session.execute(
+            select(ReviewLogEntry.word_id, ReviewLogEntry.fast,
+                   ReviewLogEntry.rating, ReviewLogEntry.response_ms)
+            .where(ReviewLogEntry.user_id == user_id)
+            .order_by(ReviewLogEntry.id.desc())
+            .limit(PAGE).offset(offset))).all()
+        if not page:
+            break
+        wanted = await content.words_in_language(
+            session, {row.word_id for row in page}, language_code)
+        for row in page:
+            if row.word_id not in wanted:
+                continue
+            if len(flags) < window:
+                flags.append(row.fast)
+            if len(times) < window and row.rating > 1 and row.response_ms is not None:
+                times.append(row.response_ms)
+        offset += PAGE
     return flags, times

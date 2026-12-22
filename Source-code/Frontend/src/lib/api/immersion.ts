@@ -2,6 +2,7 @@ import { apiRequest } from "./client";
 
 export interface SessionItem {
   word_id: string;
+  language_code?: string;
   kind: "review" | "new";
   prompt: string;
   pos: string;
@@ -30,8 +31,10 @@ export interface AnswerResult {
   due: string;
 }
 
-export async function fetchSession(): Promise<SessionItem[]> {
-  const response = await apiRequest("/api/immersion/session?language=es");
+/** With no language the server picks the first one that has vocabulary. */
+export async function fetchSession(language?: string): Promise<SessionItem[]> {
+  const query = language ? `?language=${encodeURIComponent(language)}` : "";
+  const response = await apiRequest(`/api/immersion/session${query}`);
   return ((await response.json()) as { items: SessionItem[] }).items;
 }
 

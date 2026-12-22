@@ -1,6 +1,6 @@
 # Reflex Arena (Track B) — Design & Scoring Proposal
 
-> **Status:** Proposal. Stages 1–4 are specified in the build ladder [`../Implementation/Reflex Arena — Initial Implementation, Spanish Pilot.md`](../Implementation/Reflex%20Arena%20%E2%80%94%20Initial%20Implementation%2C%20Spanish%20Pilot.md). Stages 1–3 are complete. Stage 4 is the current design task.
+> **Status** · [Stage 4 passed locally](../Implementation/arena-stage4-acceptance.md). The [build ladder](../Implementation/README.md) now places Stage 4.5 before deployment. Real Neon acceptance is required before Stage 5.
 > **Location:** `Documentation/Proposal/reflex_arena.md`
 > **Related Docs:** [`project_axioms.md`](../Foundational/project_axioms.md), [`tech_stack.md`](../Foundational/tech_stack.md), [`pre_implementation_decisions.md`](pre_implementation_decisions.md), [`track-a-v1/`](track-a-v1/README.md) (Track A), [`../Foundational/design-notes.md`](../Foundational/design-notes.md) (Identity & Auth decisions)
 > **Labels used below:** **[V1]** ships in the first release (Stages 1–5) · **[Later]** designed but deliberately not in V1 · **[Cut]** rejected. Decision status for every question lives in [§14](#14-decision-register).
@@ -26,7 +26,7 @@ The build is **template-first, one language at a time**: a language-agnostic eng
 | Word pool | Open dictionary — Top 2,000 content-word lemmas | Closed / Studied pool once Track A exists |
 | Prompt | English gloss + `[pos]` / `context_hint` pills; English is assumed to be the learner's language | Other base languages, `native_language`, target-language synonym clue |
 | Modality | Text → type target word | Image (Stage 8), Audio (Stage 9) |
-| Modes | Unranked Timed 30s / 60s (client-only Stage 2, server-verified Stage 4); Ranked `60s Standard` (Stage 5) | Zen + Gauntlet (Stage 10), custom Unranked incl. length filter and `120s` (Stage 11) |
+| Modes | Unranked Timed 30s / 60s (client-only Stage 2, server-verified Stage 4); Ranked `60s Standard` (Stage 4 sessions, Stage 5 board) | Zen + Gauntlet (Stage 10), custom Unranked incl. length filter and `120s` (Stage 11) |
 | Input | Physical keyboard through the `event.code` key-mapper, with Spanish dead-key accents and the glowing dual-legend on-screen keyboard | Japanese Romaji / JIS Kana (Stage 6), OS soft-keyboard path (Stage 7), in-app touch keyboard (last) |
 | Accounts | Stages 1–2 need no backend; server-verified runs need a signed-in user (Identity email/password has shipped) | Guest play depends on Identity guest mode (post-V1, §14 #34) |
 | Anti-cheat | Server recompute, issued-word check, two-sided time window, one-submit, generous speed ceiling | Rate limits, flag/review tooling, heartbeat, answer hashing |
@@ -298,7 +298,7 @@ Client and server grading agree 100% for honest play, so any logged mismatch poi
 - **`sprint_sessions`:** `session_id`, `user_id`, `language_code`, `mode`, `pool_version`, `duration_s`, issued batches (`batch_index` → `word_id`s), `started_at`, `begin_at`, status (`issued` → `begun` → `submitted`). **Abandoned** is derived on read — a session never submitted after its window closed (or 10 minutes after `/start` if never begun) — so there is no separate table and V1 can count abandoned sessions per user without limiting them.
 - **`sprint_runs`** (append-only): `session_id` (unique), `user_id`, `language_code`, `mode`, `pool_version`, `duration_s`, `net_score`, `solved_units`, `deleted_units`, `accuracy`, `skips`, `words_solved`, `units_per_sec`, `input_method`, `mismatches`, **`word_log` (JSONB — one entry per word touched)**, `created_at`; indexed for the leaderboard and for per-user history. Storing the per-word log now means struggling detection and "Graduated Words" can be computed retroactively when Track A exists (§15).
 - **Rounding:** `Net Score` rounds **half up** in both TypeScript and Python (Python's built-in `round` rounds half to even, so the two would silently disagree).
-- **Modes in Stage 4:** `unranked_timed` and `ranked`. Ranked uses the frozen pool but has no board until Stage 5; its email gate (`current_verified_user`) is checked at `/start`, so a player never plays a sprint that cannot count.
+- **Modes in Stage 4:** `unranked_timed` and `ranked`. Ranked uses the frozen pool but has no board until Stage 5; its email gate (`current_active_user` plus `is_verified`) is checked at `/start`, so a player never plays a sprint that cannot count.
 
 ### 8.3 Client failure handling and retry states **[V1]**
 There is no local fallback sprint: it would be a second code path producing unverified runs that look real. Cold starts are handled by pre-warming (§14 #5); a request can still fail on a redeploy or a dropped connection, so each call has a defined state. Retries back off at 1, 2, 4, then 8 s, about 5 attempts (~30 s).
@@ -306,9 +306,9 @@ There is no local fallback sprint: it would be a second code path producing unve
 | Call | What the user sees |
 | :--- | :--- |
 | `/start` | "Connecting to the server…" with a disabled Start → "Still trying… (attempt n)" → on exhaustion a clear message with **Try again** / **Back to lobby**. Retrying is safe: one open session per user means a repeated `/start` simply replaces the earlier one. |
-| `/begin` | Retried before the countdown ends, so no sprint time is lost. |
+| `/begin` | Call after countdown. Retry before play, aligning the timer to the original server start on acknowledgement. |
 | `/next-batch` | Silent background retry; the 15-word buffer is the margin (about 20–30 s of typing). Only if the buffer runs dry, a small "Reconnecting…" over the prompt card — the clock keeps running. |
-| `/submit` | "Time's up! Saving your result… Retrying (2/6) — your run is kept on this device until it saves." The payload is held in memory and `localStorage`. On a rejected session (logged out elsewhere, sessions revoked) the client prompts a re-login and resubmits — the session row is tied to the user id, not to a cookie. |
+| `/submit` | "Time's up! Saving your result… Retrying (2/5) — pending recovery is time limited." The payload is held in memory and `localStorage`. On a rejected session (logged out elsewhere, sessions revoked) the client prompts a re-login and resubmits — the session row is tied to the user id, not to a cookie. |
 
 Credentials and transport (cookie by default, Bearer fallback) are handled entirely by the existing API client; the Arena never touches them.
 
@@ -316,8 +316,8 @@ Credentials and transport (cookie by default, Bearer fallback) are handled entir
 In Ranked and Unranked Timed, if the page is hidden for more than **1.5 s in total** (`visibilitychange`), the run is voided with a message; Zen pauses instead **[Later]**. `visibilitychange` fires on tab switch, minimise, app switch and screen-off. A window merely visible beside the sprint is not detected — accepted (§13). Window `blur` is deliberately not used to void a run (it fires on harmless clicks); it only drives the cosmetic focus overlay. The client reports hidden time, so this is a UX guard, not a security control.
 
 ### 8.5 Dependencies
-- **Identity & Auth** (shipped; decisions in [`../Foundational/design-notes.md`](../Foundational/design-notes.md#identity--auth-v1-emailpassword-sessions-verification-reset-account-lifecycle)): `GET /users/me`, `current_verified_user`, and a cookie-by-default / Bearer-fallback transport that handles Safari. A **named shared export** of the user dependencies is still to be agreed with the Identity builders (§14 #43) and must land before Stage 4. Rate limiting, guest mode and GitHub OAuth are still queued in [`../Implementation/out-of-scope-for-v1/`](../Implementation/out-of-scope-for-v1/README.md). Verification and reset emails are sent over SMTP (Gmail with an App Password by default), so the Ranked email gate works for real users.
-- **Neon:** Identity was verified on local Postgres only, and `core/db.py` has no pool tuning. Stage 4 is not `done` until it has run against **real Neon** — pool settings (`pool_pre_ping`, plus asyncpg statement-cache settings if the pooled endpoint is used, to verify), migrations over the direct connection, the Spanish seed loaded, and one real sprint on the deployed setup. `core/db.py` is shared with Identity, so whoever deploys first lands it.
+- **Identity & Auth** (shipped; decisions in [`../Foundational/design-notes.md`](../Foundational/design-notes.md#identity--auth-v1-emailpassword-sessions-verification-reset-account-lifecycle)): `GET /users/me`, `current_verified_user`, and a cookie-by-default / Bearer-fallback transport that handles Safari. Identity exposes verified `current_user` and active-only `current_active_user` from `profiles.py` (§14 #43). Rate limiting, guest mode and GitHub OAuth are still queued in [`../Implementation/out-of-scope-for-v1/`](../Implementation/out-of-scope-for-v1/README.md). Verification and reset emails are sent over SMTP (Gmail with an App Password by default), so the Ranked email gate works for real users.
+- **Neon.** After Stage 4.5, use the [deployment checklist](../Implementation/arena-stage4-acceptance.md#deployment-checklist). Coordinate changes to shared database settings with Identity and Track A. Keep public scores disabled until deployed verification and Stage 5 safeguards are complete.
 
 ---
 
@@ -330,7 +330,7 @@ Separate boards per language × modality × duration × timeframe would create 2
 - **Official Curated Presets only:** Default tab is **`60s Standard`** (Top 2,000 Open pool). In V1 it is **Text-only**; it becomes Text + Image at Stage 8. Optional preset tabs (`60s Audio`, `30s Blitz`) are **[Later]**. Custom configs (char-length filters, Closed Studied pool, `120s`, Arithmetic, Zen/Gauntlet) are strictly **Unranked / Personal Best**.
 - **One row per user:** the user's best Ranked run for that preset, ordered by §5.3.
 - **Input-method filter [V1 UI; second value arrives with Stage 7]:** every run stores its observed `input_method` (§10.5). The board has a filter (All / Keyboard / OS keyboard) rather than separate boards. The default view follows the user's most recent run's observed method; a first-time visitor gets a device guess (touch-only with no fine pointer → OS keyboard, otherwise physical). A visible chip always states the active filter, and the user's own row stays reachable.
-- **Eligibility:** signed-in users only. The **soft email-verification gate** is settled by Identity (`current_verified_user`, starting with ranked submission) and is checked at `/start` (§8.2). Verification emails are sent over SMTP (Identity design notes), so the gate works for real users; a production mail provider is a later Identity decision.
+- **Eligibility:** signed-in users only. The **soft email-verification gate** uses the active user’s `is_verified` flag at Ranked `/start` (§8.2). Verification emails are sent over SMTP (Identity design notes), so the gate works for real users; a production mail provider is a later Identity decision.
 - **Row-Level Transparency:** clicking a row opens a **View Details** modal showing `Net Score`, `Words Solved`, `Typing Accuracy %`, `Skips`, `Sec/Word`, input method (and Japanese input mode), and date.
 - **Timeframes:** open — Weekly / All-Time split vs. All-Time only (suggested: All-Time only, with Weekly added later) (§14 #27).
 
@@ -430,6 +430,8 @@ Stages 1–5 are the complete Spanish, Text-only V1 slice. The ladder, with per-
 | 2 | Sprint loop UI (client-only) | Lobby, countdown, timer, auto-advance, skip, hidden-tab rule, on-screen keyboard, results + skipped-word review |
 | 3 | Words & balanced batches (backend) | Spanish Top-2,000 seed, stable word IDs, stratified batch builder |
 | 4 | Sessions & submit | `/start`, `/begin`, `/next-batch`, `/submit`, the §8.1 checks, stored runs |
+| 4.5 | Quality review | Vocabulary, equivalent prompts, lobby and results usability |
+| Deployment | Real Neon acceptance | Validate the deployed cross-site sprint and failure cases before Stage 5 |
 | 5 | Leaderboard | Ranked `60s Standard`, best run per user, filter, details, soft email gate, speed ceiling enforced |
 | 6 | Japanese | Stateful engine, JIS toggle, kana grading |
 | 7 | OS-keyboard path | `input_method` detection, event rules |
@@ -458,7 +460,7 @@ Discussed and accepted, not loose ends:
 - **The unfinished last word is ignored** (§5.4) — to be improved.
 - **Coarse browser timers** (privacy modes can round timestamps heavily) may make honest timing look chunky; the generous ceiling and 500 ms slack absorb it.
 - **Mixed input methods share one board;** the filter separates them but does not equalise them.
-- **Neon is not yet exercised** by the Identity ladder (local Postgres only), and `core/db.py` has no pool tuning.
+- **Deployment is pending.** Local PostgreSQL verification does not establish Neon connection behaviour. The deployment milestone follows Stage 4.5.
 
 ---
 - **CSP, CORS and the Origin allowlist are not anti-cheat controls.** They are browser-enforced and protect users from injected scripts; devtools, userscripts and non-browser clients are unaffected. CSP is still worth adding as general hardening.
@@ -510,20 +512,21 @@ Statuses: **Settled** (decided and reflected above) · **Awaiting** (needs appro
 | 57 | Mismatch handling | Score as unsolved and log; reject only structural violations (§8.1) |
 | 58 | Rounding | Half up in both languages |
 | 59 | Server unreachable | Retry states, no local fallback (§8.3) |
-| 60 | Neon | Verified against real Neon before Stage 4 is `done` (§8.5) |
+| 60 | Neon | Stage 4 closes locally. Deployment follows Stage 4.5. Real Neon and cross-site verification remain mandatory before Stage 5 (§8.5). |
+| 61 | Stage 4 tests | Approved new backend, parity, sampling, retry and cross-site tests. Existing oracles remain unchanged. |
+| 43 | Identity | Approved active-only export alongside verified current_user. Arena checks verified email at Ranked start only. |
 | — | Stage 1–2 behaviour | `Esc` pressed twice quits (banner, clock keeps running); focus loss shows an overlay and does not void; on-screen keyboard defaults to Beginner; fixtures shuffled |
 | — | Endless, customizer, images, audio | Checkpoints dropped from V1; Zen + Gauntlet and the customizer Later; §11 rules; in-app touch keyboard last |
 
 ### 14.2 Awaiting
 | # | Item | Needed from |
 |---|---|---|
-| 61 | Backend reject-path tests and one Playwright happy-path E2E for Stage 4, plus the Stage 3 seed/simulation tests (Axiom 5) | Explicit approval |
-| 43 | A named shared export of `current_active_user` / `current_verified_user` (e.g. `identity/dependencies.py`) | Agreement with the Identity builders, before Stage 4 |
 | — | Stage 2 on-screen keyboard geometry and warm-up drill | Confirmation once seen (proposed in the ladder) |
 
 ### 14.3 Open
 | Stage | Open questions |
 |---|---|
+| 4.5 | Which senses need corrections or hints? What defines equivalent questions? How should the lobby and zero-solved accuracy appear? |
 | 5 | #27 timeframes (All-Time only vs. plus Weekly) and the best-run rule; #34 guests / signed-in only; #35 display-name and profile fields; display of deactivated users' rows |
 | 6 | #15 kana-only answers; #18 ANSI/JIS collision check |
 | 7 | Soft-keyboard sign-off; #29 baseline per input method |

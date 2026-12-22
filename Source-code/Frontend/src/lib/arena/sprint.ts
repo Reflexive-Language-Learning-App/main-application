@@ -36,6 +36,8 @@ export interface SprintSnapshot {
 }
 
 export interface Sprint {
+  acknowledge(elapsedMs: number): void;
+  remainingWords(): number;
   readonly phase: SprintPhase;
   /** Re-reads the clock and advances phases (countdown → running → finished / voided). */
   tick(): void;
@@ -56,6 +58,7 @@ export interface SprintOptions {
   layout: Layout;
   config?: ArenaConfig;
   rng?: Rng;
+  issued?: boolean;
 }
 
 export function createSprint(options: SprintOptions): Sprint {
@@ -63,7 +66,10 @@ export function createSprint(options: SprintOptions): Sprint {
   const config = options.config ?? ARENA_CONFIG;
   const durationMs = options.durationS * 1000;
   const engine = createInputEngine(layout);
-  const queue = createWordQueue(options.words, options.rng);
+  const queue = options.issued ? null : createWordQueue(options.words, options.rng);
+  let index = 0;
+  let shownAt = 0;
+  let waiting = false;
 
   let phase: SprintPhase = "countdown";
   let countdownStart = clock.now();
@@ -76,7 +82,7 @@ export function createSprint(options: SprintOptions): Sprint {
   let hiddenTotal = 0;
   let hiddenInCountdown = false;
 
-  let word = queue.next();
+  let word = queue ? queue.next() : options.words[0]!;
   const log: ScoredWord[] = [];
   let solved = 0;
   let skips = 0;
@@ -101,13 +107,19 @@ export function createSprint(options: SprintOptions): Sprint {
 
   function advanceWord(): void {
     engine.reset();
-    word = queue.next();
+    shownAt = clock.now();
+    if (queue) word = queue.next();
+    else {
+      index++;
+      waiting = !options.words[index];
+      if (!waiting) word = options.words[index]!;
+    }
   }
 
   function finish(): void {
     // A half-typed word at the end is ignored entirely (proposal §5.4); it is logged
     // as "unfinished" so its deletions are recorded but never scored.
-    log.push({
+    if (!waiting) log.push({
       wordId: word.id,
       outcome: "unfinished",
       typedAnswer: "",
@@ -124,6 +136,7 @@ export function createSprint(options: SprintOptions): Sprint {
     if (phase === "countdown") {
       if (hiddenInCountdown) return; // wait for the tab to return, then restart
       if (now - countdownStart < config.countdownMs) return;
+      if (options.issued) return;
       phase = "running";
       // Start at the NOMINAL end of the countdown, not at whenever this tick ran,
       // so a late tick cannot shorten or lengthen the sprint.
@@ -131,6 +144,11 @@ export function createSprint(options: SprintOptions): Sprint {
     }
 
     if (phase === "running") {
+      if (waiting && options.words[index]) {
+        word = options.words[index]!;
+        waiting = false;
+        shownAt = now;
+      }
       const hidden = hiddenSoFar(now);
       if (hidden > config.hiddenVoidMs) {
         voidRun(hidden);
@@ -156,7 +174,7 @@ export function createSprint(options: SprintOptions): Sprint {
       return;
     }
 
-    if (phase !== "running") return; // typing and skipping only count once the clock runs
+    if (phase !== "running" || waiting) return; // typing and skipping only count once the clock runs
 
     if (key.code === "Tab") {
       if (key.repeat) return;
@@ -164,9 +182,10 @@ export function createSprint(options: SprintOptions): Sprint {
       lastSkipAt = now;
       skips += 1;
       log.push({
+        ...(options.issued ? { reactionMs: Math.max(0, Math.floor(now - shownAt)) } : {}),
         wordId: word.id,
         outcome: "skipped",
-        typedAnswer: "",
+        typedAnswer: options.issued ? engine.buffer : "",
         deletedUnits: engine.deletedUnits,
         canonicalEffortUnits: word.effort_units,
       });
@@ -179,6 +198,7 @@ export function createSprint(options: SprintOptions): Sprint {
       // Auto-advance: 0 ms, the instant the buffer matches an accepted answer.
       solved += 1;
       log.push({
+        ...(options.issued ? { reactionMs: Math.max(0, Math.floor(now - shownAt)) } : {}),
         wordId: word.id,
         outcome: "solved",
         typedAnswer: engine.buffer,
@@ -242,6 +262,15 @@ export function createSprint(options: SprintOptions): Sprint {
   }
 
   return {
+    remainingWords: () => options.words.length - index,
+    acknowledge(elapsedMs) {
+      if (phase !== "countdown" || !options.issued) return;
+      phase = "running";
+      shownAt = clock.now();
+      runStart = shownAt - elapsedMs;
+      if (hiddenInCountdown) hiddenSince = shownAt;
+      tick();
+    },
     get phase() {
       return phase;
     },

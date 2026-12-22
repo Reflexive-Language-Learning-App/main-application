@@ -2,7 +2,7 @@
 
 21 December 2026 · Spanish pilot
 
-Target design: [`../Proposal/reflex_arena.md`](../Proposal/reflex_arena.md) — read it first; this doc does not repeat it. It records **what is being built, in what order, and how each stage is checked**: a language-agnostic engine proven on Spanish, **client-only first** (Stages 1–2: no server, no database, no network), then the backend words and verified sprints (Stages 3–4). Stages 1–3 are done. Stage 4 is current for planning and Stage 5 is next.
+Target design: [`../Proposal/reflex_arena.md`](../Proposal/reflex_arena.md) — read it first; this doc does not repeat it. It records **what is being built, in what order, and how each stage is checked**: a language-agnostic engine proven on Spanish, **client-only first** (Stages 1–2: no server, no database, no network), then the backend words and verified sprints (Stages 3–4). Stage 4 passed locally. Stage 4.5 is current. Deployment follows before Stage 5.
 
 ## 1. Scope and Decision
 
@@ -20,7 +20,9 @@ Each stage is `done` only when its question is answered by a running check, not 
 | 1 | Is every Spanish test word, including `ñ`, `á é í ó ú` and `ü`, graded correctly with the right `effort_units` from `event.code` sequences alone? |
 | 2 | Does the loop take about 10 keystrokes per second with no dropped input, and does the clock stay within about 100 ms of wall-clock over a 60 s run, including one with a backgrounded tab? |
 | 3 | Does re-seeding leave every word ID unchanged, and do 100,000 simulated batches give about-uniform word frequency and a narrow effort band? |
-| 4 | Does a real browser sprint produce exactly the score the server recomputes, and is every structural forgery (wrong owner, replay, early or late submit, unissued word, blown time budget) rejected? |
+| 4 | Does a local browser run match independent scoring, do invalid logs fail without a save, and do retries return exactly one result? |
+| 4.5 | Can learners distinguish the flagged prompts and select the intended mode without repeated equivalent questions or regressions in scoring and sampling? |
+| Deployment | Do cross-site authentication, score parity, rejection and exactly-once persistence hold on the deployed app with real Neon? |
 
 ## 3. Stage 1 — Engine Core (client-only)
 
@@ -131,23 +133,37 @@ Rules are in [proposal §8](../Proposal/reflex_arena.md#8-wire-contract--layered
 | Call | Request | Success | Errors (`{detail: CODE}`) |
 |---|---|---|---|
 | `POST /sprints/start` | `{language_code, mode, duration_s}` | `{session_id, words: [...]}` — the first 30-word batch with `word_id`, `prompt`, `pos`, `context_hint`, `accepted_answers` | `EMAIL_NOT_VERIFIED` (Ranked only) |
-| `POST /sprints/{id}/begin` | — | `{begin_at}`; idempotent | session not found, owned by another user, or older than 10 min |
-| `POST /sprints/{id}/next-batch` | — | next batch; indexes are server-assigned and sequential | not begun; more than 10 batches; wrong owner |
+| `POST /sprints/{id}/begin` | — | `{begin_at, server_now}`; idempotent | session not found, owned by another user, or older than 10 min |
+| `POST /sprints/{id}/next-batch` | `{batch_index}` | next batch; indexes are server-assigned and sequential | not begun; more than 10 batches; wrong owner |
 | `POST /sprints/{id}/submit` | `{words: [{word_id, typed_answer, reaction_ms, deleted_units, is_skipped}], input_method}` | `{net_score, solved_units, deleted_units, accuracy, skips, words_solved, mismatches, units_per_sec}`; a repeat returns the stored result | wrong owner, outside the window, unissued word, time budget exceeded |
 
-**Backend:** `sprint_sessions` and `sprint_runs` as in proposal §8.2 (JSONB `word_log`), one Alembic migration on top of Stage 3; constants in config (10 min, −2 s / +60 s, 10 batches, 500 ms slack, ceiling flag **off**). Auth uses the Identity user dependencies; Ranked uses `current_verified_user`.
+**Backend:** `sprint_sessions` and `sprint_runs` as in proposal §8.2 (JSONB `word_log`), revision `7e19b27dc401` after Track A `d41f7a9c2b10`; constants in config (10 min, −2 s / +60 s, 10 batches, 500 ms slack, ceiling flag **off**). Auth uses the Identity user dependencies; Ranked checks verification only at start.
 
 **Frontend:** the Stage 2 loop is reused. The fixture queue becomes an API-backed queue (the buffer rule is `remaining <= 15`), every call goes through the existing API client, the retry states follow proposal §8.3, and the results screen shows the **server's** numbers with a short note if they differ from the local ones.
 
-**Stage 4 entry.** Stage 3 is complete. Identity now exports `current_user` (verified) from `identity/profiles.py`; agree before coding whether Stage 4 uses it and whether it also needs an active-only one (#43).
+**Stage 4 entry.** Identity exports `current_active_user` alongside Track A’s unchanged verified `current_user`. Unranked supports 30 or 60 seconds. Ranked requires a verified account at start and lasts 60 seconds. Leaderboards and speed enforcement remain in Stage 5.
+
+**Implementation contract.** Prefix all four calls with `/api/reflex-arena`. Batch zero comes from start. The client requests the next sequential index and repeats it after a lost response. Return canonical `answer` and `effort_units` alongside accepted variants. At ten batches, let the clock finish without recycling. A new start replaces a live session. Derive expiry from timestamps. A submitted session replays its stored result for the owner even after expiry.
+
+Submit an exact ordered prefix, including skips and excluding the unfinished prompt. An empty prefix is valid. Record prompt-to-action milliseconds, partial skipped input and solved effort per full sprint second. Physical mapped input only. Retry after 1, 2, 4 and 8 seconds. Pending data is scoped by user and expires after 24 hours on recovery. The server never extends its +60 second deadline for new saves.
+
+**Local acceptance.** See the [Stage 4 evidence and deployment checklist](arena-stage4-acceptance.md). The deployed portion of the original question moves to the deployment milestone under proposal decision #60.
 
 **Session requirement — canonical answers.** Track both issued UUIDs and NFC-normalized, case-folded canonical spellings across all batches, including skipped words. Keep accents significant. Two senses of `mejor` can have separate learning histories but must share a single appearance limit per sprint. Select at most one occurrence per spelling, including within the first batch. Preserve distinct vocabulary IDs and frozen membership. If eligible spellings run out, fail explicitly without reissuing a word. Test a same-batch collision, a later refill, case and combining marks, and exhaustion. Rerun the exposure and effort simulation and check multi-batch sessions before accepting the new sampler. Stage 3 currently excludes IDs only.
 
-**Tests (proposed; need approval, #61):** backend — every reject path (wrong owner, replay returns the original, early and late submit, unissued word, blown time budget), mismatch scoring, one open session per user, `/begin` timeout, `/next-batch` order and limit, the unverified-email block at `/start`, parity vectors, half-up rounding; one Playwright happy-path E2E on the cross-site setup the Identity work established.
+**Approved test scope (#61):** backend — every reject path (wrong owner, replay returns the original, early and late submit, unissued word, blown time budget), mismatch scoring, one open session per user, `/begin` timeout, `/next-batch` order and limit, the unverified-email block at `/start`, parity vectors, half-up rounding; one Playwright happy-path E2E on the cross-site setup the Identity work established.
 
-**Neon:** Stage 4 is not `done` until it runs against real Neon (proposal §8.5).
+### 6.1 Stage 4.5 — Vocabulary and UI refinement
 
-**Done when:** the Stage 4 question is answered by a real browser sprint matching the server's recomputed score and by the forged-submit tests, on the deployed setup.
+Start with the accepted pool and review all 2,000 entries. Flag unclear senses, register, regional usage and overlapping prompts. Review `ruta`, `seguro`, `estilar` and the two “food” entries first. Preserve shared IDs, existing learner progress, frozen pool versions and historical runs. Agree on any new version and its activation with Track A before changing data.
+
+Review the lobby mode selector, duration controls, keyboard options, prompt separators and the zero-solved accuracy display. Keep score calculations unchanged. These are review targets. No replacement vocabulary or UI design has been approved yet.
+
+Before closing 4.5, replay the flagged cases, check keyboard usability and contrast, verify equivalent-question handling across refills, and repeat the Stage 3 exposure and effort gates and scoring parity checks. Obtain separate approval for new or changed automation tests.
+
+### 6.2 Deployment acceptance
+
+After Stage 4.5, run the [deployment checklist](arena-stage4-acceptance.md#deployment-checklist). Record evidence against the deployed revision and pool version before opening Stage 5.
 
 ## 7. Build Ladder
 
@@ -158,8 +174,10 @@ Exactly one stage is `current`.
 | 1 | Engine core, client-only (§3) | **done** |
 | 2 | Sprint loop UI, client-only (§4) | **done** |
 | 3 | Words & balanced batches, backend (§5) | **done** · [acceptance](arena-stage3-acceptance.md) |
-| 4 | Sessions & submit (§6) | **current** · planning, pending Identity #43 |
-| 5 | Leaderboard: Ranked `60s Standard` (Text), best run per user, input-method filter, soft email gate, ceiling enforced | next — needs #27, 34, 35 |
+| 4 | Sessions and submission (§6) | done locally · [evidence](arena-stage4-acceptance.md) |
+| 4.5 | Vocabulary and UI refinement (§6.1) | **current** |
+| Deployment | Cross-site verification on real Neon (§6.2) | next · requires Stage 4.5 |
+| 5 | Leaderboard: Ranked `60s Standard` (Text), best run per user, input-method filter, soft email gate, ceiling enforced | blocked · deployment acceptance and decisions #27, #34 and #35 |
 | 6 | Japanese | queued |
 | 7 | OS-keyboard path and per-run `input_method` | queued |
 | 8 | Image modality | queued |
@@ -176,17 +194,19 @@ Planning estimates in focused working days. No measured durations are available 
 
 | Stage | Days | Depends on |
 |---|---|---|
-| 4 | 5–7 | Shared user export, test approval and Neon verification |
-| 5 | 4–6 | Stage 4 and the display-name decision |
+| 4 | 5–7 | Shared user export and test approval |
+| 4.5 | TBD | Local Stage 4 acceptance |
+| Deployment | TBD | Stage 4.5 and an approved Neon test environment |
+| 5 | 4–6 | Deployment acceptance and leaderboard decisions |
 
 Size Stage 6 and later when each becomes next.
 
 ## 9. Relation to Other Docs
 
 - **Track A (the other lane):** the ladders meet at this ladder's Stage 3 (the shared Spanish seed, accepted for TA-2) and later at TA-7, which needs Stage 2 — see [`../Proposal/track-a-v1/track_a_v1.md`](../Proposal/track-a-v1/track_a_v1.md) §8.
-- **Identity & Auth:** shipped; decisions in [`../Foundational/design-notes.md`](../Foundational/design-notes.md#identity--auth-v1-emailpassword-sessions-verification-reset-account-lifecycle); remaining work in [`out-of-scope-for-v1/`](out-of-scope-for-v1/README.md). Stages 1–3 have no dependency on it; Stage 4 needs `current_verified_user`, `GET /users/me` and the existing API client, plus the shared export (#43).
+- **Identity and Auth** provide `current_active_user` for Arena. Ranked checks `is_verified` at start. Track A retains the verified `current_user` dependency.
 - **Track A positions:** the Arena's position on each cross-track flow is in [proposal §15](../Proposal/reflex_arena.md#15-track-a-interlocks); both owners must sign off.
 
 ## 10. Baseline (Axiom 6)
 
-Stage 3 acceptance recorded 108 backend tests passing on PostgreSQL 16. The latest frontend baseline was 449 passes across 23 files. Re-run both suites on the integrated branch before Stage 4. No new browser E2E result is claimed.
+The pre-Stage 4 baseline was 177 backend and 451 frontend passes at `d1178d9`. The [local verification record](arena-stage4-acceptance.md) reports 199 and 459 passes respectively. Recheck both suites on the integrated branch before Stage 4.5 implementation.

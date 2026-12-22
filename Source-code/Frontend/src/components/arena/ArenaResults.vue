@@ -3,7 +3,7 @@
 // review with each word's full disambiguated form (proposal §3.3).
 import type { RunSummary } from "@/lib/arena/results";
 
-defineProps<{ summary: RunSummary }>();
+defineProps<{ summary: RunSummary; ranked?: boolean }>();
 defineEmits<{ again: []; lobby: [] }>();
 
 const pct = (accuracy: number) => `${(accuracy * 100).toFixed(1)}%`;
@@ -14,7 +14,7 @@ const pct = (accuracy: number) => `${(accuracy * 100).toFixed(1)}%`;
     <header class="text-center">
       <p class="text-xs uppercase tracking-widest text-muted">Net Score</p>
       <p class="font-display text-7xl font-semibold text-accent tabular-nums" data-testid="arena-net-score">{{ summary.netScore }}</p>
-      <p class="mt-1 text-sm text-muted">{{ summary.durationS }}s sprint · Unranked Timed</p>
+      <p class="mt-1 text-sm text-muted">{{ summary.durationS }}s sprint · {{ ranked ? "Ranked" : "Unranked Timed" }}</p>
     </header>
 
     <dl class="grid grid-cols-2 gap-3 sm:grid-cols-4">

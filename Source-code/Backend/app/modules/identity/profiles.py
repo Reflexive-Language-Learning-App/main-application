@@ -6,10 +6,11 @@ from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 
 from app.modules.identity.models import User
-from app.modules.identity.routes import current_verified_user
+from app.modules.identity.routes import current_verified_user, fastapi_users
 
 # Signed-in, active and email-verified. Other modules depend on this name.
 current_user = current_verified_user
+current_active_user = fastapi_users.current_user(active=True)
 
 router = APIRouter()
 

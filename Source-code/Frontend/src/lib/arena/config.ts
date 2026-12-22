@@ -18,7 +18,7 @@ export interface ArenaConfig {
   /** How often the UI re-reads the (timestamp-based) clock. A redraw rate only — never the time source. */
   readonly uiTickMs: number;
   /**
-   * Unranked skips carry no deduction (proposal §5.2); Ranked will flip this on in a later stage.
+   * Unranked skips carry no deduction (proposal §5.2); Ranked enables this for local parity.
    * Skips are still counted and shown either way.
    */
   readonly applySkipPenalty: boolean;

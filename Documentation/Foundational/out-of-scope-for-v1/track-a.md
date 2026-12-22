@@ -13,5 +13,5 @@ Accepted for V1. Review each one later. The decisions they qualify are in [`../d
 | The slow-reflex slice is empty | TA-8 |
 | Focus Track has no effect on word choice | TA-5 |
 | Review history does not record the card state before a review | The FSRS optimizer is planned |
-| Spanish only; accent buttons and the OS keyboard, not the Arena key-mapper | A second language or playtesting |
+| Only Spanish has extra-letter buttons; answers use the OS keyboard, not the Arena key-mapper | A second language, or Track A gets keybindings |
 | Not yet checked in a real browser, against Neon, or with the full Spanish pool | Before release |

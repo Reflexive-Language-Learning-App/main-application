@@ -13,9 +13,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.answer_rules import is_correct
 from app.core.db import get_async_session
-from app.modules.content.lookup import get_words
-from app.modules.identity.models import User
-from app.modules.identity.profiles import current_user
+from app.modules import content
+from app.modules.identity import current_user_id
 from app.modules.immersion import rating as rules
 from app.modules.immersion.progress import queries
 from app.modules.immersion.scheduling.queue import assemble_queue
@@ -30,6 +29,7 @@ FRESH_CAP = 8
 class SessionItem(BaseModel):
     word_id: UUID
     kind: Literal["review", "new"]
+    language_code: str
     prompt: str
     pos: str
     hint: str | None
@@ -64,22 +64,29 @@ class AnswerOut(BaseModel):
 
 @router.get("/session", response_model=StudySession)
 async def get_session(
-    language: Literal["es"] = "es",
-    user: User = Depends(current_user),
+    language: str | None = None,
+    user_id: UUID = Depends(current_user_id),
     db: AsyncSession = Depends(get_async_session),
 ) -> StudySession:
-    user_id = user.id
+    languages = await content.list_languages(db)
+    if language is None:
+        language = languages[0] if languages else None
+    elif language not in languages:
+        raise HTTPException(404, detail={"error": "unsupported_language"})
+    if language is None:
+        return StudySession(items=[])
     now = datetime.now(timezone.utc)
     due = await queries.get_due_words(db, user_id, language, now, SESSION_SIZE)
     fresh = await queries.get_fresh_words(db, user_id, language, FRESH_CAP)
     plan = assemble_queue(due, [], fresh, size=SESSION_SIZE, fresh_cap=FRESH_CAP)
-    words = await get_words(db, plan.ordered)
+    words = await content.get_words(db, plan.ordered)
     new_ids = set(plan.fresh)
     items = []
     for word_id in plan.ordered:
         word, is_new = words[word_id], word_id in new_ids
         items.append(SessionItem(
             word_id=word_id,
+            language_code=word.language_code,
             kind="new" if is_new else "review",
             prompt=word.primary_english_gloss,
             pos=word.pos,
@@ -93,11 +100,10 @@ async def get_session(
 @router.post("/answers", response_model=AnswerOut)
 async def submit_answer(
     body: AnswerIn,
-    user: User = Depends(current_user),
+    user_id: UUID = Depends(current_user_id),
     db: AsyncSession = Depends(get_async_session),
 ) -> AnswerOut:
-    user_id = user.id
-    word = (await get_words(db, [body.word_id])).get(body.word_id)
+    word = (await content.get_words(db, [body.word_id])).get(body.word_id)
     if word is None:
         raise HTTPException(404, detail={"error": "unknown_word"})
     answer, accepted, language = word.target_word, word.accepted_answers, word.language_code

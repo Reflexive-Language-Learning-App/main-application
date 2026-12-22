@@ -1,6 +1,12 @@
-"""Content's public read interface onto vocabulary."""
+"""Content's public read interface onto vocabulary.
+
+Other modules call these functions and get plain data back. They never import
+`content.models` or join the `vocabulary` table, so Content could later be its
+own service.
+"""
 
 from collections.abc import Iterable
+from dataclasses import dataclass
 from uuid import UUID
 
 from sqlalchemy import select
@@ -9,6 +15,61 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.modules.content.models import Vocabulary
 
 
-async def get_words(session: AsyncSession, ids: Iterable[UUID]) -> dict[UUID, Vocabulary]:
+@dataclass(frozen=True)
+class Word:
+    id: UUID
+    language_code: str
+    target_word: str
+    reading: str | None
+    pos: str
+    primary_english_gloss: str
+    context_hint: str | None
+    accepted_answers: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class WordRef:
+    id: UUID
+    frequency_rank: int
+
+
+async def get_words(session: AsyncSession, ids: Iterable[UUID]) -> dict[UUID, Word]:
     rows = await session.scalars(select(Vocabulary).where(Vocabulary.id.in_(list(ids))))
-    return {word.id: word for word in rows}
+    return {
+        row.id: Word(
+            id=row.id, language_code=row.language_code, target_word=row.target_word,
+            reading=row.reading, pos=row.pos,
+            primary_english_gloss=row.primary_english_gloss, context_hint=row.context_hint,
+            accepted_answers=tuple(row.accepted_answers))
+        for row in rows
+    }
+
+
+async def list_languages(session: AsyncSession) -> list[str]:
+    """Language codes that have vocabulary, in alphabetical order."""
+    rows = await session.scalars(
+        select(Vocabulary.language_code).distinct().order_by(Vocabulary.language_code))
+    return list(rows)
+
+
+async def list_words(
+    session: AsyncSession, language_code: str, *, min_rank: int = 1, limit: int, offset: int = 0
+) -> list[WordRef]:
+    """Words of one language with `frequency_rank >= min_rank`, most common first."""
+    rows = await session.execute(
+        select(Vocabulary.id, Vocabulary.frequency_rank)
+        .where(Vocabulary.language_code == language_code,
+               Vocabulary.frequency_rank >= min_rank)
+        .order_by(Vocabulary.frequency_rank, Vocabulary.id)
+        .limit(limit).offset(offset))
+    return [WordRef(id=row.id, frequency_rank=row.frequency_rank) for row in rows]
+
+
+async def words_in_language(
+    session: AsyncSession, ids: Iterable[UUID], language_code: str
+) -> set[UUID]:
+    """Which of `ids` belong to `language_code`."""
+    rows = await session.scalars(
+        select(Vocabulary.id).where(Vocabulary.id.in_(list(ids)),
+                                    Vocabulary.language_code == language_code))
+    return set(rows)

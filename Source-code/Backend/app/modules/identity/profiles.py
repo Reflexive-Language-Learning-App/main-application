@@ -14,6 +14,11 @@ current_user = current_verified_user
 router = APIRouter()
 
 
+async def current_user_id(user: User = Depends(current_user)) -> UUID:
+    """What other modules should depend on: just the signed-in learner's id."""
+    return user.id
+
+
 class Profile(BaseModel):
     id: UUID
     email: str

@@ -1,10 +1,9 @@
 <script setup lang="ts">
 // Lobby: Spanish and sprint mode, 30 s / 60 s, keyboard display mode,
 // the special-key cheat-sheet and the optional warm-up drill.
-import { spanishLayout } from "@/lib/arena";
-import { ARENA_CONFIG } from "@/lib/arena/config";
-import { specialKeyGuide } from "@/lib/arena/drill";
-import { KEYBOARD_MODES, type KeyboardMode } from "@/lib/arena/keyboard-mode";
+import {
+  spanishLayout, ARENA_CONFIG, specialKeyGuide, KEYBOARD_MODES, type KeyboardMode,
+} from "@/lib/arena";
 
 import ArenaKeyboard from "./ArenaKeyboard.vue";
 

@@ -1,7 +1,5 @@
 import { apiRequest, ApiError } from "./client";
-import type { ArenaWord } from "../arena/types";
-import type { FinishedRun } from "../arena/sprint";
-import type { RunSummary } from "../arena/results";
+import type { ArenaWord, FinishedRun, RunSummary } from "../arena";
 
 export async function account(signal: AbortSignal): Promise<string> {
   const response = await apiRequest("/api/identity/users/me", {
@@ -29,6 +27,22 @@ export function transient(error: unknown) {
     : error instanceof TypeError || (error instanceof DOMException && error.name === "TimeoutError");
 }
 
+/** Clear backoff timers immediately on quit, replacement or unmount. */
+export function waitForRetry(ms: number, signal: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
+    signal.throwIfAborted();
+    const timer = setTimeout(() => {
+      signal.removeEventListener("abort", cancel);
+      resolve();
+    }, ms);
+    function cancel() {
+      clearTimeout(timer);
+      reject(signal.reason);
+    }
+    signal.addEventListener("abort", cancel, { once: true });
+  });
+}
+
 export async function retry<T>(request: () => Promise<T>, signal: AbortSignal, progress?: (n: number) => void): Promise<T> {
   for (let n = 0; ; n++) {
     signal.throwIfAborted();
@@ -37,7 +51,7 @@ export async function retry<T>(request: () => Promise<T>, signal: AbortSignal, p
       return await request();
     } catch (error) {
       if (n >= 4 || !transient(error)) throw error;
-      await new Promise(resolve => setTimeout(resolve, 1000 * 2 ** n));
+      await waitForRetry(1000 * 2 ** n, signal);
     }
   }
 }

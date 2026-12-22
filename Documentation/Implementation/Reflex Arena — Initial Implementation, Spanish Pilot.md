@@ -141,7 +141,7 @@ Rules are in [proposal §8](../Proposal/reflex_arena.md#8-wire-contract--layered
 
 **Frontend:** the Stage 2 loop is reused. The fixture queue becomes an API-backed queue (the buffer rule is `remaining <= 15`), every call goes through the existing API client, the retry states follow proposal §8.3, and the results screen shows the **server's** numbers with a short note if they differ from the local ones.
 
-**Stage 4 entry.** Identity exports `current_active_user` alongside Track A’s unchanged verified `current_user`. Unranked supports 30 or 60 seconds. Ranked requires a verified account at start and lasts 60 seconds. Leaderboards and speed enforcement remain in Stage 5.
+**Stage 4 entry.** Identity exposes `active_account` (account ID and verification status) alongside Track A’s unchanged verified `current_user`. Unranked supports 30 or 60 seconds. Ranked requires a verified account at start and lasts 60 seconds. Leaderboards and speed enforcement remain in Stage 5.
 
 **Implementation contract.** Prefix all four calls with `/api/reflex-arena`. Batch zero comes from start. The client requests the next sequential index and repeats it after a lost response. Return canonical `answer` and `effort_units` alongside accepted variants. At ten batches, let the clock finish without recycling. A new start replaces a live session. Derive expiry from timestamps. A submitted session replays its stored result for the owner even after expiry.
 
@@ -204,7 +204,7 @@ Size Stage 6 and later when each becomes next.
 ## 9. Relation to Other Docs
 
 - **Track A (the other lane):** the ladders meet at this ladder's Stage 3 (the shared Spanish seed, accepted for TA-2) and later at TA-7, which needs Stage 2 — see [`../Proposal/track-a-v1/track_a_v1.md`](../Proposal/track-a-v1/track_a_v1.md) §8.
-- **Identity and Auth** provide `current_active_user` for Arena. Ranked checks `is_verified` at start. Track A retains the verified `current_user` dependency.
+- **Identity and Auth** provide `active_account` for Arena. Ranked checks `is_verified` at start. Track A retains the verified `current_user` dependency.
 - **Track A positions:** the Arena's position on each cross-track flow is in [proposal §15](../Proposal/reflex_arena.md#15-track-a-interlocks); both owners must sign off.
 
 ## 10. Baseline (Axiom 6)

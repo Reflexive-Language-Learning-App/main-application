@@ -35,3 +35,7 @@ All four POST routes under `/api/reflex-arena/sprints` require an active account
 Use separate development and test databases. Verify direct migrations and pooled runtime compatibility during [deployment acceptance](../../Documentation/Implementation/arena-stage4-acceptance.md#deployment-checklist).
 
 Before adding a slice: confirm `Tests/Backend` passes (`pytest`), per [Axiom 6](../../Documentation/Foundational/project_axioms.md). Several decisions that shape this layer are still open — see [`Documentation/Proposal/pre_implementation_decisions.md`](../../Documentation/Proposal/pre_implementation_decisions.md) (scoring wire contract, anti-cheat timing, connection pooling, job idempotency) — resolve the relevant item before building the slice that depends on it.
+
+## Arena module boundaries
+
+Arena reads account status through Identity and adds missing words through Content’s public API. Existing vocabulary stays intact. Arena starts use a separate PostgreSQL advisory lock namespace from Track A. No migration is required.

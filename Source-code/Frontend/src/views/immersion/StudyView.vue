@@ -2,7 +2,7 @@
 import { computed, nextTick, onMounted, ref } from "vue";
 
 import { fetchSession, submitAnswer, type AnswerInput, type AnswerResult, type SessionItem } from "@/lib/api/immersion";
-import { performanceClock } from "@/lib/arena/clock";
+import { performanceClock } from "@/lib/arena";
 import { specialCharacters } from "@/lib/immersion/languages";
 
 type Stage = "loading" | "choose" | "study" | "type" | "result" | "done" | "failed";

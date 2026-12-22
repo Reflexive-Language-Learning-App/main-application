@@ -5,13 +5,11 @@
 // redraw; the time shown always comes from the injected clock's timestamps.
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from "vue";
 
-import { spanishLayout, type ArenaWord, type Layout } from "@/lib/arena";
-import { performanceClock, type Clock } from "@/lib/arena/clock";
-import { ARENA_CONFIG, type ArenaConfig } from "@/lib/arena/config";
-import { isConsumedKey, toKeyInput } from "@/lib/arena/keyboard-event";
-import type { KeyboardMode } from "@/lib/arena/keyboard-mode";
-import type { Rng } from "@/lib/arena/shuffle";
-import { createSprint, type FinishedRun, type SprintSnapshot } from "@/lib/arena/sprint";
+import {
+  spanishLayout, type ArenaWord, type Layout, performanceClock, type Clock,
+  ARENA_CONFIG, type ArenaConfig, type KeyboardMode, type Rng, createSprint, type FinishedRun, type SprintSnapshot,
+} from "@/lib/arena";
+import { useArenaKeyboard } from "@/composables/arena/useArenaKeyboard";
 
 import ArenaKeyboard from "./ArenaKeyboard.vue";
 import ArenaPromptCard from "./ArenaPromptCard.vue";
@@ -51,11 +49,9 @@ const sprint = createSprint({
 
 const snap = shallowRef<SprintSnapshot>(sprint.snapshot());
 const blurred = ref(false);
-const glow = ref<string[]>([]);
 const shiftHeld = ref(false);
 
 let interval: ReturnType<typeof setInterval> | undefined;
-const glowTimers = new Set<ReturnType<typeof setTimeout>>();
 let ended = false;
 const starting = ref(false);
 const empty = ref(false);
@@ -97,32 +93,15 @@ function refresh(): void {
   }
 }
 
-function lightKey(code: string): void {
-  glow.value = [...glow.value.filter((c) => c !== code), code];
-  const timer = setTimeout(() => {
-    glowTimers.delete(timer);
-    glow.value = glow.value.filter((c) => c !== code);
-  }, config.keyGlowMs);
-  glowTimers.add(timer);
-}
-
-function onKeyDown(e: KeyboardEvent): void {
+const { glow, stop: stopKeyboard } = useArenaKeyboard(layout, config.keyGlowMs, input => {
   if (ended) return;
-  shiftHeld.value = e.shiftKey;
-  const input = toKeyInput(e);
-  if (input === null) return; // Ctrl/Cmd/Alt shortcuts stay with the browser
-  const consumed = isConsumedKey(layout, e.code);
-  if (consumed) {
-    e.preventDefault(); // stop OS accent composition, Firefox Quick Find, focus-moving Tab, scrolling Space
-    lightKey(e.code);
-  }
   sprint.handleKey(input);
   refresh();
-}
+}, {
+  highlightTab: true,
+  onShift: held => { shiftHeld.value = held; },
+});
 
-function onKeyUp(e: KeyboardEvent): void {
-  shiftHeld.value = e.shiftKey;
-}
 function onVisibility(): void {
   sprint.setHidden(document.visibilityState === "hidden");
   refresh();
@@ -138,18 +117,13 @@ function onFocus(): void {
 function stop(): void {
   if (interval !== undefined) clearInterval(interval);
   interval = undefined;
-  window.removeEventListener("keydown", onKeyDown);
-  window.removeEventListener("keyup", onKeyUp);
   window.removeEventListener("blur", onBlur);
   window.removeEventListener("focus", onFocus);
   document.removeEventListener("visibilitychange", onVisibility);
-  for (const timer of glowTimers) clearTimeout(timer);
-  glowTimers.clear();
+  stopKeyboard();
 }
 
 onMounted(() => {
-  window.addEventListener("keydown", onKeyDown);
-  window.addEventListener("keyup", onKeyUp);
   window.addEventListener("blur", onBlur);
   window.addEventListener("focus", onFocus);
   document.addEventListener("visibilitychange", onVisibility);

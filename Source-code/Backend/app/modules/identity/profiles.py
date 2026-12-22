@@ -1,5 +1,6 @@
 """Profile API, and Identity's public `current_user` export for other modules."""
 
+from dataclasses import dataclass
 from uuid import UUID
 
 from fastapi import APIRouter, Depends
@@ -13,6 +14,17 @@ current_user = current_verified_user
 current_active_user = fastapi_users.current_user(active=True)
 
 router = APIRouter()
+
+
+@dataclass(frozen=True)
+class ActiveAccount:
+    id: UUID
+    is_verified: bool
+
+
+async def active_account(user: User = Depends(current_active_user)) -> ActiveAccount:
+    """Minimal account data for features with conditional verification."""
+    return ActiveAccount(id=user.id, is_verified=user.is_verified)
 
 
 async def current_user_id(user: User = Depends(current_user)) -> UUID:

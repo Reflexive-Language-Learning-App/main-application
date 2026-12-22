@@ -40,7 +40,7 @@ jobs:
     # against real Postgres per `tech_stack.md` §3, not sqlite or a mock -
     # pinned to `postgres:18` and port 5433 to match that doc's own
     # guardrails #1 and #2, so `TEST_DATABASE_URL`'s default
-    # (postgresql+asyncpg://postgres:postgres@localhost:5433/reflexive)
+    # (postgresql+asyncpg://postgres:postgres@localhost:5433/arena_test)
     # resolves here with no override needed. A health check gates the
     # "Run backend tests" step so it can't start before Postgres is
     # actually accepting connections.
@@ -50,7 +50,7 @@ jobs:
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: reflexive
+          POSTGRES_DB: arena_test
         ports:
           - 5433:5432
         options: >-

@@ -7,7 +7,7 @@ import json
 from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
 
-from app.modules.content.models import Vocabulary
+from app.modules.content import ensure_words
 from .batches import Item, Pool
 from .models import ArenaMember, ArenaPool
 
@@ -50,17 +50,7 @@ async def seed(session, words, source, version=1):
             raise ValueError("frozen pool membership was modified")
         return existing.id
 
-    # Keep learner edits and prior progress. Never silently repurpose a sense
-    # because the order of dictionary senses changed between snapshots.
-    current = (await session.scalars(select(Vocabulary).where(
-        Vocabulary.id.in_([w["id"] for w in words])))).all()
-    old = {w.id: w for w in current}
-    for w in words:
-        prior = old.get(w["id"])
-        if prior and prior.primary_english_gloss != w["primary_english_gloss"]:
-            raise ValueError(f"review changed sense before reuse: {w['id']}")
-    await session.execute(insert(Vocabulary.__table__).on_conflict_do_nothing(
-        index_elements=["id"]), [dict(w, source=source) for w in words])
+    await ensure_words(session, words, source)
     record = ArenaPool(language_code="es", pool_version=version,
                        bin_edges=list(pool.edges), manifest=manifest)
     session.add(record)

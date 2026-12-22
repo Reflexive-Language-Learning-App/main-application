@@ -4,10 +4,9 @@
 // the large symbol each key makes. Nothing about ñ, ´ or ¨ is written in this file.
 import { computed } from "vue";
 
-import type { Layout, PendingAccent } from "@/lib/arena";
-import type { KeyboardMode } from "@/lib/arena/keyboard-mode";
-import { keycapSymbols } from "@/lib/arena/legend";
-import type { KeyLegend } from "@/lib/arena/types";
+import {
+  type Layout, type PendingAccent, type KeyboardMode, keycapSymbols, type KeyLegend,
+} from "@/lib/arena";
 
 const props = defineProps<{
   layout: Layout;

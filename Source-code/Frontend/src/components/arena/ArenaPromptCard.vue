@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Prompt card (proposal §3.3): the English gloss, large and centred, with small muted
 // pills underneath that exist ONLY when the word has a `pos` / `context_hint`.
-import type { ArenaWord } from "@/lib/arena";
+import { type ArenaWord } from "@/lib/arena";
 
 defineProps<{
   word: ArenaWord;

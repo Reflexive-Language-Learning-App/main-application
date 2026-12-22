@@ -10,8 +10,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.db import get_async_session
-from app.modules.identity.models import User
-from app.modules.identity.profiles import current_active_user
+from app.modules.identity import ActiveAccount, active_account
 from .batches import build_batch
 from .limits import BEGIN_LIMIT, MAX_BATCHES, EARLY_S, LATE_S, SLACK_MS
 from .models import ArenaMember, ArenaPool, SprintRun, SprintSession
@@ -19,7 +18,7 @@ from .scoring import Submission, grade
 from .store import load_pool
 
 router = APIRouter(prefix="/sprints")
-Active = Annotated[User, Depends(current_active_user)]
+Active = Annotated[ActiveAccount, Depends(active_account)]
 DB = Annotated[AsyncSession, Depends(get_async_session)]
 METRICS = ("net_score", "solved_units", "deleted_units", "accuracy",
            "skips", "words_solved", "mismatches", "units_per_sec")
@@ -83,6 +82,18 @@ async def issue(db, row, index):
         for m in (members[word_id] for word_id in ids)])
 
 
+# Two-int PostgreSQL advisory keys are separate from Immersion's bigint
+# keys. "AREN" identifies this operation. A hash collision only queues starts.
+START_NAMESPACE = 0x4152454E
+
+
+async def lock_start(db: AsyncSession, user_id: UUID) -> None:
+    """Serialize creation even when this account has no previous session."""
+    await db.execute(select(func.pg_advisory_xact_lock(
+        START_NAMESPACE, func.hashtext(str(user_id))
+    )))
+
+
 @router.post("/start")
 async def start(body: Start, user: Active, db: DB):
     if body.mode == "ranked":
@@ -90,8 +101,7 @@ async def start(body: Start, user: Active, db: DB):
             raise HTTPException(403, "EMAIL_NOT_VERIFIED")
         if body.duration_s != 60:
             raise HTTPException(422, "INVALID_DURATION")
-    # Serialize starts even when no session exists yet.
-    await db.scalar(select(User.id).where(User.id == user.id).with_for_update(key_share=True))
+    await lock_start(db, user.id)
     pool = await db.scalar(select(ArenaPool).where(
         ArenaPool.language_code == body.language_code,
         ArenaPool.pool_version == 1))

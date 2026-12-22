@@ -25,6 +25,9 @@ class Settings(BaseSettings):
     # See Documentation/Proposal/pre_implementation_decisions.md §5.
     database_url: str = "postgresql+asyncpg://postgres:postgres@localhost:5433/reflexive"
 
+    # Dedicated local pytest database. Alembic still uses database_url.
+    test_database_url: str = "postgresql+asyncpg://postgres:postgres@localhost:5433/arena_test"
+
     # Signs the (currently unused) reset-password / email-verification JWTs
     # that `fastapi_users.manager.BaseUserManager` requires at class-definition
     # time — those flows aren't wired until Stage 4/5, but the attribute is

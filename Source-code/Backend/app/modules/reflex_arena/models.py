@@ -2,7 +2,6 @@ from sqlalchemy import DateTime, Float, Index, text, Column, ForeignKey, Integer
 from sqlalchemy.dialects.postgresql import JSONB
 
 from app.core.db import Base
-from app.modules.content.models import Vocabulary
 
 
 class ArenaPool(Base):
@@ -20,7 +19,7 @@ class ArenaMember(Base):
     """Stage 4 must grade and display from this snapshot, even after vocabulary edits."""
     __tablename__ = "arena_pool_member"
     pool_id = Column(ForeignKey(ArenaPool.id), primary_key=True)
-    word_id = Column(ForeignKey(Vocabulary.id), primary_key=True)
+    word_id = Column(ForeignKey("vocabulary.id"), primary_key=True)
     effort_bin = Column(Integer, nullable=False)
     effort_units = Column(Integer, nullable=False)
     target_word = Column(String, nullable=False)

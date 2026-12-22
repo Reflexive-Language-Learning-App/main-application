@@ -1,13 +1,9 @@
 import { ref, watch, type Ref } from "vue";
 
-import { ARENA_CONFIG } from "@/lib/arena/config";
-import { DEFAULT_KEYBOARD_MODE, parseKeyboardMode, type KeyboardMode } from "@/lib/arena/keyboard-mode";
+import { ARENA_CONFIG, DEFAULT_KEYBOARD_MODE, parseKeyboardMode, type KeyboardMode } from "@/lib/arena";
 
-// The ONLY thing Arena persists (ladder §4): the keyboard display mode, in
-// localStorage under `arena.keyboardMode`. Storage can be unavailable or throw
-// (Safari private mode, blocked cookies), so every access is guarded and the
-// feature simply falls back to the default.
-
+// Keyboard preferences are separate from account-scoped pending runs.
+// Storage can be blocked, so the default stays available in memory.
 export function loadKeyboardMode(): KeyboardMode {
   try {
     return parseKeyboardMode(localStorage.getItem(ARENA_CONFIG.keyboardModeStorageKey));

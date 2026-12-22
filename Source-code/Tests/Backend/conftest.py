@@ -9,30 +9,37 @@ guardrail #3 ("Fast, Isolated Test State") asks for, plus an
 that one transaction.
 """
 
-import os
 import sys
 from pathlib import Path
 
 import pytest
 from httpx import ASGITransport, AsyncClient
+from sqlalchemy.engine import make_url
+from sqlalchemy.exc import ArgumentError
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 from sqlalchemy.pool import NullPool
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "Backend"))
 
-from app.core.config import Settings  # noqa: E402
+from app.core.config import Settings, get_settings  # noqa: E402
 from app.core.db import Base, get_async_session  # noqa: E402
 from app.main import app  # noqa: E402
 from app.modules.identity import email as email_mod  # noqa: E402
 
-# Same Local Docker Postgres convention as `app.core.config.Settings`'s
-# own default (host port 5433, mapped from the container's 5432 per
-# `tech_stack.md` §3 guardrail #2) — override via env var if your local
-# Postgres listens somewhere else.
-TEST_DATABASE_URL = os.environ.get(
-    "TEST_DATABASE_URL",
-    "postgresql+asyncpg://postgres:postgres@localhost:5433/reflexive",
-)
+# Resolve shell overrides and Backend/.env exactly as the application does.
+# Require distinct names even if the same server is reached by different aliases.
+settings = get_settings()
+TEST_DATABASE_URL = settings.test_database_url
+try:
+    test_db = make_url(TEST_DATABASE_URL)
+    app_db = make_url(settings.database_url)
+except ArgumentError:
+    raise pytest.UsageError("Check DATABASE_URL and TEST_DATABASE_URL in Backend/.env.") from None
+if not test_db.database or test_db.database == (app_db.database or app_db.username):
+    raise pytest.UsageError(
+        "TEST_DATABASE_URL must name a separate database, e.g. arena_test. "
+        "Check Backend/.env and any shell overrides."
+    )
 
 
 # `NullPool`: every test runs in its own event loop (`asyncio_default_

@@ -38,3 +38,7 @@ The client retries transient errors after 1, 2, 4 and 8 seconds. It retains pend
 Copy `.env.example` to `.env` to point the app at a backend other than `http://localhost:8000`. The script-engine libraries (`wanakana`, `hangul-js`, the keyboard-layout JSON maps) aren't wired in yet; they're added with the Implementation stage that first needs them.
 
 Before adding a view or composable: confirm `Tests/Frontend` passes (`npm run test:unit` from `Source-code/Frontend`), per [Axiom 6](../../Documentation/Foundational/project_axioms.md).
+
+## Arena module boundaries
+
+Import Arena helpers through `@/lib/arena`. Session orchestration and keyboard listeners live in `src/composables/arena`. Components own presentation and the engine owns gameplay rules.

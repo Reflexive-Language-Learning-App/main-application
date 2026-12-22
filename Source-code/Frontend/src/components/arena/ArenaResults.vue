@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Results: Net Score, words solved, accuracy, skips, sec/word, and the skipped-word
 // review with each word's full disambiguated form (proposal §3.3).
-import type { RunSummary } from "@/lib/arena/results";
+import { type RunSummary } from "@/lib/arena";
 
 defineProps<{ summary: RunSummary; ranked?: boolean }>();
 defineEmits<{ again: []; lobby: [] }>();

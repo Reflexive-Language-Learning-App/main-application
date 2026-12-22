@@ -2,12 +2,10 @@
 // Optional warm-up drill: ~10 untimed, unscored prompts for the special keys. Skippable
 // at any point. The keyboard is always shown here (it is the teaching aid) and the next
 // key to press is outlined.
-import { onBeforeUnmount, onMounted, ref } from "vue";
+import { ref } from "vue";
 
-import { spanishLayout } from "@/lib/arena";
-import { createDrill, type KeyStep } from "@/lib/arena/drill";
-import { ARENA_CONFIG } from "@/lib/arena/config";
-import { isConsumedKey, toKeyInput } from "@/lib/arena/keyboard-event";
+import { spanishLayout, createDrill, type KeyStep, ARENA_CONFIG } from "@/lib/arena";
+import { useArenaKeyboard } from "@/composables/arena/useArenaKeyboard";
 
 import ArenaKeyboard from "./ArenaKeyboard.vue";
 
@@ -36,21 +34,11 @@ function read(): View {
   };
 }
 const view = ref<View>(read());
-const glow = ref<string[]>([]);
 const pendingAccent = ref(drill.pendingAccent);
-const timers = new Set<ReturnType<typeof setTimeout>>();
 
 function sync() {
   view.value = read();
   pendingAccent.value = drill.pendingAccent;
-}
-function lightKey(code: string) {
-  glow.value = [...glow.value.filter((c) => c !== code), code];
-  const t = setTimeout(() => {
-    timers.delete(t);
-    glow.value = glow.value.filter((c) => c !== code);
-  }, ARENA_CONFIG.keyGlowMs);
-  timers.add(t);
 }
 function restart() {
   drill = createDrill(layout);
@@ -61,30 +49,17 @@ function skip() {
   sync();
 }
 
-function onKeyDown(e: KeyboardEvent) {
-  const input = toKeyInput(e);
-  if (input === null) return;
-  if (e.code === "Escape") {
-    if (!e.repeat) emit("exit");
+const { glow } = useArenaKeyboard(layout, ARENA_CONFIG.keyGlowMs, input => {
+  if (input.code === "Escape") {
+    if (!input.repeat) emit("exit");
     return;
   }
-  if (e.code === "Tab") {
-    e.preventDefault();
-    if (!e.repeat) skip();
+  if (input.code === "Tab") {
+    if (!input.repeat) skip();
     return;
-  }
-  if (isConsumedKey(layout, e.code)) {
-    e.preventDefault();
-    lightKey(e.code);
   }
   drill.handleKey(input);
   sync();
-}
-
-onMounted(() => window.addEventListener("keydown", onKeyDown));
-onBeforeUnmount(() => {
-  window.removeEventListener("keydown", onKeyDown);
-  for (const t of timers) clearTimeout(t);
 });
 </script>
 

@@ -12,7 +12,17 @@ The [Stage 3 acceptance record](../../Documentation/Implementation/arena-stage3-
 
 The [Stage 4 record](../../Documentation/Implementation/arena-stage4-acceptance.md) distinguishes fixture tests, real-pool validation, manual checks and pending Neon acceptance. The isolated run passed 199 backend tests and 459 frontend tests.
 
-From `Source-code/Backend`, activate the environment and verify that both `DATABASE_URL` and `TEST_DATABASE_URL` point to a disposable local test database before running migrations or pytest. Run the rollback check only if the current head is the Stage 4 revision.
+From `Source-code/Backend`, activate the virtual environment. Keep `DATABASE_URL` pointed at development. Create a separate test database once on the same server and set `TEST_DATABASE_URL` in `.env` using `.env.example` as a guide. Use your own role, password and port. Native PostgreSQL commonly uses 5432 and the project Docker service uses 5433. CI creates `arena_test` automatically.
+
+Shell variables override the file. In CMD, clear a stale override with `set "TEST_DATABASE_URL="`. The fixture requires distinct database names. It creates missing tables but does not migrate existing ones.
+
+For routine tests run
+
+```cmd
+python -m pytest -c pyproject.toml ../Tests/Backend -q
+```
+
+For migration verification only, open a separate CMD window in the same directory and activate the virtual environment. Set `DATABASE_URL` in that window to your disposable test URL. Confirm the target before upgrading. Close the window before running pytest so the development setting is restored. Only run the downgrade and second upgrade on a disposable Stage 4 database at revision `7e19b27dc401`.
 
 ```cmd
 alembic heads
@@ -21,7 +31,6 @@ alembic current
 alembic downgrade -1
 alembic upgrade head
 alembic check
-python -m pytest -c pyproject.toml ../Tests/Backend -q
 ```
 
 From `Source-code/Frontend` in a Git checkout, run `npm ci`, `npm run test:unit` and `npm run build`. For the accepted dataset, use the [snapshot verifier](../Backend/ARENA_STAGE3.md) without `--apply`.

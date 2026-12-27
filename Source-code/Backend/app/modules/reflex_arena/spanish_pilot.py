@@ -1,22 +1,17 @@
 """Arena review projection. Never generates an importable or approved pool."""
 import argparse
 from collections import defaultdict
-import csv
 from hashlib import sha256
 import json
 from pathlib import Path
 from random import Random
 import re
-from unicodedata import normalize
 
 from .batches import effort_units
+from .spanish_reports import export, norm
 from .spanish import FUNCTION, WORD
 
 SEED = 20261227
-
-
-def norm(value):
-    return " ".join(normalize("NFC", value).casefold().split())
 
 
 def project(entries):
@@ -80,23 +75,6 @@ def group(rows):
             )) - {w["key"]})
             w["effort"] = effort_units(w["word"])
             w["needs_merge_review"] = len({tuple(x["answers"]) for x in same}) > 1
-
-
-def export(path, rows):
-    fields = list(rows[0])
-    with path.open("x", encoding="utf-8-sig", newline="") as out:
-        writer = csv.writer(out)
-        writer.writerow(fields)
-        for row in rows:
-            values = []
-            for field in fields:
-                v = row[field]
-                if isinstance(v, list):
-                    v = json.dumps(v, ensure_ascii=False)
-                if isinstance(v, str) and v.lstrip().startswith(("=", "+", "-", "@")):
-                    v = "'" + v
-                values.append(v)
-            writer.writerow(values)
 
 
 def build(data, out):

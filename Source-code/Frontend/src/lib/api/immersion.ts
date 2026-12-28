@@ -32,8 +32,11 @@ export interface AnswerResult {
 }
 
 /** With no language the server picks the first one that has vocabulary. */
-export async function fetchSession(language?: string): Promise<SessionItem[]> {
-  const query = language ? `?language=${encodeURIComponent(language)}` : "";
+export async function fetchSession(language?: string, mode?: "learn" | "review"): Promise<SessionItem[]> {
+  const params = new URLSearchParams();
+  if (language) params.set("language", language);
+  if (mode) params.set("mode", mode);
+  const query = params.size ? "?" + params : "";
   const response = await apiRequest(`/api/immersion/session${query}`);
   return ((await response.json()) as { items: SessionItem[] }).items;
 }

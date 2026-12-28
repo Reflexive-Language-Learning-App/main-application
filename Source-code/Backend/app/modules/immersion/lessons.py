@@ -51,10 +51,13 @@ async def inventory(db, user, lang):
 
 @router.get("/learn")
 async def catalogue(
-    language: str = "es",
+    language: str | None = None,
     user: UUID = Depends(current_user_id),
     db: AsyncSession = Depends(get_async_session),
 ):
+    languages = await content.list_languages(db)
+    if language not in languages:
+        language = "es" if "es" in languages or not languages else languages[0]
     topics, seen, available = await inventory(db, user, language)
     active = await db.scalars(
         select(LessonProgress)
@@ -63,7 +66,7 @@ async def catalogue(
             LessonProgress.topic.startswith(language + "/"),
         )
         .order_by(LessonProgress.updated_at.desc())
-    )
+    ) if available else []
     continuing = [row.topic.split("/", 1)[1] for row in active if row.state["queue"]]
     due = await queries.get_due_words(
         db, user, language, datetime.now(timezone.utc), len(seen)
@@ -80,6 +83,8 @@ async def catalogue(
     curated = {i for k, (_, _, ids) in topics.items() if k != "common" for i in ids}
     words = await content.learning_words(db, curated)
     return dict(
+        language=language,
+        languages=languages,
         ready=bool(available),
         due=len(due),
         paused=paused,

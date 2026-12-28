@@ -12,6 +12,8 @@ export interface Topic {
 }
 export interface Catalogue {
   ready: boolean;
+  language: string;
+  languages: string[];
   due: number;
   paused: number;
   next_due: string | null;
@@ -31,8 +33,8 @@ export interface Step {
   answer?: string;
   options?: string[];
 }
-export async function catalogue(): Promise<Catalogue> {
-  return (await apiRequest("/api/immersion/learn")).json();
+export async function catalogue(language?: string): Promise<Catalogue> {
+  return (await apiRequest("/api/immersion/learn" + (language ? "?language=" + encodeURIComponent(language) : ""))).json();
 }
 export async function move(key: string, token?: string, typed = "", restart = false): Promise<Step> {
   return (await apiRequest("/api/immersion/learn/" + encodeURIComponent(key), {

@@ -61,3 +61,21 @@ async def test_answering_in_another_language(async_client, two_languages):
     assert result["correct"] is True and result["answer"] == "maison"
     fr = (await async_client.get("/api/immersion/session?language=fr")).json()["items"]
     assert [i["answer"] for i in fr] == ["chien"]  # maison is scheduled, not new
+
+
+async def test_catalogue_selects_a_seeded_language_and_handles_empty_db(async_client, two_languages, db_session):
+    from sqlalchemy import delete
+
+    async def catalogue(params=None):
+        response = await async_client.get("/api/immersion/learn", params=params)
+        assert response.status_code == 200
+        return response.json()
+
+    french = await catalogue({"language": "fr"})
+    assert french["languages"] == ["es", "fr"] and french["language"] == "fr"
+    await db_session.execute(delete(Vocabulary).where(Vocabulary.language_code == "es"))
+    await db_session.commit()
+    assert (await catalogue())["language"] == "fr"
+    await db_session.execute(delete(Vocabulary))
+    await db_session.commit()
+    assert (await catalogue())["languages"] == []

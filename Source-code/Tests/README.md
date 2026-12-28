@@ -6,7 +6,7 @@
   - `playwright.config.ts` — cross-site session cookie round trip (real backend, two HTTPS origins). `npm run test:e2e`.
   - `playwright.mobile.config.ts` — Settings mobile layout: no sideways scroll, 44px tap targets, no iOS focus-zoom, desktop sidebar unchanged. Starts Vite itself and stubs the API. `npm run test:e2e:mobile`.
 
-The [Stage 3 acceptance record](../../Documentation/Implementation/arena-stage3-acceptance.md) covers backend seed, quality, snapshot, effort and batch checks. The frontend suite includes Arena engine and sprint tests. See the [backend guide](../Backend/ARENA_STAGE3.md) for setup. Fixture tests and real-pool acceptance are separate checks.
+The [Stage 3 acceptance record](../../Documentation/Implementation/arena-stage3-acceptance.md) covers backend seed, quality, snapshot, effort and batch checks. The frontend suite includes Arena engine and sprint tests. See the [backend guide](../Backend/extra_content/ARENA_STAGE3.md) for setup. Fixture tests and real-pool acceptance are separate checks.
 
 ## Reflex Arena verification
 
@@ -33,7 +33,7 @@ alembic upgrade head
 alembic check
 ```
 
-From `Source-code/Frontend` in a Git checkout, run `npm ci`, `npm run test:unit` and `npm run build`. For the accepted dataset, use the [snapshot verifier](../Backend/ARENA_STAGE3.md) without `--apply`.
+From `Source-code/Frontend` in a Git checkout, run `npm ci`, `npm run test:unit` and `npm run build`. For the accepted dataset, use the [snapshot verifier](../Backend/extra_content/ARENA_STAGE3.md) without `--apply`.
 
 The opt-in Arena test creates an account and a saved run. Use an authorized, seeded test environment. Start the frontend and backend separately, set `FRONTEND_ORIGIN` to the test frontend and confirm that it targets the test API. From `Source-code/Tests/E2E` in CMD run
 

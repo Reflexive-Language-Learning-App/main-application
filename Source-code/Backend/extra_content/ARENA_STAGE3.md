@@ -22,7 +22,7 @@ a local folder outside the checkout.
 
 ## Accepted pilot or new build?
 
-For the accepted Spanish V1, extract the teammate ZIP under `$HOME/arena-data` and skip to [teammate setup](#quality-pass-and-teammate-setup). Use the candidate digest in the [acceptance record](../../Documentation/Implementation/arena-stage3-acceptance.md). The seed extra is needed only for regeneration. Keep attribution with the files and see the [data licence](../../DATA_LICENSE.md).
+For the accepted Spanish V1, extract the teammate ZIP under `$HOME/arena-data` and skip to [teammate setup](#quality-pass-and-teammate-setup). Use the candidate digest in the [acceptance record](../../../Documentation/Implementation/arena-stage3-acceptance.md). The seed extra is needed only for regeneration. Keep attribution with the files and see the [data licence](../../../DATA_LICENSE.md).
 
 ## Build and inspect
 

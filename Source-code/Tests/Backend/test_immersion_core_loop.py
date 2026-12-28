@@ -126,3 +126,49 @@ async def test_profile(async_client, learner):
     user_id, _ = learner
     body = (await async_client.get("/api/identity/profile")).json()
     assert body == {"id": str(user_id), "email": "t@example.com", "is_verified": True}
+
+
+async def test_basic_catalogue_and_separate_modes(async_client, learner, db_session):
+    _, words = learner
+    catalogue = (await async_client.get("/api/immersion/learn")).json()
+    assert catalogue["languages"] == ["es"] and not catalogue["ready"]
+    await post(async_client, words[0], studied=True)
+    await db_session.execute(update(UserWordProgress).values(due=datetime.now(timezone.utc)))
+    await db_session.commit()
+    for mode, kind, count in [("learn", "new", 3), ("review", "review", 1)]:
+        response = await async_client.get(f"/api/immersion/session?mode={mode}&language=es")
+        assert [i["kind"] for i in response.json()["items"]] == [kind] * count
+
+
+async def test_lesson_resume_miss_graduation_and_conflicts(async_client, learner, db_session):
+    user, words = learner
+    uid, answer = words[0]
+    await db_session.execute(update(Vocabulary).where(Vocabulary.id == uid).values(source={"ta35": "active"}))
+    await db_session.execute(update(Vocabulary).where(Vocabulary.id == words[1][0]).values(source={"ta35": "withheld"}))
+    await db_session.commit()
+    for word, reason in zip(words, ["lesson_required", "suspended"]):
+        r = await post(async_client, word)
+        assert r.status_code == 409 and r.json()["detail"] == reason
+
+    async def move(**body):
+        return await async_client.post("/api/immersion/learn/common", json=body, headers=ORIGIN)
+
+    assert (await move(token=str(uuid4()))).status_code == 409
+    start = (await move()).json()
+    assert start["phase"] == "study"
+    assert (await move(restart=True)).status_code == 409
+    choice = (await move(token=start["token"])).json()
+    assert choice["phase"] == "recognise"
+    assert (await move()).json() == choice
+    assert (await move(token=start["token"])).json() == choice
+    retry = (await move(token=choice["token"], typed="incorrect")).json()
+    assert retry["phase"] == "recognise" and retry["feedback"].startswith("Try")
+    progress = select(UserWordProgress).filter_by(user_id=user, word_id=uid)
+    for phase in ["recall", "recap", "done"]:
+        assert await db_session.scalar(progress) is None
+        last = retry["token"]
+        retry = (await move(token=last, typed=answer)).json()
+        assert retry["phase"] == phase
+    assert (await move(token=last, typed=answer)).json()["phase"] == "done"
+    assert await db_session.scalar(progress) is not None
+    assert len(list(await db_session.scalars(select(ReviewLogEntry)))) == 1

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, onMounted, ref } from "vue";
+import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
 import { catalogue, move, type Catalogue, type Step, type Topic } from "@/lib/api/lessons";
 import "../learning.css";
 import { useRoute, useRouter } from "vue-router";
@@ -13,7 +13,12 @@ const topic = ref<Topic>();
 const library = ref<InstanceType<typeof TopicLibrary>>();
 const route = useRoute();
 const router = useRouter();
-const reviewing = ref(false);
+const reviewing = computed(() => route.query.view === "review");
+const basic = computed(() => route.query.view === "words");
+const child = computed(() => Boolean(route.query.topic || reviewing.value || basic.value));
+let generation = 0;
+let libraryScroll = 0;
+onBeforeUnmount(() => { generation++; });
 const dismissed = ref(false);
 const busy = ref(false);
 const failed = ref(false);
@@ -33,49 +38,72 @@ async function focus() {
   await nextTick();
   (entry.value ?? panel.value?.querySelector<HTMLElement>("[data-first]"))?.focus();
 }
-function syncLocation(query: Record<string, string>) {
-  if (route.name === "study") void router.replace({ name: "study", query });
+function open(query: { topic?: string; view?: string }) {
+  const target = { name: "study", query: { language: route.query.language, ...query } };
+  if (child.value) void router.replace(target);
+  else void router.push(target);
 }
-async function home(review = false) {
-  if (busy.value) return;
+function home(review = false) {
+  if (review) {
+    if (!reviewing.value) open({ view: "review" });
+  } else if (child.value) router.back();
+}
+function back() {
+  if (child.value || !library.value) router.back();
+  else library.value.back();
+}
+async function load() {
+  const id = ++generation;
+  const key = route.query.topic;
+  const language = route.query.language;
   busy.value = true;
   failed.value = false;
   step.value = undefined;
-  feedback.value = "";
-  reviewing.value = review;
-  syncLocation(review ? { view: "review" } : {});
+  feedback.value = typed.value = "";
   try {
-    data.value = await catalogue();
+    const result = await catalogue(typeof language === "string" ? language : undefined);
+    if (generation !== id) return;
+    data.value = result;
+    const selected = result.topics.find(t => t.key === key && t.remaining);
+    if (selected && !reviewing.value && !basic.value) {
+      busy.value = false;
+      await advance(selected);
+    }
   } catch {
-    failed.value = true;
+    if (generation === id) failed.value = true;
   } finally {
-    busy.value = false;
+    if (generation === id) busy.value = false;
+  }
+}
+async function refresh() {
+  const id = generation;
+  try {
+    const result = await catalogue(data.value?.language);
+    if (id === generation) data.value = result;
+  } catch {
+    if (id === generation) failed.value = true;
   }
 }
 async function advance(t: Topic, answer = "", restart = false) {
   if (busy.value) return;
+  const id = generation;
   busy.value = true;
   failed.value = false;
   try {
     const token = step.value?.phase === "done" ? undefined : step.value?.token;
     const result = await move(t.key, token, answer, restart);
+    if (id !== generation) return;
     topic.value = t;
-    if (!token) syncLocation({ topic: t.key });
-    if (result.phase === "done") data.value = await catalogue();
     step.value = result;
     typed.value = "";
     feedback.value = result.feedback?.startsWith("Try") ? result.feedback : "";
+    if (result.phase === "done") await refresh();
   } catch {
-    failed.value = true;
+    if (id === generation) failed.value = true;
   } finally {
-    busy.value = false;
+    if (id === generation) busy.value = false;
   }
-  await focus();
-}
-function back() {
-  if (busy.value) return;
-  if (step.value || reviewing.value) void home();
-  else library.value?.back();
+  if (id === generation) await focus();
 }
 function arrows(e: KeyboardEvent) {
   if (
@@ -90,21 +118,30 @@ function arrows(e: KeyboardEvent) {
   const i = choices.indexOf(e.target as HTMLButtonElement);
   choices[(i + (e.key === "ArrowDown" ? 1 : -1) + choices.length) % choices.length]?.focus();
 }
-onMounted(async () => {
-  const key = route.query.topic;
-  await home(route.query.view === "review");
-  const selected = data.value?.topics.find((t) => t.key === key && t.remaining);
-  if (selected && !reviewing.value) await advance(selected);
-});
+watch(() => route.fullPath, async (path, previous) => {
+  if (route.name !== "study") return;
+  if (previous && child.value) {
+    const prior = router.resolve(previous).query;
+    if (!prior.view && !prior.topic) libraryScroll = window.scrollY;
+  }
+  await load();
+  await nextTick();
+  if (route.fullPath === path) window.scrollTo(0, child.value ? 0 : libraryScroll);
+}, { immediate: true });
 </script>
 
 <template>
   <div class="workspace immersion" @keydown.esc="back">
     <header class="heading">
       <div>
-        <p class="eyebrow">Immersion · Spanish</p>
-        <h1>{{ reviewing ? "Review" : step ? topic?.title : "Topic library" }}</h1>
+        <p class="eyebrow">Immersion · {{ data?.language?.toUpperCase() }}</p>
+        <h1>{{ reviewing ? "Review" : step ? topic?.title : data?.ready ? "Topic library" : "Learn" }}</h1>
       </div>
+      <select v-if="data && data.languages.length > 1 && (!child || reviewing)" aria-label="Study language"
+        class="rounded-lg bg-night-surface-raised p-3 text-paper" :value="data.language" :disabled="busy"
+        @change="router.replace({ name: 'study', query: { language: ($event.target as HTMLSelectElement).value, view: route.query.view } })">
+        <option v-for="code in data.languages" :key="code" :value="code">{{ code.toUpperCase() }}</option>
+      </select>
       <nav aria-label="Immersion">
         <button :disabled="busy" :aria-pressed="!reviewing" @click="home()">Learn</button>
         <button :disabled="busy" :aria-pressed="reviewing" @click="home(true)">
@@ -114,21 +151,35 @@ onMounted(async () => {
     </header>
     <p v-if="failed" role="alert">
       Couldn’t sync. Check your connection and email verification.
-      <button @click="home()">Reload saved progress</button>
+      <button @click="load">Reload saved progress</button>
     </p>
     <p v-else-if="!data">Loading lessons…</p>
-    <p v-else-if="!data.ready">Spanish lessons need the TA-3.5 vocabulary update.</p>
+    <section v-else-if="!data.languages.length" class="practice">
+      <h2>No vocabulary installed</h2>
+      <p>Ask the administrator to seed vocabulary, then check again.</p>
+      <button class="secondary" @click="load">Check again</button>
+    </section>
     <template v-else>
-      <TopicLibrary v-show="!step && !reviewing" ref="library" :data="data" :busy="busy" @open="advance" />
-      <template v-if="reviewing">
+      <TopicLibrary v-if="data.ready" v-show="!child" ref="library" :data="data" :busy="busy"
+        @open="open({ topic: $event.key })" />
+      <p v-if="busy && !step && route.query.topic" role="status">Loading lesson…</p>
+      <section v-else-if="(route.query.topic && !step) || (basic && data.ready)" class="practice">
+        <h2>This lesson is complete or unavailable.</h2>
+        <button class="secondary" @click="home()">Back to Learn</button>
+      </section>
+      <template v-else-if="reviewing || basic">
         <p v-if="data.paused">{{ data.paused }} cards paused for content review. Your history is saved.</p>
-        <StudyView
-          :next-due="data.next_due"
-          @learn="home()"
-          @refresh="home(true)"
-          @answered="data.due = Math.max(0, data.due - 1)"
-        />
+        <StudyView v-if="!busy" :key="route.fullPath" :language="data.language" :mode="reviewing ? 'review' : 'learn'"
+          :next-due="data.next_due" @learn="home()" @refresh="refresh"
+          @answered="data.due = Math.max(0, data.due - (reviewing ? 1 : 0))" />
       </template>
+      <section v-else-if="!data.ready" class="practice">
+        <h2>Most common words</h2>
+        <p>Practise new words in frequency order. Topic lessons are unavailable for this vocabulary.</p>
+        <p v-if="data.language === 'es'">This edition uses the original Spanish definitions. Some meanings may be inaccurate.</p>
+        <button class="primary" @click="open({ view: 'words' })">Study new words</button>
+        <button class="secondary" @click="load">Check for topics</button>
+      </section>
       <template v-else>
         <aside v-if="data.due && !dismissed" class="notice">
           {{ data.due }} due for review

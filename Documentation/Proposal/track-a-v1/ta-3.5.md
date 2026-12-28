@@ -1,6 +1,6 @@
 # TA-3.5 · Lesson completion and interrupted practice
 
-Pilot implementation, 28 December 2026. See [rollout](../../../Source-code/Backend/TA35.md). See [Learn by Topic](learn_by_topic.md) and [current evidence limits](../../Foundational/learning-integrity.md).
+Pilot implementation, 28 December 2026. See [rollout](../../../Source-code/Backend/extra_content/TA35.md). See [Learn by Topic](learn_by_topic.md) and [current evidence limits](../../Foundational/learning-integrity.md).
 
 Can a learner switch topics, resume or restart without losing accepted work or receiving credit for a skipped recall?
 
@@ -32,6 +32,6 @@ Run these cases with a fresh learner and a returning learner. Compare saved step
 
 ## Spanish data and keyboard pilot
 
-The supplied Stage-4.5C-Review.zip supersedes workbook inference for this local pilot. The [rollout guide](../../../Source-code/Backend/TA35.md) documents the exact input, two-database checks, membership, history and keyboard controls. The C proposal remains separate from C.3 and frozen Arena V1.
+The supplied Stage-4.5C-Review.zip supersedes workbook inference for this local pilot. The [rollout guide](../../../Source-code/Backend/extra_content/TA35.md) documents the exact input, two-database checks, membership, history and keyboard controls. The C proposal remains separate from C.3 and frozen Arena V1.
 
 Spanish typed practice and reviews now share Arena physical bindings, with an optional system layout. Browser checks covered ñ, five acute vowels, ü, accent cancellation, selection replacement and layout switching in both views.

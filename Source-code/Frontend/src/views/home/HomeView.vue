@@ -33,13 +33,13 @@ onMounted(async () => {
     </header>
     <div class="hero">
       <div>
-        <p class="eyebrow">Spanish · Immersion</p>
-        <h2>{{ resume ? resume.title : "Learn by topic" }}</h2>
+        <p class="eyebrow">{{ data?.language?.toUpperCase() }} · Immersion</p>
+        <h2>{{ resume ? resume.title : data?.ready ? "Learn by topic" : "Learn words" }}</h2>
         <p>
           {{
             resume
               ? "Pick up your practice from the last saved step."
-              : "Choose a topic and practise up to five words at a time."
+              : !data?.ready ? "Browse available vocabulary and practise new words." : "Choose a topic and practise up to five words at a time."
           }}
         </p>
         <RouterLink class="primary" :to="{ path: '/app/study', query: { topic: resume?.key } }"
@@ -83,13 +83,13 @@ onMounted(async () => {
       </RouterLink>
       <RouterLink to="/app/study">
         <Icon name="learn" />
-        <h3>Topic library</h3>
+        <h3>{{ data?.ready ? "Topic library" : "Vocabulary" }}</h3>
         <p v-if="data?.ready">
           {{ data.topics.filter((t) => t.total && t.path.length).length }} topics available ·
           {{ data.introduced }} words introduced
         </p>
-        <p v-else>Browse Spanish words by subject.</p>
-        <b>Browse topics <Icon name="arrow" /></b>
+        <p v-else>Check available study options.</p>
+        <b>{{ data?.ready ? "Browse topics" : "Open Learn" }} <Icon name="arrow" /></b>
       </RouterLink>
       <RouterLink to="/app/arena">
         <Icon name="bolt" />

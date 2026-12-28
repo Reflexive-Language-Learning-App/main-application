@@ -2,12 +2,13 @@
 import { computed, nextTick, onMounted, ref } from "vue";
 
 import { fetchSession, submitAnswer, type AnswerInput, type AnswerResult, type SessionItem } from "@/lib/api/immersion";
+import { ApiError } from "@/lib/api/client";
 import { performanceClock } from "@/lib/arena";
 import SpanishAnswer from "./SpanishAnswer.vue";
 
-defineProps<{ nextDue?: string | null }>();
+const props = defineProps<{ language?: string; mode?: "learn" | "review"; nextDue?: string | null }>();
 const emit = defineEmits<{ learn: []; refresh: []; answered: [] }>();
-type Stage = "loading" | "choose" | "study" | "type" | "result" | "done" | "failed";
+type Stage = "loading" | "choose" | "study" | "type" | "result" | "done" | "failed" | "conflict";
 
 const items = ref<SessionItem[]>([]);
 const index = ref(0);
@@ -32,7 +33,7 @@ let pending: AnswerInput | null = null;
 async function load() {
   stage.value = "loading";
   try {
-    items.value = await fetchSession("es");
+    items.value = await fetchSession(props.language, props.mode);
     index.value = 0;
     if (items.value.length) await present();
     else stage.value = "done";
@@ -88,7 +89,11 @@ async function send(skipped: boolean) {
     emit("answered");
     await nextTick();
     nextButton.value?.focus();
-  } catch {
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 409) {
+      stage.value = "conflict";
+      return;
+    }
     sendFailed.value = true;
   } finally {
     sending.value = false;
@@ -116,18 +121,23 @@ onMounted(load);
   <div class="practice">
     <p v-if="stage === 'loading'" class="text-muted">Loading your words…</p>
 
+    <div v-else-if="stage === 'conflict'" role="alert">
+      This card is no longer available in this session.
+      <button class="secondary" @click="load">Reload session</button>
+    </div>
     <div v-else-if="stage === 'failed'" role="alert">
       <p>Your session didn’t load. Check your connection and that your email is verified.</p>
       <button type="button" class="mt-4 text-accent underline" @click="load">Try again</button>
     </div>
 
     <div v-else-if="stage === 'done'" class="pt-12">
-      <p class="eyebrow">Spanish · Review</p>
+      <p class="eyebrow">{{ language?.toUpperCase() }} · {{ mode === "learn" ? "Learn" : "Review" }}</p>
       <h1 class="font-display text-2xl font-semibold text-ink">
         {{ items.length ? "Session finished" : "All caught up" }}
       </h1>
-      <p class="my-5 text-muted">{{ nextDue ? "Next review · " + new Date(nextDue).toLocaleString() : "Check again for due words or pick a topic to learn." }}</p>
-      <button class="primary" @click="emit('learn')">Explore topics</button>
+      <p v-if="mode === 'learn'" class="my-5 text-muted">Check again for more new words.</p>
+      <p v-else class="my-5 text-muted">{{ nextDue ? "Next review · " + new Date(nextDue).toLocaleString() : "Check again for due words or pick a topic to learn." }}</p>
+      <button class="primary" @click="emit('learn')">Back to Learn</button>
       <button class="secondary ml-2" @click="load(); emit('refresh')">Check again</button>
     </div>
 

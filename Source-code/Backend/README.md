@@ -24,7 +24,7 @@ app/
   main.py          wires the module routers together
 ```
 
-Identity provides the account, authentication and profile routes. Immersion provides study sessions and answers. Content owns `vocabulary` and `make_word_id`. Reflex Arena owns the versioned pool, importer and batch builder. The Stage 4 sprint endpoints under `/api/reflex-arena/sprints` require an imported Spanish V1 pool. See [setup](ARENA_STAGE3.md), [acceptance](../../Documentation/Implementation/arena-stage3-acceptance.md) and [data terms](../../DATA_LICENSE.md).
+Identity provides the account, authentication and profile routes. Immersion provides study sessions and answers. Content owns `vocabulary` and `make_word_id`. Reflex Arena owns the versioned pool, importer and batch builder. The Stage 4 sprint endpoints under `/api/reflex-arena/sprints` require an imported Spanish V1 pool. See [setup](extra_content/ARENA_STAGE3.md), [acceptance](../../Documentation/Implementation/arena-stage3-acceptance.md) and [data terms](../../DATA_LICENSE.md).
 
 ### Arena sessions
 
@@ -39,3 +39,16 @@ Before adding a slice: confirm `Tests/Backend` passes (`pytest`), per [Axiom 6](
 ## Arena module boundaries
 
 Arena reads account status through Identity and adds missing words through Content’s public API. Existing vocabulary stays intact. Arena starts use a separate PostgreSQL advisory lock namespace from Track A. No migration is required.
+
+### Track A release
+
+From `Source-code/Backend` with the deployment's DATABASE_URL, run
+`python migrate.py` once as the release command before starting workers.
+Stop deployment if it fails. This upgrades Alembic to head and checks the
+lesson_progress table even when the database is already stamped. Do not
+run migrations concurrently in individual workers.
+
+Seeded languages support frequency-based Learn and due-only Review without
+the private ZIP. The [optional local Spanish pilot](extra_content/TA35.md)
+adds reviewed definitions and topic lessons. Existing seed definitions may
+still contain errors. No content is bundled with the migration.

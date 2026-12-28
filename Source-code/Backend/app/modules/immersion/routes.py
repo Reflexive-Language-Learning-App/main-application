@@ -67,6 +67,7 @@ class AnswerOut(BaseModel):
 @router.get("/session", response_model=StudySession)
 async def get_session(
     language: str | None = None,
+    mode: Literal["learn", "review", "mixed"] = "mixed",
     user_id: UUID = Depends(current_user_id),
     db: AsyncSession = Depends(get_async_session),
 ) -> StudySession:
@@ -78,8 +79,8 @@ async def get_session(
     if language is None:
         return StudySession(items=[])
     now = datetime.now(timezone.utc)
-    due = await queries.get_due_words(db, user_id, language, now, SESSION_SIZE)
-    fresh = [] if await content.released(db, language) else await queries.get_fresh_words(db, user_id, language, FRESH_CAP)
+    due = [] if mode == "learn" else await queries.get_due_words(db, user_id, language, now, SESSION_SIZE)
+    fresh = [] if mode == "review" or await content.released(db, language) else await queries.get_fresh_words(db, user_id, language, FRESH_CAP)
     plan = assemble_queue(due, [], fresh, size=SESSION_SIZE, fresh_cap=FRESH_CAP)
     words = await content.learning_words(db, plan.ordered)
     new_ids = set(plan.fresh)

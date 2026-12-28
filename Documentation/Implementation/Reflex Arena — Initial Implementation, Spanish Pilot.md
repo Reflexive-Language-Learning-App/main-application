@@ -124,7 +124,7 @@ All decisions are settled in proposal §14 (#20, 21, 22, 28, 40, 48, 49).
 
 **Recommendation for the Track A lead (TA-3).** When choosing ten *new* words for beginners, try a soft target of four nouns, three verbs, two adjectives and one adverb. Use other eligible words to fill any gap. Keep due reviews on the scheduling algorithm and never postpone a review to meet a target. Compare variety and completion against frequency-only selection before adopting the preference. Track A owns that decision. Arena keeps frequency-based membership and effort-based batches, with no part-of-speech quotas.
 
-The shared contract remains Content's `make_word_id` and the `vocabulary` table. For reproduction and private snapshot import see [the backend guide](../../Source-code/Backend/ARENA_STAGE3.md).
+The shared contract remains Content's `make_word_id` and the `vocabulary` table. For reproduction and private snapshot import see [the backend guide](../../Source-code/Backend/extra_content/ARENA_STAGE3.md).
 
 ## 6. Stage 4 — Sessions & Submit
 

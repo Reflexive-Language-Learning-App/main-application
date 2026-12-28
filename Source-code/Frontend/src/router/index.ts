@@ -1,3 +1,4 @@
+import { installStudyHistory } from "./study-history";
 import { createRouter, createWebHistory, type RouteRecordRaw } from "vue-router";
 
 import AppLayout from "@/layouts/AppLayout.vue";
@@ -142,5 +143,6 @@ const router = createRouter({
 });
 
 router.beforeEach(authGuard);
+installStudyHistory(router);
 
 export default router;

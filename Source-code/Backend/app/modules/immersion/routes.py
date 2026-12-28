@@ -20,6 +20,8 @@ from app.modules.immersion.progress import queries
 from app.modules.immersion.scheduling.queue import assemble_queue
 from app.modules.immersion.scheduling.review import new_card, review
 
+from .lessons import router as lesson_router
+
 router = APIRouter()
 
 SESSION_SIZE = 20
@@ -77,9 +79,9 @@ async def get_session(
         return StudySession(items=[])
     now = datetime.now(timezone.utc)
     due = await queries.get_due_words(db, user_id, language, now, SESSION_SIZE)
-    fresh = await queries.get_fresh_words(db, user_id, language, FRESH_CAP)
+    fresh = [] if await content.released(db, language) else await queries.get_fresh_words(db, user_id, language, FRESH_CAP)
     plan = assemble_queue(due, [], fresh, size=SESSION_SIZE, fresh_cap=FRESH_CAP)
-    words = await content.get_words(db, plan.ordered)
+    words = await content.learning_words(db, plan.ordered)
     new_ids = set(plan.fresh)
     items = []
     for word_id in plan.ordered:
@@ -103,7 +105,7 @@ async def submit_answer(
     user_id: UUID = Depends(current_user_id),
     db: AsyncSession = Depends(get_async_session),
 ) -> AnswerOut:
-    word = (await content.get_words(db, [body.word_id])).get(body.word_id)
+    word = (await content.learning_words(db, [body.word_id])).get(body.word_id)
     if word is None:
         raise HTTPException(404, detail={"error": "unknown_word"})
     answer, accepted, language = word.target_word, word.accepted_answers, word.language_code
@@ -119,6 +121,10 @@ async def submit_answer(
                          answer=answer, due=card.due)
 
     now = datetime.now(timezone.utc)
+    if not await content.reviewable(db, [body.word_id]):
+        raise HTTPException(409, detail="suspended")
+    if card is None and await content.released(db, language):
+        raise HTTPException(409, detail="lesson_required")
     if card is not None and card.due > now:
         raise HTTPException(409, detail={"error": "not_due"})
 
@@ -136,3 +142,6 @@ async def submit_answer(
         db, user_id, body.word_id, next_card, rating, now,
         answer_id=body.answer_id, response_ms=body.response_ms, fast=fast)
     return AnswerOut(correct=correct, rating=int(rating), answer=answer, due=next_card.due)
+
+
+router.include_router(lesson_router)

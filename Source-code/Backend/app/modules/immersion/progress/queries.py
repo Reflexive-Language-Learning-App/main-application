@@ -57,6 +57,7 @@ async def get_due_words(
             break
         wanted = await content.words_in_language(
             session, [row.word_id for row in page], language_code)
+        wanted = await content.reviewable(session, wanted)
         due += [DueWord(word_id=row.word_id, due=row.due) for row in page
                 if row.word_id in wanted]
         offset += PAGE
@@ -99,6 +100,7 @@ async def save_review(
     answer_id: UUID | None = None,
     response_ms: int | None = None,
     fast: bool = False,
+    commit: bool = True,
 ) -> None:
     """Upserts the progress row from `card` and appends a `review_logs`
     row, in one transaction."""
@@ -133,7 +135,8 @@ async def save_review(
             fast=fast,
         )
     )
-    await session.commit()
+    if commit:
+        await session.commit()
 
 
 async def get_language_state(

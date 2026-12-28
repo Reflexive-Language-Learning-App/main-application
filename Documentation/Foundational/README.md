@@ -9,6 +9,7 @@ Permanent, settled knowledge: what the project is, how it is meant to be built, 
 | [`tech_stack.md`](tech_stack.md) | Decided, pre-implementation | Concrete V1 stack: Vue 3 + Vite PWA frontend, Python/FastAPI backend, Neon Postgres + Local Docker Postgres 18, Neon Auth, Cloudflare R2, and `pytest`/`Vitest`/`Playwright` testing stack. |
 | [`initial Idea.md`](initial%20Idea.md) | Origin draft — not locked | The original concept blueprint: product vision and feature breakdown. Kept as the project's starting point, but its schema and several feature details are still under review and must pass through [`../Proposal/`](../Proposal/README.md) before being treated as settled. |
 | [`design-notes.md`](design-notes.md) | Settled, per-slice | Decisions-and-why graduated here from `Implementation/` as each slice ships: Identity & Auth, and Track A TA-1 to TA-3. |
+| [learning-integrity.md](learning-integrity.md) | TA-3 evidence limits | What an answer, timing signal and progress row can establish. |
 | [`out-of-scope-for-v1/`](out-of-scope-for-v1/README.md) | Settled compromises | Scope and decision normalization made to ship V1, indexed per topic. |
 
 **Rules for this folder**

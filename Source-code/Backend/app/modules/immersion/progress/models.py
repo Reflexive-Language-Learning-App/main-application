@@ -19,6 +19,7 @@ from sqlalchemy import (
     ForeignKey,
     Index,
     Integer,
+    JSON,
     SmallInteger,
     String,
     UniqueConstraint,
@@ -99,3 +100,14 @@ class UserLanguageState(Base):
         server_default=func.now(),
         onupdate=func.now(),
     )
+
+
+class LessonProgress(Base):
+    """One resumable cursor per learner and stable topic."""
+    __tablename__ = "lesson_progress"
+
+    user_id = Column(Uuid, ForeignKey("user.id"), primary_key=True)
+    topic = Column(String(96), primary_key=True)
+    state = Column(JSON, nullable=False)
+    updated_at = Column(DateTime(timezone=True), nullable=False,
+                        server_default=func.now(), onupdate=func.now())

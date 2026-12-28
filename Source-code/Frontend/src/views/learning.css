@@ -1,0 +1,107 @@
+.app-shell > main:has(> .workspace),
+.app-shell:has(> main > .workspace) > header > div {
+  max-width: 1360px;
+  padding-inline: clamp(16px, 3vw, 44px);
+}
+.workspace {
+  width: 100%;
+  color: #f4f5ff;
+  --lavender: #b9afff;
+  --dim: #b1bada;
+}
+.workspace :is(button:enabled, select, a) {
+  cursor: pointer;
+}
+.workspace :is(button:enabled, a):hover {
+  filter: brightness(1.16);
+}
+.workspace :focus-visible {
+  outline: 2px solid #b6adff;
+  outline-offset: 3px;
+}
+.workspace .eyebrow {
+  font-size: 12px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  font-weight: 650;
+  color: var(--lavender);
+}
+.workspace .heading {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  margin: 4px 0 32px;
+  flex-wrap: wrap;
+}
+.workspace .heading h1 {
+  font: 600 clamp(28px, 2vw, 38px) / 1.25 var(--font-display);
+  letter-spacing: -0.03em;
+  margin-top: 6px;
+  overflow-wrap: anywhere;
+}
+.workspace .heading > :last-child {
+  margin-left: auto;
+}
+.workspace .primary,
+.workspace .secondary {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 21px;
+  font-size: 15px;
+  font-weight: 600;
+  border-radius: 10px;
+}
+.workspace .primary {
+  background: #5b4bff;
+  color: white;
+}
+.workspace .secondary {
+  background: #293259;
+  color: #dee1f7;
+}
+.workspace .text-accent {
+  color: var(--lavender);
+}
+.workspace button:disabled {
+  cursor: default;
+}
+.workspace .practice {
+  margin: auto;
+  width: min(100%, 860px);
+  padding: clamp(20px, 3vw, 42px);
+  background: #1d2444;
+  border: 1px solid #363f65;
+  border-radius: 22px;
+  text-align: center;
+  min-height: 480px;
+}
+.workspace .practice h1 {
+  font: 600 clamp(32px, 3vw, 52px) / 1.18 var(--font-display);
+  letter-spacing: -0.025em;
+  margin: 27px auto 12px;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.workspace .practice form {
+  max-width: 665px;
+  margin: 28px auto 0;
+}
+.workspace .practice input {
+  padding: 15px 18px;
+  border-radius: 12px;
+  text-align: center;
+  font-size: 25px;
+}
+.workspace .practice button[type="submit"] {
+  min-width: 180px;
+  margin-top: 10px;
+}
+.workspace .practice form > div:last-child {
+  justify-content: center;
+  align-items: center;
+}
+.workspace .practice .text-muted {
+  color: var(--dim);
+}

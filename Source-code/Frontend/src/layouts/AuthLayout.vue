@@ -16,8 +16,8 @@
 <template>
   <div class="auth-backdrop flex min-h-full items-center justify-center px-4 py-12">
     <div class="w-full max-w-sm">
-      <RouterLink to="/" class="mb-8 block font-display text-lg font-semibold text-white">
-        Reflexive
+      <RouterLink to="/" class="mb-5 flex items-center gap-2 font-display text-lg font-semibold text-white">
+        <img src="/icons/reflexive.svg" width="40" height="40" alt="" /> Reflexive
       </RouterLink>
       <div class="auth-card rounded-xl border p-6 shadow-xl">
         <RouterView />

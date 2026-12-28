@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { languagePreference } from "@/lib/immersion/continuity";
 import { computed, onMounted, ref } from "vue";
 import { useAuthStore } from "@/store/auth";
 import { catalogue, type Catalogue } from "@/lib/api/lessons";
@@ -13,7 +14,7 @@ const resume = computed(() =>
 const starters = computed(() => data.value?.topics.filter((t) => t.starter && t.remaining) ?? []);
 onMounted(async () => {
   try {
-    data.value = await catalogue();
+    data.value = await catalogue(languagePreference());
   } catch {
     /* Account and Arena remain accessible. */
   }

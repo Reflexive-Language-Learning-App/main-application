@@ -1,6 +1,7 @@
 """TA-3.5. Serialize cursor movement and first scheduling in one transaction."""
 
 from copy import deepcopy
+from hashlib import sha256
 from datetime import datetime, timezone
 from random import sample, shuffle
 from uuid import UUID, uuid4
@@ -169,8 +170,14 @@ async def lesson(
         if not state:
             raise HTTPException(409, "reload")
         if str(body.token) != state["token"]:
-            # Lost acknowledgement or another tab already moved the cursor.
-            return show(state)
+            if state.get("last_token") == str(body.token) and state["last_request"] != sha256(
+                body.model_dump_json().encode()
+            ).hexdigest():
+                raise HTTPException(409, "lesson_token_reused")
+            # Do not advance twice. Recheck eligibility before displaying a paused card.
+            if not state["queue"]:
+                return show(state)
+            body = Move()
     # A typical step touches only the current lesson, even in the frequency list.
     if state.get("queue") and not body.restart:
         ids = [UUID(i) for i in state["cards"]]
@@ -186,6 +193,8 @@ async def lesson(
         eligible = set()
     if not eligible or len(eligible) != len(state["cards"]):
         topics, seen, _ = await inventory(db, user, language)
+        if state.get("queue") and key in topics and not topics[key][2]:
+            raise HTTPException(409, "topic_suspended")
         if key not in topics or not topics[key][2]:
             raise HTTPException(404, "topic_unavailable")
         ids = topics[key][2]
@@ -281,6 +290,9 @@ async def lesson(
             options = [card["answer"]] + sample(others, min(3, len(others)))
             shuffle(options)
             state.update(options=options, option_token=state["token"])
+    if body.token:
+        state["last_token"] = str(body.token)
+        state["last_request"] = sha256(body.model_dump_json().encode()).hexdigest()
     row.state = state
     await db.commit()
     return show(state)

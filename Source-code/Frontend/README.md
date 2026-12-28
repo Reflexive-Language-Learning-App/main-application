@@ -60,3 +60,9 @@ to return to the requested URL. Lessons and account actions require a connection
 Vertical overscroll is suppressed on supported browsers. Installed windows
 also cancel ordinary reload shortcuts where supported outside Arena. Use
 Settings → About → Reload app for manual recovery.
+
+After a production build run `node ../Tests/check-pwa.mjs`. Supporting
+launchers can show Resume lesson, Review, Topic library and Reflex Arena.
+Resume opens the newest unfinished Spanish topic, or the library if none
+is eligible. Arena opens the lobby. The ordinary icon opens Home.
+The operating system controls shortcut visibility and manifest refresh.

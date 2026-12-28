@@ -257,3 +257,16 @@ h3 {
   outline: 2px solid #83f0d6;
   outline-offset: 3px;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .workspace *, .public-page *, .auth-backdrop * {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}
+@media (forced-colors: active) {
+  .workspace :is(button, input, select) { border: 1px solid ButtonText; }
+  .workspace [aria-pressed="true"] { outline: 2px solid Highlight; }
+}
+.workspace input { scroll-margin-block: 5rem; }

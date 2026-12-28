@@ -57,9 +57,13 @@ export default defineConfig({
           { src: "/icons/reflexive-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
         ],
         shortcuts: [
-          { name: "Learn Spanish", url: "/app/study" },
-          { name: "Review words", url: "/app/study?view=review" },
-        ],
+          ["Resume lesson", "/app/study?resume=1", "resume"],
+          ["Review", "/app/study?view=review", "review"],
+          ["Topic library", "/app/study?library=1", "topics"],
+          ["Reflex Arena", "/app/arena", "arena"],
+        ].map(([name, url, icon]) => ({
+          name, url, icons: [{ src: `/icons/${icon}.png`, sizes: "96x96", type: "image/png" }],
+        })),
       },
       workbox: {
         globPatterns: ["assets/**/*.{js,css,jpg,woff2}", "icons/*.{png,svg}", "offline.html"],

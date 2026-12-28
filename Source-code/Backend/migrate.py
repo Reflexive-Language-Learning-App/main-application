@@ -14,6 +14,7 @@ async def check_lessons():
     try:
         async with engine.connect() as db:
             await db.execute(text("SELECT user_id, topic, state, updated_at FROM lesson_progress LIMIT 0"))
+            await db.execute(text("SELECT receipt FROM review_logs LIMIT 0"))
     finally:
         await engine.dispose()
 

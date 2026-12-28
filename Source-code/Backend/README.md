@@ -45,10 +45,17 @@ Arena reads account status through Identity and adds missing words through Conte
 From `Source-code/Backend` with the deployment's DATABASE_URL, run
 `python migrate.py` once as the release command before starting workers.
 Stop deployment if it fails. This upgrades Alembic to head and checks the
-lesson_progress table even when the database is already stamped. Do not
+lesson_progress table and review_logs.receipt column even when the database is already stamped. Do not
 run migrations concurrently in individual workers.
 
 Seeded languages support frequency-based Learn and due-only Review without
 the private ZIP. The [optional local Spanish pilot](extra_content/TA35.md)
 adds reviewed definitions and topic lessons. Existing seed definitions may
 still contain errors. No content is bundled with the migration.
+
+TA-3.5E adds nullable review receipts at revision `a35f20261228`. Stop
+workers, back up the database, run the release command and deploy the backend
+before the frontend. No ZIP reimport is required. Pre-migration reviews have
+no original receipt, so their retry still reports the current schedule.
+For an application rollback keep the additive schema. Restore a matching
+backup to undo a content rollout. Downgrade guards reject destructive drops.

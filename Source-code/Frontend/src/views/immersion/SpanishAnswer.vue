@@ -49,6 +49,10 @@ function insert(char: string) {
   el.setRangeText(char, start, end, "end");
   text.value = el.value;
 }
+function onBeforeInput(e: Event) {
+  const kind = (e as InputEvent).inputType ?? "";
+  if (/^(delete|insertReplacement|insertFrom)/.test(kind)) emit("edited");
+}
 function keydown(e: KeyboardEvent) {
   if (e.isComposing || e.defaultPrevented) return;
   if (e.key === "Backspace" || e.key === "Delete") emit("edited");
@@ -100,6 +104,9 @@ function keydown(e: KeyboardEvent) {
     @blur="clear"
     @keyup="shift = $event.shiftKey"
     @compositionstart="clear"
+    @paste="emit('edited')"
+    @drop="emit('edited')"
+    @beforeinput="onBeforeInput"
     @pointerdown="clear"
   />
   <template v-if="language === 'es'">

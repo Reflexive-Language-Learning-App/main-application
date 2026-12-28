@@ -23,4 +23,6 @@ def upgrade():
 
 
 def downgrade():
+    if op.get_bind().scalar(sa.text("SELECT EXISTS(SELECT FROM lesson_progress) OR EXISTS(SELECT FROM vocabulary WHERE source ? 'ta35')")):
+        raise RuntimeError("Lesson or pilot data exists. Restore a coordinated backup instead.")
     op.drop_table("lesson_progress")

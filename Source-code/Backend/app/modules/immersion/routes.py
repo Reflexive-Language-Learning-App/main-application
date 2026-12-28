@@ -3,6 +3,7 @@
 Sentences, audio and images are placeholders (`null`) for now.
 """
 
+from hashlib import sha256
 from datetime import datetime, timezone
 from typing import Literal
 from uuid import UUID
@@ -51,7 +52,7 @@ class AnswerIn(BaseModel):
     answer_id: UUID  # made by the client, so a retry is not scheduled twice
     word_id: UUID
     typed: str = Field(default="", max_length=100)
-    response_ms: int | None = Field(default=None, ge=0, le=600_000)
+    response_ms: int | None = Field(default=None, ge=0)
     backspaced: bool = False
     skipped: bool = False
     studied: bool = False  # the learner saw the answer just before typing
@@ -114,10 +115,16 @@ async def submit_answer(
     await queries.lock_user(db, user_id)
     card = await queries.get_card(db, user_id, body.word_id)
 
+    fingerprint = sha256(body.model_dump_json().encode()).hexdigest()
     previous = await queries.get_review_by_answer(db, body.answer_id)
     if previous is not None:
         if previous.user_id != user_id or previous.word_id != body.word_id or card is None:
             raise HTTPException(409, detail={"error": "answer_id_reused"})
+        if previous.receipt:
+            if previous.receipt["request"] != fingerprint:
+                raise HTTPException(409, detail={"error": "answer_id_reused"})
+            return AnswerOut.model_validate(previous.receipt["result"])
+        # Pre-migration reviews have no recorded request or original due date.
         return AnswerOut(correct=previous.rating > 1, rating=previous.rating,
                          answer=answer, due=card.due)
 
@@ -129,6 +136,9 @@ async def submit_answer(
     if card is not None and card.due > now:
         raise HTTPException(409, detail={"error": "not_due"})
 
+    # Old installed clients can report background time above ten minutes.
+    if body.response_ms is not None and body.response_ms > 600_000:
+        body.response_ms = None
     correct = not body.skipped and is_correct(body.typed, accepted)
     # "Studied" only means anything on a word's first review.
     studied = body.studied and card is None
@@ -139,10 +149,12 @@ async def submit_answer(
     rating = rules.rate(correct=correct, fast=fast, response_ms=body.response_ms,
                         previous_fast=flags, recent_ms=times)
     next_card, _ = review(card or new_card(now), rating, now)
+    result = AnswerOut(correct=correct, rating=int(rating), answer=answer, due=next_card.due)
     await queries.save_review(
         db, user_id, body.word_id, next_card, rating, now,
+        receipt={"request": fingerprint, "result": result.model_dump(mode="json")},
         answer_id=body.answer_id, response_ms=body.response_ms, fast=fast)
-    return AnswerOut(correct=correct, rating=int(rating), answer=answer, due=next_card.due)
+    return result
 
 
 router.include_router(lesson_router)

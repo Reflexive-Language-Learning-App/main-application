@@ -100,3 +100,38 @@ it("keeps the library search when leaving a lesson", async () => {
   expect((view.get('input[type="search"]').element as HTMLInputElement).value).toBe("casa");
   view.unmount();
 });
+
+it("restores focus and ignores a delayed lesson response after Back", async () => {
+  const {router,view} = await study("/app/study",true);
+  document.body.appendChild(view.element);
+  const button = view.get(".common").element as HTMLButtonElement;
+  button.focus();
+  let release!: () => void;
+  vi.mocked(move).mockImplementationOnce(() => new Promise(resolve => {
+    release = () => resolve({phase:"study", token:"late", feedback:null, prompt:"late result",size:1,remaining:1});
+  }));
+  await view.get(".common").trigger("click");
+  await flushPromises();
+  router.back();
+  await flushPromises();
+  release();
+  await flushPromises();
+  expect(view.text()).not.toContain("late result");
+  expect(document.activeElement).toBe(button);
+  view.unmount();
+  view.element?.remove();
+});
+
+it("restores only the same learner's draft and erases on logout", async () => {
+  const {setLearner,draft} = await import("@/lib/immersion/continuity");
+  setLearner("one@example.org");
+  draft("lesson.a","cas");
+  setLearner(null,true);
+  expect(draft("lesson.a")).toBe("");
+  setLearner("one@example.org");
+  expect(draft("lesson.a")).toBe("cas");
+  setLearner(null);
+  setLearner("one@example.org");
+  expect(draft("lesson.a")).toBe("");
+  setLearner(null);
+});

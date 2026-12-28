@@ -74,6 +74,7 @@ class ReviewLogEntry(Base):
     reviewed_at = Column(DateTime(timezone=True), nullable=False)
     # TA-3: retry guard, first-keystroke time and the Easy-run flag.
     answer_id = Column(Uuid)
+    receipt = Column(JSON)
     response_ms = Column(Integer)
     fast = Column(Boolean, nullable=False, server_default=false())
 

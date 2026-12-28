@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { draft, failureMessage, languagePreference, progressChanged } from "@/lib/immersion/continuity";
 import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
 import { catalogue, move, type Catalogue, type Step, type Topic } from "@/lib/api/lessons";
 import "../learning.css";
@@ -21,9 +22,34 @@ let libraryScroll = 0;
 onBeforeUnmount(() => { generation++; });
 const dismissed = ref(false);
 const busy = ref(false);
-const failed = ref(false);
+const failed = ref("");
+const stale = ref(false);
+const retryButton = ref<HTMLButtonElement>();
+watch(failed, async message => { if (message) { await nextTick(); retryButton.value?.focus(); } });
+const heading = ref<HTMLElement>();
+let opener: HTMLElement | null = null;
+const events = new AbortController();
+window.addEventListener("online", () => {
+  if (failed.value && !busy.value) void load();
+}, { signal: events.signal });
+window.addEventListener("storage", e => {
+  if (e.key !== "immersion.changed") return;
+  if (child.value || busy.value) stale.value = true;
+  else void refresh();
+}, { signal: events.signal });
+onBeforeUnmount(() => events.abort());
+
+function selectLanguage(event: Event) {
+  const language = (event.target as HTMLSelectElement).value;
+  languagePreference(language);
+  void router.replace({ name: "study", query: { language, view: route.query.view } });
+}
+
 const feedback = ref("");
 const typed = ref("");
+watch(typed, value => {
+  if (step.value?.token) draft("lesson." + step.value.token, value);
+}, { flush: "sync" });
 const entry = ref<InstanceType<typeof SpanishAnswer>>();
 const panel = ref<HTMLElement>();
 const titles = {
@@ -39,6 +65,7 @@ async function focus() {
   (entry.value ?? panel.value?.querySelector<HTMLElement>("[data-first]"))?.focus();
 }
 function open(query: { topic?: string; view?: string }) {
+  if (!child.value && document.activeElement instanceof HTMLElement) opener = document.activeElement;
   const target = { name: "study", query: { language: route.query.language, ...query } };
   if (child.value) void router.replace(target);
   else void router.push(target);
@@ -55,22 +82,32 @@ function back() {
 async function load() {
   const id = ++generation;
   const key = route.query.topic;
-  const language = route.query.language;
+  stale.value = false;
+  const resume = route.query.resume === "1";
+  const language = resume || route.query.library === "1" || key ? "es" :
+    route.query.language ?? languagePreference();
   busy.value = true;
-  failed.value = false;
+  failed.value = "";
   step.value = undefined;
   feedback.value = typed.value = "";
   try {
     const result = await catalogue(typeof language === "string" ? language : undefined);
     if (generation !== id) return;
     data.value = result;
+    if (resume || route.query.library === "1") {
+      const next = resume && result.continuing.find(k => result.topics.some(t => t.key === k && t.remaining));
+      languagePreference(result.language);
+      await router.replace({ name: "study" });
+      if (next && route.name === "study" && !child.value) open({ topic: next });
+      return;
+    }
     const selected = result.topics.find(t => t.key === key && t.remaining);
     if (selected && !reviewing.value && !basic.value) {
       busy.value = false;
       await advance(selected);
     }
-  } catch {
-    if (generation === id) failed.value = true;
+  } catch (error) {
+    if (generation === id) failed.value = failureMessage(error);
   } finally {
     if (generation === id) busy.value = false;
   }
@@ -80,26 +117,30 @@ async function refresh() {
   try {
     const result = await catalogue(data.value?.language);
     if (id === generation) data.value = result;
-  } catch {
-    if (id === generation) failed.value = true;
+  } catch (error) {
+    if (id === generation) failed.value = failureMessage(error);
   }
 }
 async function advance(t: Topic, answer = "", restart = false) {
   if (busy.value) return;
   const id = generation;
   busy.value = true;
-  failed.value = false;
+  failed.value = "";
   try {
     const token = step.value?.phase === "done" ? undefined : step.value?.token;
     const result = await move(t.key, token, answer, restart);
     if (id !== generation) return;
+    if (token && token !== result.token) {
+      draft("lesson." + token, "");
+      progressChanged();
+    }
     topic.value = t;
     step.value = result;
-    typed.value = "";
+    typed.value = result.token ? draft("lesson." + result.token) : "";
     feedback.value = result.feedback?.startsWith("Try") ? result.feedback : "";
     if (result.phase === "done") await refresh();
-  } catch {
-    if (id === generation) failed.value = true;
+  } catch (error) {
+    if (id === generation) failed.value = failureMessage(error);
   } finally {
     if (id === generation) busy.value = false;
   }
@@ -126,7 +167,13 @@ watch(() => route.fullPath, async (path, previous) => {
   }
   await load();
   await nextTick();
-  if (route.fullPath === path) window.scrollTo(0, child.value ? 0 : libraryScroll);
+  if (route.fullPath !== path) return;
+  if (!child.value && previous) {
+    const target = opener?.isConnected && !opener.matches(":disabled") ? opener : heading.value;
+    target?.focus({ preventScroll: true });
+    if (document.activeElement === document.body) heading.value?.focus({ preventScroll: true });
+  }
+  if (!child.value || !entry.value) window.scrollTo(0, child.value ? 0 : libraryScroll);
 }, { immediate: true });
 </script>
 
@@ -135,11 +182,11 @@ watch(() => route.fullPath, async (path, previous) => {
     <header class="heading">
       <div>
         <p class="eyebrow">Immersion · {{ data?.language?.toUpperCase() }}</p>
-        <h1>{{ reviewing ? "Review" : step ? topic?.title : data?.ready ? "Topic library" : "Learn" }}</h1>
+        <h1 ref="heading" tabindex="-1">{{ reviewing ? "Review" : step ? topic?.title : data?.ready ? "Topic library" : "Learn" }}</h1>
       </div>
       <select v-if="data && data.languages.length > 1 && (!child || reviewing)" aria-label="Study language"
         class="rounded-lg bg-night-surface-raised p-3 text-paper" :value="data.language" :disabled="busy"
-        @change="router.replace({ name: 'study', query: { language: ($event.target as HTMLSelectElement).value, view: route.query.view } })">
+        @change="selectLanguage">
         <option v-for="code in data.languages" :key="code" :value="code">{{ code.toUpperCase() }}</option>
       </select>
       <nav aria-label="Immersion">
@@ -149,11 +196,15 @@ watch(() => route.fullPath, async (path, previous) => {
         </button>
       </nav>
     </header>
+    <aside v-if="stale" class="notice" role="status">
+      Progress changed in another tab.
+      <button :disabled="busy" @click="load">Refresh progress</button>
+    </aside>
     <p v-if="failed" role="alert">
-      Couldn’t sync. Check your connection and email verification.
-      <button @click="load">Reload saved progress</button>
+      {{ failed }}
+      <button ref="retryButton" @click="load">Reload saved progress</button>
     </p>
-    <p v-else-if="!data">Loading lessons…</p>
+    <p v-else-if="!data || route.query.resume === '1' || route.query.library === '1'" role="status">Loading lessons…</p>
     <section v-else-if="!data.languages.length" class="practice">
       <h2>No vocabulary installed</h2>
       <p>Ask the administrator to seed vocabulary, then check again.</p>

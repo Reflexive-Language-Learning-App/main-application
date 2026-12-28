@@ -56,3 +56,65 @@ describe("StudyView", () => {
     expect(first[0].studied).toBe(false);
   });
 });
+
+it("never silently turns Skip into a retry or calls deferred work complete", async () => {
+  vi.mocked(api.fetchSession).mockResolvedValue([item]);
+  vi.mocked(api.submitAnswer).mockRejectedValueOnce(new Error("offline"));
+  const view = await open();
+  await view.get('[data-test="know"]').trigger("click");
+  await view.get("input").setValue("casa");
+  await view.get("form").trigger("submit");
+  await flushPromises();
+  expect(view.find('[data-test="skip"]').exists()).toBe(false);
+  await view.findAll("button").find(b => b.text() === "Set aside")!.trigger("click");
+  expect(view.text()).toContain("Session incomplete");
+  expect(view.text()).not.toContain("Session finished");
+  view.unmount();
+});
+
+it("excludes interrupted timing and marks pasted answers as edited", async () => {
+  vi.mocked(api.fetchSession).mockResolvedValue([{...item, kind:"review", answer:null}]);
+  vi.mocked(api.submitAnswer).mockResolvedValue(ok);
+  const view = await open();
+  document.dispatchEvent(new Event("visibilitychange"));
+  await view.get("input").trigger("paste");
+  await view.get("input").setValue("casa");
+  await view.get("form").trigger("submit");
+  await flushPromises();
+  expect(vi.mocked(api.submitAnswer).mock.calls.at(-1)![0]).toMatchObject({response_ms:null, backspaced:true});
+  view.unmount();
+});
+
+it("accepts an answer after a ten-minute interruption without sending invalid timing", async () => {
+  const {performanceClock} = await import("@/lib/arena");
+  const clock = vi.spyOn(performanceClock,"now").mockReturnValue(10);
+  try {
+    vi.mocked(api.fetchSession).mockResolvedValue([{...item, kind:"review", answer:null}]);
+    vi.mocked(api.submitAnswer).mockResolvedValue(ok);
+    const view = await open();
+    clock.mockReturnValue(610145);
+    await view.get("input").setValue("casa");
+    await view.get("form").trigger("submit");
+    await flushPromises();
+    expect(vi.mocked(api.submitAnswer).mock.calls.at(-1)![0].response_ms).toBeNull();
+    expect(view.text()).toContain("Correct");
+    view.unmount();
+  } finally { clock.mockRestore(); }
+});
+
+it("allows editing a rejected answer instead of retrying a permanent failure", async () => {
+  const {ApiError} = await import("@/lib/api/client");
+  vi.mocked(api.fetchSession).mockResolvedValue([{...item, kind:"review", answer:null}]);
+  vi.mocked(api.submitAnswer).mockRejectedValueOnce(new ApiError(422,null)).mockResolvedValue(ok);
+  const view = await open();
+  await view.get("input").setValue("cas");
+  await view.get("form").trigger("submit");
+  await flushPromises();
+  await view.get("input").setValue("casa");
+  await view.get("form").trigger("submit");
+  await flushPromises();
+  const [first,second] = vi.mocked(api.submitAnswer).mock.calls.slice(-2);
+  expect(second[0].answer_id).not.toBe(first[0].answer_id);
+  expect(second[0].typed).toBe("casa");
+  view.unmount();
+});

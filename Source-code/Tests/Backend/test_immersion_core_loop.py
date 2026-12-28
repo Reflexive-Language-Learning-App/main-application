@@ -170,5 +170,46 @@ async def test_lesson_resume_miss_graduation_and_conflicts(async_client, learner
         retry = (await move(token=last, typed=answer)).json()
         assert retry["phase"] == phase
     assert (await move(token=last, typed=answer)).json()["phase"] == "done"
+    assert (await move(token=last, typed="different")).status_code == 409
     assert await db_session.scalar(progress) is not None
     assert len(list(await db_session.scalars(select(ReviewLogEntry)))) == 1
+
+
+async def test_lost_review_ack_after_later_schedule_and_conflicting_retry(async_client, learner, db_session):
+    _, words = learner
+    key = str(uuid4())
+    first = await post(async_client, words[0], answer_id=key, response_ms=610135)
+    assert first.status_code == 200
+    log = await db_session.scalar(select(ReviewLogEntry))
+    assert log.response_ms is None and not log.fast
+    await db_session.execute(update(UserWordProgress).values(due=datetime.now(timezone.utc)))
+    await db_session.commit()
+    assert (await post(async_client, words[0])).status_code == 200
+    replay = await post(async_client, words[0], answer_id=key, response_ms=610135)
+    assert replay.json() == first.json()
+    conflict = await post(async_client, words[0], answer_id=key, response_ms=610135, skipped=True)
+    assert conflict.status_code == 409
+    assert len(list(await db_session.scalars(select(ReviewLogEntry)))) == 2
+
+
+async def test_paused_lesson_pins_answers_and_refuses_suspended_word(async_client, learner, db_session):
+    _, words = learner
+    uid, answer = words[0]
+
+    async def change(**fields):
+        await db_session.execute(update(Vocabulary).filter_by(id=uid).values(**fields))
+        await db_session.commit()
+
+    await change(source={"ta35": "active"})
+    path = "/api/immersion/learn/common"
+    start = (await async_client.post(path, json={})).json()
+    choice = (await async_client.post(path, json={"token": start["token"]})).json()
+    await change(accepted_answers=["edited"])
+    resume = (await async_client.post(path, json={})).json()
+    assert resume == choice
+    recall = await async_client.post(path, json={"token": choice["token"], "typed": answer})
+    assert recall.json()["phase"] == "recall"
+    await change(source={"ta35": "withheld"})
+    for body in [{}, {"token": choice["token"]}, {"token": recall.json()["token"], "typed": answer}]:
+        assert (await async_client.post(path, json=body)).status_code == 409
+    assert await db_session.scalar(select(ReviewLogEntry)) is None

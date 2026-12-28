@@ -17,3 +17,20 @@ The [Immersion routes](../../Source-code/Backend/app/modules/immersion/routes.py
 The per-learner lock, answer ID check and due check protect scheduling against duplicate writes and premature reviews. They do not establish durable memory. A shared word ID preserves review history across reseeding, so changing its meaning in place can misattribute past performance.
 
 Treat the schedule as a personal practice aid. The [V1 compromises](out-of-scope-for-v1/track-a.md) flag client telemetry and disclosed answers for reconsideration before shared or competitive use.
+
+## Interrupted practice
+
+A hidden window, a restored draft or a first response after ten minutes
+provides no reliable speed evidence. The scheduler still grades correctness.
+Paste and replacement count as editing. An unconfirmed submission is never
+reported as completed. The server commits the schedule, log and review
+receipt together. A receipt holds a fingerprint of the request and the
+original grading response, including the canonical answer and due time.
+The fingerprint supports retry comparison. It is not proof of recall.
+
+Lesson cards keep their issued answer set through an edit. A suspension
+takes priority over that snapshot. Resume must recheck eligibility before
+grading. Unsent input is a tab-local draft, keyed to the lesson token or
+review word. Only the same returning account may recover it. Explicit
+logout clears it. The durable learner record is the server cursor and
+confirmed reviews. A closed tab or disabled storage may lose unsent input.

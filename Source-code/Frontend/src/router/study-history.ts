@@ -4,7 +4,12 @@ import type { Router } from "vue-router";
 // leaving reloads, Forward traversal and platform exit at Home alone.
 export function installStudyHistory(router: Router) {
   router.afterEach((to, from, failure) => {
-    if (failure || to.name !== "study" || from.name === "study") return;
+    if (failure) return;
+    if (to.name === "arena" && !router.options.history.state.back && !from.name) {
+      router.options.history.replace(router.resolve({ name: "home" }).fullPath);
+      router.options.history.push(to.fullPath);
+    }
+    if (to.name !== "study" || from.name === "study") return;
     const history = router.options.history;
     const home = router.resolve({ name: "home" }).fullPath;
     const library = router.resolve({ name: "study", query: { language: to.query.language } }).fullPath;

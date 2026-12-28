@@ -48,3 +48,12 @@ set "ARENA_E2E="
 Confirm a pass, since a skipped test provides no deployment evidence. Check forged submissions and concurrent retries separately.
 
 Per [Axiom 5](../../Documentation/Foundational/project_axioms.md), changes to automation test code always require explicit developer sign-off before being made — this applies from the first test onward. These two smoke tests were added as scaffolding alongside the rest of `Source-code/`; treat any further change to them, or any new test, as needing the same sign-off before it's made.
+
+## Track A reliability
+
+See the [regression matrix](track-a-reliability.md). Run against a separate,
+empty PostgreSQL test database. An existing metadata-only test database
+from before TA-3.5E needs a fresh disposable database or the new schema.
+`create_all` does not alter existing tables. Never point pytest at learner data.
+The isolated migration and concurrency cases need permission to create
+temporary schemas in the test database.

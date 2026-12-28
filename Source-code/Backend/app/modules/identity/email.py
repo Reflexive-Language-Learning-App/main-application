@@ -1,94 +1,177 @@
-"""Real SMTP delivery for the Stage 4 verification email and the Stage 5
-password-reset email — the same provider decision, applied to both, per
-`manager.py`'s own `on_after_forgot_password` docstring ("same logger and
-format as `on_after_request_verify`, so swapping in a real provider is
-one change for both emails").
+"""Reflexive account email. Inline HTML, plain text and SMTP in one module.
 
-Open item #8 (`Documentation/Implementation/Identity & Auth — Initial
-Implementation on fastapi-users.md` §9): "a real provider (SMTP, Resend
-or similar) is still open and must be decided before this ships to
-anyone outside the dev console." Decision made here: generic SMTP over
-STARTTLS (`smtp_host`/`smtp_port`, not a provider-specific `service:
-"gmail"` shortcut) — Gmail's App-Password flow speaks this, and so does
-any other STARTTLS provider, so swapping providers later is a settings
-change, not a code change.
-
-Async, not the stdlib `smtplib` directly: both `UserManager.
-on_after_request_verify` and `on_after_forgot_password` (`manager.py`)
-are awaited in-line, inside the request's own event loop, before the
-triggering route returns a response — a blocking `smtplib` call there
-would stall that worker for every call until the SMTP round trip
-finishes. `aiosmtplib` does the same AUTH LOGIN/STARTTLS handshake
-without blocking the loop.
-
-Falls back to the exact console-log stand-in each stage shipped with
-whenever `smtp_host`/`smtp_user` aren't set, and again if a configured
-send actually fails. This is deliberate, not a leftover: it is what
-keeps local dev and `test_identity_stage4.py` / `test_identity_stage5.py`
-(both caplog-based, no SMTP server available, both assert on these exact
-log formats) passing unchanged — Axiom 5/6, nothing here may touch
-either already-passing suite — and it means an SMTP outage degrades a
-send instead of 500-ing the request that triggered it (the token is
-still recoverable from the log, and both `.../send` and `.../request`
-can be retried).
+Set ENVIRONMENT=production and FRONTEND_URL to the public HTTPS origin
+when deploying. Local development and tests retain the console fallback.
 """
 
 import html
 import logging
+from dataclasses import dataclass
 from email.message import EmailMessage
-from urllib.parse import urlencode
+from email.utils import formatdate, make_msgid
+from urllib.parse import urlencode, urlsplit
 
 import aiosmtplib
+from fastapi_users import BaseUserManager
 
 from app.core.config import get_settings
 
 logger = logging.getLogger("app.identity.email")
-
 settings = get_settings()
 
 
-def _smtp_configured() -> bool:
-    return bool(settings.smtp_host and settings.smtp_user)
+@dataclass(frozen=True)
+class _Mail:
+    subject: str
+    path: str
+    preview: str
+    category: str
+    heading: str
+    intro: str
+    action: str
+    notice: str
+    lifetime: int
+
+
+_VERIFY = _Mail(
+    subject="Verify your email",
+    path="/auth/verify-email",
+    preview="Confirm your email to finish setting up your Reflexive account.",
+    category="Account setup",
+    heading="Welcome to Reflexive.",
+    intro="Verify your email address to finish setting up your account and start your first lesson.",
+    action="Click here to verify your email",
+    notice="If you didn’t create a Reflexive account, you can ignore this email.",
+    lifetime=BaseUserManager.verification_token_lifetime_seconds,
+)
+_RESET = _Mail(
+    subject="Reset your password",
+    path="/auth/reset-password",
+    preview="Use this private link to choose a new password for Reflexive.",
+    category="Account security",
+    heading="Reset your password",
+    intro="We received a request to reset your Reflexive password. Use the button below to choose a new one.",
+    action="Click here to reset your password",
+    notice="If you didn’t request a reset, ignore this email. Your password will stay the same.",
+    lifetime=BaseUserManager.reset_password_token_lifetime_seconds,
+)
 
 
 def _build_auth_url(path: str, token: str) -> str:
-    """Build a frontend auth URL with a URL-encoded `?token=` query param."""
     base = settings.frontend_url.rstrip("/")
     return f"{base}{path}?{urlencode({'token': token})}"
 
 
-def _render_link_email(intro: str, link_text: str, url: str, outro: str) -> tuple[str, str]:
-    """Return `(text_body, html_body)` with a clickable anchor in HTML."""
-    escaped_url = html.escape(url, quote=True)
-    escaped_intro = html.escape(intro)
-    escaped_link_text = html.escape(link_text)
-    escaped_outro = html.escape(outro)
+def _expiry(seconds: int) -> str:
+    for size, unit in ((3600, "hour"), (60, "minute"), (1, "second")):
+        if seconds % size == 0:
+            count = seconds // size
+            return f"{count} {unit}{'s' if count != 1 else ''}"
+    raise ValueError("Expected an integral email token lifetime")
 
-    text_body = f"{intro}\n\n{link_text}: {url}\n\n{outro}"
-    html_body = (
-        "<!doctype html>"
-        "<html><body style=\"font-family: system-ui, -apple-system, sans-serif; line-height: 1.5; color: #11141a;\">"
-        f"<p>{escaped_intro}</p>"
-        f"<p><a href=\"{escaped_url}\" style=\"display: inline-block; padding: 10px 16px; "
-        "background-color: #5b4bff; color: #ffffff; text-decoration: none; "
-        f"border-radius: 6px; font-weight: 600;\">{escaped_link_text}</a></p>"
-        f"<p style=\"color: #656c60; font-size: 13px;\">{escaped_outro}</p>"
-        "</body></html>"
+
+def _render_link_email(mail: _Mail, url: str) -> tuple[str, str]:
+    """Table layout and inline styles keep the message usable without CSS in head."""
+    expiry = f"This link expires in {_expiry(mail.lifetime)}."
+    text = (
+        f"Reflexive | {mail.category}\n\n{mail.heading}\n\n{mail.intro}\n\n"
+        f"{mail.action}\n{url}\n\n{expiry} Please keep this link private.\n\n"
+        f"{mail.notice}\n\nReflexive Language Learning"
     )
-    return text_body, html_body
+    link = html.escape(url, quote=True)
+    # All copy comes from the two constants above. The only dynamic HTML is
+    # the escaped URL and the duration derived from the token issuer.
+    body = f"""<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>{mail.subject} | Reflexive</title>
+  <style>
+    table {{ border-spacing:0; mso-table-lspace:0; mso-table-rspace:0 }}
+    @media screen and (max-width:520px) {{
+      .outer {{ padding:16px 10px !important }}
+      .pad {{ padding:26px 20px !important }}
+      .brand {{ padding:20px !important }}
+      .headline {{ font-size:26px !important; line-height:32px !important }}
+      .button {{ width:100% !important }}
+    }}
+    @media (prefers-color-scheme:dark) {{
+      .canvas {{ background-color:#10152b !important }}
+      .card {{ background-color:#1d2444 !important; border-color:#384266 !important }}
+      .headline,.copy {{ color:#f2f4ff !important }}
+      .label,.url {{ color:#c4bcff !important }}
+      .muted {{ color:#bdc7e6 !important }}
+      .rule {{ border-color:#414b70 !important }}
+    }}
+  </style>
+</head>
+<body class="canvas" style="margin:0;padding:0;background-color:#f2f4fa">
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all">{mail.preview}</div>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="canvas"
+         bgcolor="#f2f4fa" style="table-layout:fixed;font-family:Arial,Helvetica,sans-serif">
+    <tr><td class="outer" align="center" style="padding:40px 16px">
+      <!--[if mso]><table role="presentation" width="560"><tr><td><![endif]-->
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#ffffff"
+             class="card" style="max-width:560px;table-layout:fixed;border:1px solid #dfe3ef;border-radius:18px">
+        <tr><td class="brand" bgcolor="#141a33" style="border-radius:17px 17px 0 0;padding:24px 36px">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+            <tr>
+              <td width="36" height="36" align="center" bgcolor="#594ae5" aria-hidden="true"
+                  style="color:#ffffff;border-radius:10px;font:bold 24px Arial">R</td>
+              <td style="padding-left:10px;color:#ffffff;font:bold 22px Arial;letter-spacing:-0.6px">Reflexive</td>
+              <td align="right" aria-hidden="true">
+                <table role="presentation" cellpadding="0" cellspacing="0"><tr>
+                  <td width="16" height="6" bgcolor="#6558ff" style="border-radius:4px;font-size:1px">&nbsp;</td>
+                  <td width="5"></td>
+                  <td width="16" bgcolor="#a59bff" style="border-radius:4px;font-size:1px">&nbsp;</td>
+                  <td width="5"></td>
+                  <td width="16" bgcolor="#83f0d6" style="border-radius:4px;font-size:1px">&nbsp;</td>
+                </tr></table>
+              </td>
+            </tr>
+          </table>
+        </td></tr>
+        <tr><td class="pad" align="left" style="padding:36px;font-family:Arial,Helvetica,sans-serif">
+          <p class="label" style="margin:0 0 10px;color:#5142c6;font-size:12px;line-height:18px;font-weight:bold;letter-spacing:1.4px;text-transform:uppercase">{mail.category}</p>
+          <h1 class="headline" style="margin:0 0 14px;color:#171d37;font-size:31px;line-height:38px;letter-spacing:-0.9px">{mail.heading}</h1>
+          <p class="copy" style="margin:0 0 24px;color:#414967;font-size:16px;line-height:25px">{mail.intro}</p>
+          <table role="presentation" class="button" cellpadding="0" cellspacing="0">
+            <tr><td align="center" bgcolor="#5142da" style="border-radius:9px;mso-padding-alt:14px 22px">
+              <a href="{link}" style="display:block;padding:14px 22px;color:#ffffff;text-decoration:none;font:bold 15px/21px Arial,Helvetica,sans-serif">{mail.action}</a>
+            </td></tr>
+          </table>
+          <p class="muted" style="margin:14px 0 25px;color:#59627d;font-size:14px;line-height:21px">{expiry} Please keep this link private.</p>
+          <div class="rule" style="border-top:1px solid #e2e6f0;padding-top:22px">
+            <p class="muted" style="margin:0 0 7px;color:#59627d;font-size:14px;line-height:21px">Button not working? Copy this link into your browser.</p>
+            <a class="url" href="{link}" style="display:block;color:#5142c6;font:13px/19px Arial,Helvetica,sans-serif;word-break:break-all;overflow-wrap:anywhere;text-decoration:underline">{link}</a>
+          </div>
+        </td></tr>
+      </table>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px">
+        <tr><td align="center" class="muted" style="padding:20px 14px 8px;color:#59627d;font:13px/20px Arial,Helvetica,sans-serif">
+          {mail.notice}
+          <p style="margin:10px 0 0;font-weight:bold">Reflexive Language Learning</p>
+        </td></tr>
+      </table>
+      <!--[if mso]></td></tr></table><![endif]-->
+    </td></tr>
+  </table>
+</body>
+</html>"""
+    return text, body
 
 
 async def _send(to_email: str, subject: str, text_body: str, html_body: str) -> None:
-    """Raises on failure — each `deliver_*` function below decides its
-    own fallback rather than this shared helper swallowing errors for
-    both callers identically."""
     message = EmailMessage()
     message["From"] = settings.email_from or settings.smtp_user
     message["To"] = to_email
     message["Subject"] = subject
+    message["Date"] = formatdate(localtime=False, usegmt=True)
+    message["Message-ID"] = make_msgid(domain=message["From"].addresses[0].domain)
     message.set_content(text_body)
     message.add_alternative(html_body, subtype="html")
-
     await aiosmtplib.send(
         message,
         hostname=settings.smtp_host,
@@ -96,90 +179,40 @@ async def _send(to_email: str, subject: str, text_body: str, html_body: str) -> 
         username=settings.smtp_user,
         password=settings.smtp_pass,
         start_tls=True,
+        timeout=15,
     )
 
 
-def _log_verification_stand_in(to_email: str, token: str) -> None:
-    """The original Stage 4 delivery point, unchanged in format —
-    `test_identity_stage4.py::_extract_token` parses this exact string
-    out of `caplog`."""
-    logger.info(
-        "verification email (console-log stand-in, open item #8): "
-        "to=%s token=%s",
-        to_email,
-        token,
+async def _deliver(mail: _Mail, to_email: str, token: str) -> None:
+    local = settings.environment.lower() in {"development", "test", "testing"} and (
+        urlsplit(settings.frontend_url).hostname in {"localhost", "127.0.0.1", "::1"}
     )
+    if settings.smtp_host and settings.smtp_user:
+        url = _build_auth_url(mail.path, token)
+        text, body = _render_link_email(mail, url)
+        try:
+            await _send(to_email, mail.subject, text, body)
+        except Exception as exc:
+            # SMTP exceptions can include recipient addresses or message content.
+            logger.error("SMTP delivery failed for %s (%s)", mail.category, type(exc).__name__)
+        else:
+            logger.info("SMTP delivered %s email", mail.category)
+            return
+    else:
+        logger.warning("SMTP unconfigured for %s", mail.category)
 
-
-def _log_reset_stand_in(to_email: str, token: str) -> None:
-    """The original Stage 5 delivery point, unchanged in format —
-    `test_identity_stage5.py`'s `_RESET_TOKEN_RE` parses this exact
-    string out of `caplog`."""
-    logger.info(
-        "password reset email (console-log stand-in, open item #8): "
-        "to=%s token=%s",
-        to_email,
-        token,
-    )
+    if local:
+        # Stage 4 and 5 console fixtures depend on these exact local formats.
+        kind = "verification" if mail is _VERIFY else "password reset"
+        logger.info(
+            "%s email (console-log stand-in, open item #8): to=%s token=%s",
+            kind, to_email, token,
+        )
 
 
 async def deliver_verification_email(to_email: str, token: str) -> None:
-    """Delivery point called from `UserManager.on_after_request_verify`.
-
-    Sends real mail when SMTP is configured; otherwise (or if the send
-    throws) logs the same stand-in line Stage 4 always has, so the token
-    is never silently lost and local/test environments need no SMTP
-    server at all.
-    """
-    if not _smtp_configured():
-        _log_verification_stand_in(to_email, token)
-        return
-
-    verify_url = _build_auth_url("/auth/verify-email", token)
-    text_body, html_body = _render_link_email(
-        "Confirm your email address by clicking the button below:",
-        "Click here to verify your email",
-        verify_url,
-        "If you didn't create this account, you can ignore this email.",
-    )
-
-    try:
-        await _send(to_email, "Verify your email", text_body, html_body)
-        logger.info("verification email sent via SMTP: to=%s", to_email)
-    except Exception:
-        logger.exception(
-            "verification email SMTP send failed, falling back to "
-            "console-log stand-in: to=%s",
-            to_email,
-        )
-        _log_verification_stand_in(to_email, token)
+    await _deliver(_VERIFY, to_email, token)
 
 
 async def deliver_password_reset_email(to_email: str, token: str) -> None:
-    """Delivery point called from `UserManager.on_after_forgot_password`.
-
-    Same configured-vs-fallback shape as `deliver_verification_email`
-    above — see that function and this module's docstring for why.
-    """
-    if not _smtp_configured():
-        _log_reset_stand_in(to_email, token)
-        return
-
-    reset_url = _build_auth_url("/auth/reset-password", token)
-    text_body, html_body = _render_link_email(
-        "Reset your password by clicking the button below:",
-        "Click here to reset your password",
-        reset_url,
-        "If you didn't request this, you can ignore this email — your password will not change.",
-    )
-
-    try:
-        await _send(to_email, "Reset your password", text_body, html_body)
-        logger.info("password reset email sent via SMTP: to=%s", to_email)
-    except Exception:
-        logger.exception(
-            "password reset email SMTP send failed, falling back to "
-            "console-log stand-in: to=%s",
-            to_email,
-        )
-        _log_reset_stand_in(to_email, token)
+    await _deliver(_RESET, to_email, token)

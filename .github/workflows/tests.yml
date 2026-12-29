@@ -97,7 +97,7 @@ jobs:
       run: pytest -c pyproject.toml ../Tests/Backend --junitxml=../../backend-test-results.xml --verbose 2>&1 | tee ../../backend-test-output.log
 
     - name: Publish Backend Test Report
-      uses: dorny/test-reporter@cfe4f467e06cc05e761e95598cef167f4cdde525 # v3.3.1
+      uses: dorny/test-reporter@14de1c42f731ff496d1e7aab59552145f4d84f13 # v3.3.3
       # Always runs so a real test failure still shows up as its own check,
       # not just a red job. Guarded to same-repo runs only: dorny/test-reporter
       # needs checks: write on GITHUB_TOKEN, which GitHub strips on a
@@ -160,7 +160,7 @@ jobs:
       run: npm run build && node ../Tests/check-pwa.mjs
 
     - name: Publish Frontend Test Report
-      uses: dorny/test-reporter@cfe4f467e06cc05e761e95598cef167f4cdde525 # v3.3.1
+      uses: dorny/test-reporter@14de1c42f731ff496d1e7aab59552145f4d84f13 # v3.3.3
       if: always() && github.actor != 'dependabot[bot]' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
       with:
         name: Frontend Test Results

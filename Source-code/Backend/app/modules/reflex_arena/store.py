@@ -7,8 +7,9 @@ import json
 from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
 
-from app.modules.content import ensure_words
-from .batches import Item, Pool
+from app.modules.content import ensure_words, get_words, make_word_id
+from .batches import Item, Pool, build_batch
+from .v2 import draw_grouped, is_release
 from .models import ArenaMember, ArenaPool
 
 FIELDS = ("target_word", "pos", "primary_english_gloss", "context_hint",
@@ -50,7 +51,18 @@ async def seed(session, words, source, version=1):
             raise ValueError("frozen pool membership was modified")
         return existing.id
 
-    await ensure_words(session, words, source)
+    if version == 2 and is_release(manifest):
+        # Only the pinned release may use editorial cues over existing Content IDs.
+        # Never send these cues to the shared vocabulary writer.
+        shared = await get_words(session, [w["id"] for w in words])
+        for w in words:
+            old = shared.get(w["id"])
+            if (not old or old.language_code != "es" or old.target_word != w["target_word"]
+                    or old.pos != w["pos"] or make_word_id(
+                        "es", old.target_word, old.reading, w["sense_tag"]) != old.id):
+                raise ValueError("Unexpected Content identity")
+    else:
+        await ensure_words(session, words, source)
     record = ArenaPool(language_code="es", pool_version=version,
                        bin_edges=list(pool.edges), manifest=manifest)
     session.add(record)
@@ -60,7 +72,18 @@ async def seed(session, words, source, version=1):
     return record.id
 
 
-async def load_pool(session, pool_id):
+async def select_pool(session, language, force_v1):
+    versions = (1,) if force_v1 else (1, 2)
+    candidates = await session.scalars(select(ArenaPool).where(
+        ArenaPool.language_code == language, ArenaPool.pool_version.in_(versions)
+    ).order_by(ArenaPool.pool_version.desc()))
+    for pool in candidates:
+        if pool.pool_version == 1 or is_release(pool.manifest):
+            return pool
+    return None
+
+
+async def _load(session, pool_id):
     rows = (await session.scalars(select(ArenaMember).where(
         ArenaMember.pool_id == pool_id).order_by(ArenaMember.word_id))).all()
     record = await session.get(ArenaPool, pool_id)
@@ -69,5 +92,19 @@ async def load_pool(session, pool_id):
     groups = [[] for _ in range(len(record.bin_edges) + 1)]
     for row in rows:
         groups[row.effort_bin].append(Item(row.word_id, row.effort_units, normalize("NFC", row.target_word).casefold()))
-    return Pool(tuple(tuple(sorted(g, key=lambda x: (x.effort_units, x.word_id)))
+    pool = Pool(tuple(tuple(sorted(g, key=lambda x: (x.effort_units, x.word_id)))
                       for g in groups), tuple(record.bin_edges))
+    return pool, rows, record
+
+
+async def load_pool(session, pool_id):
+    return (await _load(session, pool_id))[0]
+
+
+async def session_batch(session, pool_id, rng, issued):
+    pool, rows, record = await _load(session, pool_id)
+    if record.pool_version == 2:
+        if not is_release(record.manifest):
+            raise ValueError("Unrecognized pool version")
+        return draw_grouped(pool, rng, issued, rows)
+    return build_batch(pool, rng, issued)

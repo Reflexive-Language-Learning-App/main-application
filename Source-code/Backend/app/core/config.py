@@ -13,6 +13,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
+    arena_force_v1: bool = False
     app_name: str = "Reflexive Language Learning App"
     environment: str = "development"
 

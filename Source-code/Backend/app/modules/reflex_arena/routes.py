@@ -9,13 +9,13 @@ from pydantic import BaseModel, ConfigDict, Field, StrictInt, ValidationError
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config import get_settings
 from app.core.db import get_async_session
 from app.modules.identity import ActiveAccount, active_account
-from .batches import build_batch
 from .limits import BEGIN_LIMIT, MAX_BATCHES, EARLY_S, LATE_S, SLACK_MS
-from .models import ArenaMember, ArenaPool, SprintRun, SprintSession
+from .models import ArenaMember, SprintRun, SprintSession
 from .scoring import Submission, grade
-from .store import load_pool
+from .store import select_pool, session_batch
 
 router = APIRouter(prefix="/sprints")
 Active = Annotated[ActiveAccount, Depends(active_account)]
@@ -68,8 +68,7 @@ async def frozen(db, row, ids):
 async def issue(db, row, index):
     if index == len(row.batches):
         try:
-            pool = await load_pool(db, row.pool_id)
-            batch = build_batch(pool, SystemRandom(), set(issued(row)))
+            batch = await session_batch(db, row.pool_id, SystemRandom(), set(issued(row)))
         except ValueError as exc:
             raise HTTPException(409, "POOL_EXHAUSTED") from exc
         row.batches = [*row.batches, [str(item.word_id) for item in batch]]
@@ -102,9 +101,7 @@ async def start(body: Start, user: Active, db: DB):
         if body.duration_s != 60:
             raise HTTPException(422, "INVALID_DURATION")
     await lock_start(db, user.id)
-    pool = await db.scalar(select(ArenaPool).where(
-        ArenaPool.language_code == body.language_code,
-        ArenaPool.pool_version == 1))
+    pool = await select_pool(db, body.language_code, get_settings().arena_force_v1)
     if pool is None:
         raise HTTPException(503, "POOL_UNAVAILABLE")
     previous = await db.scalar(select(SprintSession).where(

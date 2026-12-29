@@ -29,7 +29,7 @@ export function summarizeRun(
   const forScoring: ScoredWord[] = config.applySkipPenalty
     ? run.words
     : run.words.map((w) => (w.outcome === "skipped" ? { ...w, outcome: "unfinished" as const } : w));
-  const score = scoreRun(forScoring);
+  const score = scoreRun(forScoring, byId);
 
   const skipped = run.words.filter((w) => w.outcome === "skipped");
   const durationS = run.durationMs / 1000;

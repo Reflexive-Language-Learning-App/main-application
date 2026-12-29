@@ -43,7 +43,7 @@ JavaScript's `.length` (UTF-16 code units) and Python's `len()` (code points) be
 | Metric | Computation (Seed Time) | Used For |
 | :--- | :--- | :--- |
 | **`grapheme_count`** | Visual grapheme clusters (`regex \X` in Python; `Intl.Segmenter` in browser) | UI hints, blank-space rendering, and user-facing character-length filters (`2–4 chars`). |
-| **`effort_units`** | Canonical typing effort per script family (excluding `Shift` modifiers) | Ranked scoring weights, skip penalties, batch balancing, and `ms_per_unit` speed normalization. |
+| **`effort_units`** | Canonical typing effort per script family (excluding `Shift` modifiers) | Batch balancing, and `ms_per_unit` speed normalization. |
 
 ### `effort_units` Rules by Script Family
 
@@ -58,7 +58,7 @@ JavaScript's `.length` (UTF-16 code units) and Python's `len()` (code points) be
 Because leaderboards are strictly per-language, `effort_units` only needs to be fair *within* each language — Tamil points need not equal Spanish points. Scoring Japanese by Kana count ensures Romaji IME and Direct JIS Kana players earn identical points for the same word.
 
 ### 2.1 Units follow what was typed **[V1]**
-A prompt can accept several answers (`car` → `coche`, `carro`, `auto`). Points follow **the accepted variant the player actually typed**: `effortUnits(typed_answer, language)` is computed live on the client and recomputed on the server with the same rules. The stored `vocabulary.effort_units` (the canonical answer) is used only where nothing was typed: **batch balancing, skip penalties, and the Later length filter**. Scoring by the canonical word would hand free points to shorter variants; scoring by the shortest variant would punish players who know the other regional word.
+A prompt can accept several answers (`car` → `coche`, `carro`, `auto`). Points follow **the accepted variant the player actually typed**: `effortUnits(typed_answer, language)` is computed live on the client and recomputed on the server with the same rules. The stored `vocabulary.effort_units` (the canonical answer) is used for batch balancing and the later length filter. Ranked skips use the minimum effort across accepted answers. Scoring by the canonical word would hand free points to shorter variants; scoring by the shortest variant would punish players who know the other regional word.
 
 ### 2.2 Client/server parity **[V1]**
 The TypeScript and Python implementations of `effortUnits` must agree exactly. One shared JSON file of `typed string → units` vectors is the single test source for both suites.
@@ -137,13 +137,13 @@ Under auto-advance there is no "wrong submit," and IME intermediates (`k` before
 - **Skips are tracked separately** from `Typing Accuracy` so players can tell spelling slips from unknown vocabulary.
 
 ### 5.2 Proportional `Tab`-Skip Penalty **[V1]**
-Pressing `Tab` skips the current word and applies a backend-enforced deduction:
+In Ranked, pressing Tab skips the current word and applies a backend-enforced deduction. Unranked skips cost zero.
 
 ```math
-\text{skip\_penalty} = \max\big(2,\; \lceil 0.5 \times \text{word.effort\_units} \rceil\big)
+\text{skip\_penalty} = \max\big(2,\; \lceil 0.5 \times \text{minimum accepted effort} \rceil\big)
 ```
 
-(`word.effort_units` is the canonical answer's value — nothing was typed.) A flat penalty was rejected because it would hit scripts unevenly, and charging the *full* word would be too brutal for a genuinely unknown word.
+Compute the minimum over the frozen accepted answers with the same accent-aware effort function as for solved words. A prompt accepting both `hallar` and `encontrar` always costs 3 on a Ranked skip. A correct answer still earns 6 or 9 units respectively. Ignore partial input and deletions on skips.
 
 - **No answer-reveal lockout.** The penalty already makes skipping a net loss (skipping a long word saves less time than the points it costs), and a one-second flash of foreign script is rarely readable. Skipped words are instead shown together on the **end-of-sprint review screen** with their full disambiguated form (§3.3), so learning happens when there is time to read.
 - **Accidental double-skip guard:** held-key repeats (`event.repeat`) are ignored and a **250 ms** cooldown follows each skip (tunable constant).

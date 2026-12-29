@@ -59,7 +59,8 @@ async def list_words(
     rows = await session.execute(
         select(Vocabulary.id, Vocabulary.frequency_rank)
         .where(Vocabulary.language_code == language_code,
-               Vocabulary.frequency_rank >= min_rank)
+               Vocabulary.frequency_rank >= min_rank,
+               Vocabulary.source["ta35"].astext.is_distinct_from("arena_only"))
         .order_by(Vocabulary.frequency_rank, Vocabulary.id)
         .limit(limit).offset(offset))
     return [WordRef(id=row.id, frequency_rank=row.frequency_rank) for row in rows]

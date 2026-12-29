@@ -76,7 +76,7 @@ export interface ScoredWord {
   typedAnswer: string;
   /** Deleted units made while typing this word (logged for every outcome). */
   deletedUnits: number;
-  /** Units of the canonical answer; used only for skip penalties. */
+  /** Fallback for legacy score inputs without an issued answer set. */
   canonicalEffortUnits: number;
 }
 
@@ -85,7 +85,7 @@ export interface RunScore {
   deletedUnits: number; // Σ deletedUnits over SOLVED words only
   accuracy: number; // solved / (solved + deleted); 1 when both are 0
   skips: number;
-  skipPenalty: number; // Σ max(2, ceil(0.5 × canonicalEffortUnits)) over skipped
+  skipPenalty: number; // Sum of Ranked penalties based on minimum accepted effort.
   wordsSolved: number;
   netScore: number; // max(0, round-half-up(solved × accuracy − skipPenalty))
 }

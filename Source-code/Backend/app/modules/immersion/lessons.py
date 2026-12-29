@@ -45,7 +45,7 @@ async def inventory(db, user, lang):
     )
     topics = {
         k: (title, path, common if k == "common" else [i for i in ids if i in eligible])
-        for k, (title, path, ids) in content.topics(lang).items()
+        for k, (title, path, ids) in content.topics(lang, include_refills=True).items()
     }
     return topics, seen, available
 
@@ -274,7 +274,7 @@ async def lesson(
             card = state["cards"][uid]
             pool = [UUID(i) for i in state["cards"]]
             if len(pool) < 4:
-                pool += content.topics(language)[key][2][:12]
+                pool += content.topics(language, include_refills=True)[key][2][:12]
                 pool = list(await content.active_ids(db, pool))
                 if len(pool) < 4:
                     pool += (await content.available(db, language))[:12]

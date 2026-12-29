@@ -60,7 +60,9 @@ Examples: `KeyC KeyA KeyF Quote KeyE` → `café`, 5 units, 0 deleted. `Quote Ke
 - `fixtures/effort-vectors.json` (`typed string → units`) is the **shared parity source**: Stages 3–4 reuse it in Python so client and server cannot drift.
 
 ### 3.4 `scoreRun`
-Per-word input `{word_id, typed_answer, reaction_ms, deleted_units, is_skipped, effort_units}`; rules are proposal §5 (deletions on skipped or unfinished words excluded, unfinished last word ignored, `skip_penalty = max(2, ceil(0.5 × canonical effort_units))`, tie-breakers per §5.3). Rounding is half up. Worked example: 40 words touched at 6 units, 38 solved, 2 skipped, 12 deleted units → solved 228, accuracy 228 ÷ 240 = 0.95, penalties 2 × 3 = 6, Net Score `round(228 × 0.95 − 6)` = **211**.
+The server derives the Ranked skip cost from the frozen accepted answers. The client uses the same issued list. Unranked skips have no penalty. Previously saved runs retain their recorded scores. Deploy both sides together between sessions.
+
+Per-word input `{word_id, typed_answer, reaction_ms, deleted_units, is_skipped, effort_units}`; rules are proposal §5 (deletions on skipped or unfinished words excluded, unfinished last word ignored, `skip_penalty = max(2, ceil(0.5 × minimum accepted effort_units))`, tie-breakers per §5.3). Rounding is half up. Worked example: 40 words touched at 6 units, 38 solved, 2 skipped, 12 deleted units → solved 228, accuracy 228 ÷ 240 = 0.95, penalties 2 × 3 = 6, Net Score `round(228 × 0.95 − 6)` = **211**.
 
 ### 3.5 Fixtures and tests
 About 50 Spanish words `{id, prompt, pos?, context_hint?, answer, accepted_answers[], effort_units}` covering plain words, each accent, `ñ`, `ü`, short and long words, a synonym set with different lengths, and a prefix pair. The word list and expected values live in the code and test files, not here.

@@ -140,8 +140,58 @@ science Science: ciencia investigación teoría método prueba resultado energí
 STARTERS = ("family", "body", "days", "colors", "food")
 
 
+# Only the optional C.3 learning extension supplies these Spanish senses.
+# A membership is per sense. The original C catalogue must stand on its own.
+REFILLS = """
+friends: amistad beso solidaridad
+body: hombro lágrima
+personality: agradable.a sensible.a curiosidad conducta
+house: escalera
+objects: vaso
+health: bienestar
+feelings: curiosidad lágrima
+frequency: mensual.a
+nature: paisaje cerro semilla
+sky: nube
+weather: nube
+city: monumento galería arquitectura
+places: galería monumento
+travel: paisaje aldea
+school: evaluación ensayo
+study: aprendizaje concentrar.v preparación ensayo
+work: productivo.a colega asistente.n2 fabricar.v mantenimiento profesión exitoso.a
+jobs: embajador teniente actriz vendedor asistente.n2 profesión
+plan: preparación evaluación duración aprobación recomendación
+problems: defecto
+money: préstamo ganancia financiar.v fraude
+shop: vendedor
+messages: urgente.a breve.a
+relationships: ceremonia
+senses: oler.v suave.a
+change: modificación reducción
+film: documental actriz
+books: ensayo introducción misterio
+news: periodismo documental
+digital: actualización
+publish: actualizar.v
+sports: arco
+instructions: apagar.v
+government: embajador decreto
+law: fraude decreto
+history: emperador liberación
+conflict: teniente
+science: célula observación clasificación promedio profundidad
+"""
+
+
+def _sense(language, token):
+    word, _, tag = token.partition(".")
+    pos = {"": "noun", "n2": "noun", "v": "verb", "a": "adj", "d": "adv"}[tag]
+    return make_word_id(language, word, None, pos + (".2" if tag == "n2" else ".1"))
+
+
 @lru_cache(maxsize=8)
-def topics(language):
+def topics(language, *, include_refills=False):
     if language != "es":
         return {}
     result = {"common": ("Most common words", [], [])}
@@ -151,16 +201,17 @@ def topics(language):
             continue
         label, words = line.split(":")
         key, title = label.split(" ", 1)
-        ids = []
-        for token in words.split():
-            word, _, tag = token.partition(".")
-            pos = {"": "noun", "n2": "noun", "v": "verb", "a": "adj", "d": "adv"}[tag]
-            ids.append(
-                make_word_id(
-                    language, word, None, pos + (".2" if tag == "n2" else ".1")
-                )
-            )
+        ids = [_sense(language, token) for token in words.split()]
         result[key] = (title, path, ids)
+    if include_refills:
+        for line in REFILLS.strip().splitlines():
+            key, tokens = line.split(":")
+            ids = result[key][2]
+            for token in tokens.split():
+                uid = _sense(language, token)
+                if uid in ids:
+                    raise ValueError(f"Duplicate topic reference {key}: {token}")
+                ids.append(uid)
     return result
 
 

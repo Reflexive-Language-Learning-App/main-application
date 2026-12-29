@@ -51,8 +51,15 @@ body,
   height: 100%;
 }
 
+/* Paint the canvas behind the Vue shell, including elastic scroll margins.
+ * Preserve horizontal browser navigation, zoom and ordinary vertical scrolling. */
+html,
 body {
-  background-color: var(--color-paper);
+  background-color: var(--color-night-surface);
+  overscroll-behavior-y: none;
+}
+
+body {
   color: var(--color-ink);
   font-family: var(--font-body);
 }
@@ -91,9 +98,7 @@ h3 {
  * <RouterView /> in AuthLayout.vue, so these overrides are written once
  * here rather than re-picked per view. Scoped to the exact token
  * utilities those views actually use (`text-ink`, `text-muted`,
- * `text-danger`, `text-success`, `border-line`) — `text-accent` and the
- * `bg-accent` buttons are untouched because the existing indigo already
- * reads clearly on this surface.
+ * `text-danger`, `text-success`, `border-line`). Links use a lighter indigo.
  */
 .auth-card {
   background-color: var(--color-night-surface);
@@ -214,3 +219,54 @@ h3 {
     font-size: 1rem;
   }
 }
+
+.public-page {
+  display: grid;
+  place-items: center;
+  min-height: 100%;
+  padding: 3rem 1.25rem;
+  background: radial-gradient(ellipse at top, #29315e, transparent 72%);
+  color: var(--color-paper);
+  text-align: center;
+}
+
+.public-action {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: .75rem 1.25rem;
+  border-radius: .65rem;
+  background: #5142da;
+  color: white;
+  font-size: .9rem;
+  font-weight: 600;
+}
+
+.public-action.secondary {
+  background: var(--color-night-surface-raised);
+  border: 1px solid #515b89;
+}
+
+.public-action:hover { filter: brightness(1.12); }
+.auth-card { color-scheme: dark; overflow-wrap: anywhere; }
+.auth-card a { color: #c3bcff; }
+.auth-card a:hover { color: white; text-decoration: underline; }
+.auth-card :is(input, button) { min-height: 44px; font-size: 1rem; }
+.public-page a:focus-visible,
+.auth-backdrop :is(input, button, a):focus-visible {
+  outline: 2px solid #83f0d6;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .workspace *, .public-page *, .auth-backdrop * {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}
+@media (forced-colors: active) {
+  .workspace :is(button, input, select) { border: 1px solid ButtonText; }
+  .workspace [aria-pressed="true"] { outline: 2px solid Highlight; }
+}
+.workspace input { scroll-margin-block: 5rem; }

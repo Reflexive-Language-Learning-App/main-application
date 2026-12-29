@@ -42,3 +42,27 @@ Before adding a view or composable: confirm `Tests/Frontend` passes (`npm run te
 ## Arena module boundaries
 
 Import Arena helpers through `@/lib/arena`. Session orchestration and keyboard listeners live in `src/composables/arena`. Components own presentation and the engine owns gameplay rules.
+
+## Installed app
+
+Run `npm run build` and then `npm run preview` in this directory. Open
+`http://localhost:4173` and install from the browser menu. Allow that origin
+in the backend for authenticated preview. Development mode skips worker registration.
+
+Deploy `dist/` at the HTTPS origin root. Serve static files directly, revalidate
+`sw.js` and `index.html`, and rewrite application routes to `index.html`.
+Keep API paths separate. New workers wait for open tabs and app windows to close.
+
+Only public assets and a reconnect page are precached. After the first online
+visit, close the app, disconnect, and reopen it. Reconnect and choose Try again
+to return to the requested URL. Lessons and account actions require a connection.
+
+Vertical overscroll is suppressed on supported browsers. Installed windows
+also cancel ordinary reload shortcuts where supported outside Arena. Use
+Settings → About → Reload app for manual recovery.
+
+After a production build run `node ../Tests/check-pwa.mjs`. Supporting
+launchers can show Resume lesson, Review, Topic library and Reflex Arena.
+Resume opens the newest unfinished Spanish topic, or the library if none
+is eligible. Arena opens the lobby. The ordinary icon opens Home.
+The operating system controls shortcut visibility and manifest refresh.

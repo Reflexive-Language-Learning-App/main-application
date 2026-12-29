@@ -11,8 +11,9 @@ Decisions for the finished stages: [design notes](../Foundational/design-notes.m
 | TA-1 | Scheduling core | done |
 | TA-2 | Per-learner state | done |
 | TA-3 | Core loop: learn batches and review sessions, API and UI | done |
-| TA-4 | Sentence exercises: Jumbler and Cloze (A4, A5) | **current** · planning, pending G2 |
-| TA-5 | Placement and Pronunciation (A1, A6) | **next** |
+| TA-3.5 | Topic lessons, resumable practice, due-only Review and [Spanish pilot rollout](../../Source-code/Backend/extra_content/TA35.md) | **current** · local verification, pending learner trial |
+| TA-4 | Sentence exercises: Jumbler and Cloze (A4, A5) | planning, pending TA-3.5 and G2 |
+| TA-5 | Placement and Pronunciation (A1, A6) | queued |
 | TA-6 | GenAI jobs, Lyric/Text Lab, Daily Culture Drill, grammar card (A7, A8) | queued |
 | TA-7 | First cross-track flow: `add_to_study_deck` | queued |
 | TA-8 | Closed pool and telemetry | queued — not staged |

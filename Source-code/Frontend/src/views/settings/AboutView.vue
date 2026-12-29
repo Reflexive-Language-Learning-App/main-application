@@ -9,6 +9,8 @@
  * file's header for why email, not display name, is the de-dup key.
  */
 import { onMounted, ref } from "vue";
+import { installed } from "@/standalone";
+const reload = () => window.location.reload();
 
 interface Contributor {
   name: string;
@@ -46,6 +48,7 @@ onMounted(async () => {
       in-browser key-mapper so no OS keyboard switching is required.
     </p>
     <p class="mt-1 font-mono text-xs text-muted">v{{ appVersion }}</p>
+    <button v-if="installed()" type="button" class="mt-3 rounded-md border border-line px-3 py-2 text-ink" @click="reload">Reload app</button>
 
     <h3 class="mt-4 font-medium text-ink">Built by</h3>
     <ul v-if="contributors" class="mt-2 space-y-1">

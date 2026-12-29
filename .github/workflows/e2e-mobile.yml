@@ -1,4 +1,4 @@
-name: E2E Settings Mobile Layout
+name: E2E Mobile Layout and Track A
 
 # Falsifiable question (AGENTS.md): is every Settings page still usable on
 # a phone — no sideways scroll, 44px tap targets, no iOS focus-zoom, the
@@ -7,20 +7,12 @@ name: E2E Settings Mobile Layout
 #
 # Much lighter than e2e-cross-site.yml: no backend, no Postgres, no TLS.
 # Playwright starts the Vite dev server itself and the spec stubs the API,
-# so it runs on any change to the signed-in UI.
+# and checks Track A navigation on every pull request.
 on:
   pull_request:
-    paths: &mobile-paths
-      - "Source-code/Frontend/src/**"
-      - "Source-code/Frontend/package-lock.json"
-      - "Source-code/Frontend/vite.config.ts"
-      - "Source-code/Tests/E2E/mobile/**"
-      - "Source-code/Tests/E2E/playwright.mobile.config.ts"
-      - "Source-code/Tests/E2E/package-lock.json"
-      - ".github/workflows/e2e-mobile.yml"
   push:
     branches: [main]
-    paths: *mobile-paths
+
   workflow_dispatch:
 
 jobs:
@@ -63,7 +55,7 @@ jobs:
         uses: dorny/test-reporter@cfe4f467e06cc05e761e95598cef167f4cdde525 # v3.3.1
         if: always() && github.actor != 'dependabot[bot]' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
         with:
-          name: E2E Settings Mobile Test Results
+          name: E2E Mobile and Track A Test Results
           path: Source-code/Tests/E2E/e2e-mobile-report.xml
           reporter: java-junit
           fail-on-error: true

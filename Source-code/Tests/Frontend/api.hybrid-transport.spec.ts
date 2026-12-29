@@ -402,3 +402,15 @@ describe("logout", () => {
     expect(sessionStorage.length).toBe(0);
   });
 });
+
+it("rotates the session once when overlapping requests expire together", async () => {
+  const client = await import("@/lib/api/client");
+  serve({
+    "GET /api/one": [() => json({},401), () => json({})],
+    "GET /api/two": [() => json({},401), () => json({})],
+    "POST /api/identity/cookie/refresh": () => noContent(),
+  });
+  await Promise.all([client.apiRequest("/api/one"), client.apiRequest("/api/two")]);
+  expect(calls.filter(c => c.key.endsWith("/refresh"))).toHaveLength(1);
+  expect(calls[0].init.signal).toBeTruthy();
+});

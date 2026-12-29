@@ -31,7 +31,7 @@ function onAttempt(event: Event) {
         <span v-if="props.help" class="mt-1 block text-muted">{{ props.help }}</span>
       </span>
     </label>
-    <p v-if="attempted" role="status" class="mt-2 rounded-md bg-amber-50 px-3 py-2 text-amber-800">
+    <p v-if="attempted" role="status" class="mt-2 rounded-md bg-amber-300/10 px-3 py-2 text-amber-200">
       Not built yet — this setting doesn't do anything yet, so turning it on wouldn't actually
       change anything. Tracked for a future stage.
     </p>

@@ -11,8 +11,8 @@ import type { Router } from "vue-router";
  */
 export async function navigateAfterLogin(router: Router, redirect: unknown): Promise<void> {
   if (typeof redirect === "string" && redirect.startsWith("/") && !redirect.startsWith("//")) {
-    await router.push(redirect);
+    await router.replace(redirect);
     return;
   }
-  await router.push({ name: "home" });
+  await router.replace({ name: "home" });
 }

@@ -18,8 +18,21 @@ const auth = useAuthStore();
 const router = useRouter();
 
 async function handleLogout() {
-  await auth.logout();
-  await router.push({ name: "login" });
+  try { await auth.logout(); }
+  finally { await router.replace({ name: "login" }); }
+}
+
+function goHome(e: MouseEvent) {
+  if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0) return;
+  const route = router.currentRoute.value;
+  if (route.name !== "study") return;
+  const back = router.options.history.state.back;
+  if (typeof back !== "string") return;
+  const parent = router.resolve(back);
+  if (parent.name === "home" || parent.name === "study") {
+    e.preventDefault();
+    router.go(parent.name === "home" ? -1 : -2);
+  }
 }
 </script>
 
@@ -27,7 +40,7 @@ async function handleLogout() {
   <div class="app-shell flex min-h-full flex-col bg-night-surface">
     <header class="border-b border-night-line bg-night-surface-raised">
       <div class="mx-auto flex max-w-5xl items-center justify-between px-4 py-3 pointer-coarse:py-0">
-        <RouterLink :to="{ name: 'home' }" class="flex items-center font-display text-base font-semibold text-paper pointer-coarse:min-h-11">
+        <RouterLink @click.capture="goHome" :to="{ name: 'home' }" class="flex items-center font-display text-base font-semibold text-paper pointer-coarse:min-h-11">
           Reflexive
         </RouterLink>
         <nav class="flex items-center gap-2 text-sm md:gap-4">

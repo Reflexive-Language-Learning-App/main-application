@@ -73,3 +73,24 @@ async def words_in_language(
         select(Vocabulary.id).where(Vocabulary.id.in_(list(ids)),
                                     Vocabulary.language_code == language_code))
     return set(rows)
+
+
+async def reviewable(session, ids):
+    return set(await session.scalars(select(Vocabulary.id).where(
+        Vocabulary.id.in_(ids),
+        ~Vocabulary.source.has_key("ta35") | Vocabulary.source["ta35"].astext.in_(["active","rank"]))))
+
+
+async def learning_words(session: AsyncSession, ids: Iterable[UUID]) -> dict[UUID, Word]:
+    """Track A can revise a prompt without altering a frozen Arena member or V1 gloss."""
+    rows = await session.scalars(select(Vocabulary).where(Vocabulary.id.in_(list(ids))))
+    result = {}
+    for row in rows:
+        card = row.source.get("lesson_card", {})
+        result[row.id] = Word(
+            row.id, row.language_code, row.target_word, row.reading, row.pos,
+            card.get("cue", row.primary_english_gloss),
+            card.get("hint", row.context_hint),
+            tuple(card.get("answers", row.accepted_answers)),
+        )
+    return result

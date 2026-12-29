@@ -1,11 +1,11 @@
-<script setup lang="ts"></script>
-
 <template>
-  <div class="flex min-h-full flex-col items-center justify-center bg-paper px-4 text-center">
-    <p class="font-mono text-sm text-muted">404</p>
-    <h1 class="mt-2 font-display text-2xl font-semibold text-ink">Page not found</h1>
-    <RouterLink :to="{ name: 'intro' }" class="mt-6 text-sm font-medium text-accent hover:text-accent-strong">
-      Back to the homepage
-    </RouterLink>
-  </div>
+  <main class="public-page">
+    <div class="max-w-lg">
+      <img class="mx-auto mb-6" src="/icons/reflexive.svg" width="64" height="64" alt="Reflexive" />
+      <p class="font-mono text-sm tracking-widest text-[#83f0d6]">404</p>
+      <h1 class="mt-3 text-4xl font-semibold tracking-tight">Page not found</h1>
+      <p class="mt-4 text-[#bec8e5]">This link may be out of date. Check the address or start again from home.</p>
+      <RouterLink :to="{ name: 'intro' }" class="public-action mt-8">Back to the homepage</RouterLink>
+    </div>
+  </main>
 </template>

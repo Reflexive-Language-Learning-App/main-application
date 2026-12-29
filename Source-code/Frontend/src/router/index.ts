@@ -1,3 +1,4 @@
+import { installStudyHistory } from "./study-history";
 import { createRouter, createWebHistory, type RouteRecordRaw } from "vue-router";
 
 import AppLayout from "@/layouts/AppLayout.vue";
@@ -17,6 +18,7 @@ const routes: RouteRecordRaw[] = [
   },
   {
     path: "/auth",
+    redirect: { name: "login" },
     component: AuthLayout,
     meta: { public: true },
     children: [
@@ -63,7 +65,7 @@ const routes: RouteRecordRaw[] = [
     component: AppLayout,
     children: [
       { path: "", name: "home", component: () => import("@/views/home/HomeView.vue") },
-      { path: "study", name: "study", component: () => import("@/views/immersion/StudyView.vue") },
+      { path: "study", name: "study", component: () => import("@/views/immersion/ImmersionView.vue") },
       { path: "arena", name: "arena", props: { connected: true }, component: () => import("@/views/arena/ArenaView.vue") },
       {
         // `SettingsLayout` renders the sidebar + <RouterView/> for one
@@ -141,5 +143,6 @@ const router = createRouter({
 });
 
 router.beforeEach(authGuard);
+installStudyHistory(router);
 
 export default router;

@@ -188,6 +188,7 @@ async function doFetch(path: string, init: ApiRequestOptions): Promise<Response>
   const isFormBody = init.body instanceof URLSearchParams;
   return fetch(`${API_BASE_URL}${path}`, {
     ...init,
+    signal: init.signal ?? AbortSignal.timeout(20000),
     // Back (§13): cookie and "both" sessions ride on it. Harmless for a
     // bearer session — there is simply no cookie to send.
     credentials: "include",
@@ -217,14 +218,7 @@ async function tryRefresh(): Promise<boolean> {
   return tryCookieRefresh();
 }
 
-/** Returns `true` and updates both stored tokens on success; on any
- * failure (no refresh token held, network error, or the 401
- * `REFRESH_TOKEN_INVALID` `routes.py` raises for "unknown, reused,
- * expired, or revoked" — `tokens.py`'s
- * `RefreshTokenInvalid`/`RefreshTokenReused`) it clears both tokens and
- * returns `false`, since none of those leave anything left to retry
- * with.
- */
+/** Refresh once. Keep credentials during network and service outages. */
 async function tryBearerRefresh(): Promise<boolean> {
   try {
     const response = await doFetch("/api/identity/refresh", {
@@ -233,6 +227,7 @@ async function tryBearerRefresh(): Promise<boolean> {
       skipAuthRetry: true,
     });
     if (!response.ok) {
+      if (response.status >= 500 || response.status === 429) throw new ApiError(response.status, null);
       clearTokens();
       return false;
     }
@@ -240,12 +235,8 @@ async function tryBearerRefresh(): Promise<boolean> {
     setAuthToken(pair.access_token);
     setRefreshToken(pair.refresh_token);
     return true;
-  } catch {
-    // Network failure mid-refresh — nothing rotated server-side for a
-    // request that never completed, so the existing pair would still
-    // be valid; the caller's original request (also just failed, or
-    // about to) is the more useful error to surface than this one.
-    return false;
+  } catch (error) {
+    throw error instanceof ApiError ? error : new ApiError(0, "refresh_offline");
   }
 }
 
@@ -265,6 +256,7 @@ async function tryCookieRefresh(): Promise<boolean> {
       skipAuthRetry: true,
     });
     if (!response.ok) {
+      if (response.status >= 500 || response.status === 429) throw new ApiError(response.status, null);
       clearTokens();
       return false;
     }
@@ -278,22 +270,31 @@ async function tryCookieRefresh(): Promise<boolean> {
     }
     setTransport("cookie");
     return true;
-  } catch {
-    return false; // same reasoning as the bearer refresh above
+  } catch (error) {
+    throw error instanceof ApiError ? error : new ApiError(0, "refresh_offline");
   }
 }
 
+let refreshing: Promise<boolean> | undefined;
+let refreshVersion = 0;
+
 export async function apiRequest(path: string, init: ApiRequestOptions = {}): Promise<Response> {
+  const version = refreshVersion;
   const response = await doFetch(path, init);
 
   if (response.status === 401 && !init.skipAuthRetry) {
-    const refreshed = await tryRefresh();
+    const refreshed = version !== refreshVersion || await (refreshing ??= tryRefresh()
+      .then(ok => { if (ok) refreshVersion++; return ok; })
+      .finally(() => { refreshing = undefined; }));
     if (refreshed) {
       return apiRequest(path, { ...init, skipAuthRetry: true });
     }
   }
 
   if (!response.ok) {
+    if (response.status === 401 && !path.startsWith("/api/identity/")) {
+      window.dispatchEvent(new Event("session-expired"));
+    }
     throw new ApiError(response.status, await readErrorCode(response));
   }
 

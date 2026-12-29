@@ -14,6 +14,8 @@
 // `.app-shell` now carries the night palette all the way down to this
 // page's own background, so the panel sits on a surface of the same
 // family instead of a flat `bg-paper` field.
+import "../learning.css";
+import Icon from "@/components/StudyIcon.vue";
 import { nextTick, onMounted, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 
@@ -76,23 +78,10 @@ watch(() => route.name, scrollActiveTabIntoView);
 </script>
 
 <template>
-  <div class="flex min-w-0 flex-1 flex-col">
-    <h1 class="font-display text-2xl font-semibold text-ink">Settings</h1>
-    <!--
-      `flex-1`: without it this panel only ever sized to its own content
-      (see AppLayout.vue's `main` comment) and just floated near the top
-      of the page on any view taller than that, with bare background
-      underneath — the dead space the screenshot showed. With it, the
-      panel grows to fill whatever height `main` has going — on desktop
-      that stretches the nav column and the divider down with it (flex's
-      default `align-items: stretch`, not anything explicit here); on
-      mobile (`flex-col`) it just gives the stacked content a floor to
-      grow to instead of stopping dead. A page with more content than
-      that floor still simply grows taller and the page scrolls, exactly
-      as before — this only fills in the *extra* space, never clips.
-    -->
+  <div class="workspace settings flex min-w-0 flex-col">
+    <header class="heading"><div style="margin-left:0"><p class="eyebrow">Preferences</p><h1>Settings</h1></div></header>
     <div
-      class="mt-4 flex flex-1 flex-col overflow-hidden md:mt-6 rounded-xl border border-night-line bg-night-surface md:flex-row"
+      class="flex flex-col overflow-hidden rounded-xl border border-night-line bg-night-surface md:flex-row"
     >
       <nav
         ref="nav"
@@ -100,13 +89,13 @@ watch(() => route.name, scrollActiveTabIntoView);
         aria-label="Settings sections"
       >
         <RouterLink
-          v-for="section in sections"
+          v-for="(section,i) in sections"
           :key="section.name"
           :to="{ name: section.name }"
           class="flex shrink-0 items-center whitespace-nowrap rounded-md px-3 py-2 font-medium pointer-coarse:min-h-11 md:whitespace-normal text-night-muted hover:bg-night-surface-raised hover:text-paper"
           active-class="bg-night-surface-raised text-paper"
         >
-          {{ section.label }}
+          <Icon :name="['family','shield','bell','lock','sliders','info'][i]"/>{{ section.label }}
         </RouterLink>
       </nav>
       <div class="min-w-0 flex-1 space-y-6 p-4 md:p-6">
@@ -115,3 +104,24 @@ watch(() => route.name, scrollActiveTabIntoView);
     </div>
   </div>
 </template>
+
+<style scoped>
+.settings{color-scheme:dark;overflow-wrap:anywhere}
+.settings nav{background:#191f3b}
+.settings nav a{gap:12px;padding:15px;font-size:15px;color:#bbc4e2;margin-bottom:5px}
+.settings nav a[aria-current]{background:#3a366c;color:#eeeaff}
+.settings nav svg{flex-shrink:0}
+.settings :deep(h2){font-size:23px;line-height:1.4;margin-bottom:14px}
+.settings :deep(section + section){padding-top:26px;border-top:1px solid #354064}
+.settings :deep(section){font-size:15px;line-height:1.55}
+.settings :deep(section > div > div){padding-block:9px}
+.settings :deep(select){background:#252e53;color:#e0e4ff;min-width:170px;padding:9px 12px}
+.settings :deep(.text-muted){color:#b0bbdc}
+.settings :deep(.border-accent){border-color:#716ab8}
+.settings :deep(.text-accent){color:#bab3ff}
+@media(min-width:900px){
+.settings{max-width:1160px;margin-inline:auto}
+.settings nav{width:308px;padding:20px}
+.settings nav+div{background:#1d2444;padding:38px 46px;min-height:550px}
+}
+</style>

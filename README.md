@@ -31,7 +31,7 @@ Feature scope, priority, and technical approach are still being worked out — s
 ## Documentation
 
 - [Documentation Index](Documentation/) — foundational concept docs, implementation notes, and proposals.
-- [Source code](Source-code/README.md) and [Spanish seed and import guide](Source-code/Backend/ARENA_STAGE3.md)
+- [Source code](Source-code/README.md) and [Spanish seed and import guide](Source-code/Backend/extra_content/ARENA_STAGE3.md)
 - [Stage 3 acceptance](Documentation/Implementation/arena-stage3-acceptance.md), [Stage 4 local acceptance](Documentation/Implementation/arena-stage4-acceptance.md) and [data credits](THIRD_PARTY_NOTICES.md)
 - [AGENTS.md](AGENTS.md) — rules for any AI agent working in this repo.
 

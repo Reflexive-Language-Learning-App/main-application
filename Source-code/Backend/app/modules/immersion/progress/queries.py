@@ -57,6 +57,7 @@ async def get_due_words(
             break
         wanted = await content.words_in_language(
             session, [row.word_id for row in page], language_code)
+        wanted = await content.reviewable(session, wanted)
         due += [DueWord(word_id=row.word_id, due=row.due) for row in page
                 if row.word_id in wanted]
         offset += PAGE
@@ -97,8 +98,10 @@ async def save_review(
     reviewed_at: datetime,
     *,
     answer_id: UUID | None = None,
+    receipt: dict | None = None,
     response_ms: int | None = None,
     fast: bool = False,
+    commit: bool = True,
 ) -> None:
     """Upserts the progress row from `card` and appends a `review_logs`
     row, in one transaction."""
@@ -129,11 +132,13 @@ async def save_review(
             rating=int(rating),
             reviewed_at=reviewed_at,
             answer_id=answer_id,
+            receipt=receipt,
             response_ms=response_ms,
             fast=fast,
         )
     )
-    await session.commit()
+    if commit:
+        await session.commit()
 
 
 async def get_language_state(
@@ -143,12 +148,12 @@ async def get_language_state(
     `focus_track = None`) on first read."""
     row = await session.get(UserLanguageState, (user_id, language_code))
     if row is None:
-        row = UserLanguageState(
+        await session.execute(insert(UserLanguageState).values(
             user_id=user_id, language_code=language_code, placement_rank=1, focus_track=None
-        )
-        session.add(row)
+        ).on_conflict_do_nothing(index_elements=["user_id", "language_code"]))
         await session.commit()
-        await session.refresh(row)
+        row = await session.get(UserLanguageState, (user_id, language_code))
+        assert row is not None
     return LanguageState(
         user_id=row.user_id,
         language_code=row.language_code,

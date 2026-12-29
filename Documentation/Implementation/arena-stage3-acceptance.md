@@ -2,7 +2,7 @@
 
 **Done · 21 December 2026.** The project owner accepted the reviewed Spanish pool for V1 after the top-100 review and separate 50-word sample. The Track A lead approved the shared schema. Revisit content issues during V1 playtesting. Acceptance covers offline generation and backend import. The client still uses fixtures.
 
-[Implementation ladder](Reflex%20Arena%20%E2%80%94%20Initial%20Implementation%2C%20Spanish%20Pilot.md) · [Import guide](../../Source-code/Backend/ARENA_STAGE3.md) · [Data licence](../../DATA_LICENSE.md) · [Credits](../../THIRD_PARTY_NOTICES.md)
+[Implementation ladder](Reflex%20Arena%20%E2%80%94%20Initial%20Implementation%2C%20Spanish%20Pilot.md) · [Import guide](../../Source-code/Backend/extra_content/ARENA_STAGE3.md) · [Data licence](../../DATA_LICENSE.md) · [Credits](../../THIRD_PARTY_NOTICES.md)
 
 ## Acceptance evidence
 

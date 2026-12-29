@@ -18,7 +18,7 @@ const attempted = ref(false);
       {{ props.label }}
     </button>
     <p v-if="props.help" class="mt-1 text-muted">{{ props.help }}</p>
-    <p v-if="attempted" role="status" class="mt-2 rounded-md bg-amber-50 px-3 py-2 text-amber-800">
+    <p v-if="attempted" role="status" class="mt-2 rounded-md bg-amber-300/10 px-3 py-2 text-amber-200">
       Not built yet — nothing happened. Tracked for a future stage.
     </p>
   </div>

@@ -12,6 +12,7 @@ const route = useRoute();
     <p v-if="route.query.registered" class="mt-2 rounded-md bg-success/10 px-3 py-2 text-sm text-success">
       Account created. Log in below.
     </p>
+    <p v-if="route.query.expired" role="status" class="mt-3 text-muted">Your session expired. Log in to return to your activity.</p>
     <LoginForm class="mt-6" />
   </div>
 </template>

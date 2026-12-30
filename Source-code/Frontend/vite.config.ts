@@ -5,6 +5,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { VitePWA } from "vite-plugin-pwa";
 import vue from "@vitejs/plugin-vue";
 import { defineConfig } from "vitest/config";
+import type { Plugin } from "vite";
 
 const here = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 
@@ -30,12 +31,54 @@ const httpsConfig =
     ? { cert: readFileSync(httpsCertFile), key: readFileSync(httpsKeyFile) }
     : undefined;
 
+/**
+ * Crawlers and link previews need absolute URLs, so the site's address comes
+ * from `VITE_SITE_URL`, or Vercel's production domain. Without either, the
+ * address-dependent tags and the sitemap are left out rather than guessed.
+ */
+function seo(): Plugin {
+  const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+  const address = process.env.VITE_SITE_URL || (vercel ? `https://${vercel}` : "");
+  const site = address ? new URL("/", address).href : "";
+
+  return {
+    name: "reflexive-seo",
+    apply: "build",
+    transformIndexHtml() {
+      if (!site) return [];
+      const meta = (key: "property" | "name", id: string, content: string) =>
+        ({ tag: "meta", attrs: { [key]: id, content }, injectTo: "head" as const });
+      return [
+        meta("property", "og:url", site),
+        meta("property", "og:image", `${site}og-image.png`),
+        meta("property", "og:image:width", "1200"),
+        meta("property", "og:image:height", "630"),
+        meta("property", "og:image:alt", "Reflexive: learn Spanish words, recall them faster"),
+        meta("name", "twitter:image", `${site}og-image.png`),
+      ];
+    },
+    generateBundle() {
+      const robots = ["User-agent: *", "Allow: /"];
+      if (site) {
+        robots.push(`Sitemap: ${site}sitemap.xml`);
+        const urls = ["", "auth/register"].map((path) => `  <url><loc>${site}${path}</loc></url>`);
+        this.emitFile({
+          type: "asset",
+          fileName: "sitemap.xml",
+          source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`,
+        });
+      }
+      this.emitFile({ type: "asset", fileName: "robots.txt", source: robots.join("\n") + "\n" });
+    },
+  };
+}
+
 // Tailwind v4 (Implementation/.../Identity & Auth doc, "speed-oriented
 // additions" list): the Vite plugin needs no separate config file —
 // `src/style.css`'s `@import "tailwindcss"` is the only other wiring.
 export default defineConfig({
   plugins: [
-    vue(), tailwindcss(),
+    vue(), tailwindcss(), seo(),
     VitePWA({
       // Keep updates waiting until every client closes. Never reload a live exercise.
       injectRegister: "script",

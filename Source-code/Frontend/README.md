@@ -66,3 +66,9 @@ launchers can show Resume lesson, Review, Topic library and Reflex Arena.
 Resume opens the newest unfinished Spanish topic, or the library if none
 is eligible. Arena opens the lobby. The ordinary icon opens Home.
 The operating system controls shortcut visibility and manifest refresh.
+
+## Search and link previews
+
+Set `VITE_SITE_URL` (for example `https://your-domain.example`) when building
+to emit the canonical address, `og:url`, `og:image` and `sitemap.xml`. On
+Vercel the production domain is used if the variable is unset.

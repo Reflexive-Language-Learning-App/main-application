@@ -3,6 +3,7 @@ import { clearTokens } from "./lib/api/client";
 import { setLearner } from "./lib/immersion/continuity";
 
 import { guardRefresh } from "./standalone";
+import { applySeo, HOME_TITLE } from "./lib/seo";
 import { createPinia } from "pinia";
 import { createApp, watch } from "vue";
 
@@ -38,6 +39,7 @@ router.afterEach((to, _, failure) => {
   if (failure) return;
   const name = to.name === "study" ? to.query.view === "review" ? "Review" :
     to.query.topic ? "Lesson" : "Learn" : String(to.name ?? "Home").replaceAll("-", " ");
-  document.title = name[0].toUpperCase() + name.slice(1) + " · Reflexive";
+  document.title = to.name === "intro" ? HOME_TITLE : name[0].toUpperCase() + name.slice(1) + " · Reflexive";
+  applySeo(to);
 });
 router.onError(() => window.dispatchEvent(new Event("route-error")));

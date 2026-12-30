@@ -1,4 +1,4 @@
-<h1 align="center"><b>Reflexive Language Learning App</b></h1>
+![Reflexive — Learn words. Train recall.](Documentation/public/banner.svg)
 
 <div align="center">
 

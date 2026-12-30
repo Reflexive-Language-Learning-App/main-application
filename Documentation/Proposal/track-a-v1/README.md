@@ -4,6 +4,8 @@ The [design notes](../../Foundational/design-notes.md#ta-35-topic-lessons) descr
 
 | Doc | Kind | Holds |
 | :--- | :--- | :--- |
+| [TA-4](ta-4.md) | Planning | Topic access, sentence variation, feedback and pilot checks. |
+| [Track A and Arena](arena-intersection.md) | Joint proposal | Familiarity, public functions and practice telemetry through TA-4 and beyond. |
 | [`track_a_v1.md`](track_a_v1.md) | Feature proposal | Purpose and constraints, V1 scope for A1–A8, how a session is built, the V1 data model, the six Track A ↔ Reflex Arena flows, the TA-1 to TA-8 stage ladder, the decision register (settled / open by stage), and known limitations |
 | [`track_a_superseded_material.md`](track_a_superseded_material.md) | Archive | Whatever still had value from the retired `Proposal/track-a/` folder (deleted once this doc landed): the Track C scope note nothing else in the repo carries, and the design-rationale trail (discovery-conversation color, the function-oriented analysis's data-flow diagrams and open-question trail) behind decisions `track_a_v1.md` now states flatly. Carries no decisions of its own |
 | [Learn by Topic](learn_by_topic.md) | Historical proposal | Maps the original TA-9 and TA-10 ideas to TA-3.5 and remaining questions. |

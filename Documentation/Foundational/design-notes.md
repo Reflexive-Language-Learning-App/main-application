@@ -30,7 +30,9 @@ Graduated 2026-12-11 from `Documentation/Proposal/login/{login-and-sessions,regi
 
 ## Track A (Immersion): V1 core loop, TA-1 to TA-3
 
-Graduated 2026-12-21 from the [Track A ladder](../Implementation/Track%20A%20%E2%80%94%20Initial%20Implementation%2C%20Core%20Loop.md), which stays open for TA-4 onwards. Accepted V1 cuts and values to revisit are in [`out-of-scope-for-v1/track-a.md`](out-of-scope-for-v1/track-a.md).
+Graduated 2026-12-21 from the [Track A ladder](../Implementation/Track%20A%20%E2%80%94%20Initial%20Implementation%2C%20Core%20Loop.md), which tracks subsequent stages. Accepted V1 cuts and values to revisit are in [`out-of-scope-for-v1/track-a.md`](out-of-scope-for-v1/track-a.md).
+
+The mixed session and shortcut below describe the original TA-3 flow. For current Learn and Review behaviour see [TA-3.5](#ta-35-topic-lessons).
 
 **Scheduling (TA-1).** `py-fsrs` is pinned `>=6,<7` and used only through `immersion/scheduling/review.py`, so a library change stays in one file. Retention 0.9, learning steps 1 and 10 min, relearning 10 min; fuzzing is on in production and off in tests. `now` is always passed in. A session is at most 20 words with at most 8 new: due reviews first (most overdue first), then new words (most common first). The 40/30/30 quotas round by largest remainder with ties to due reviews, and unused quota goes to due reviews. Answer checking is NFC plus `lower()`, accent strict, in `app/core/answer_rules.py`; `casefold()` is not used because it would not match the browser.
 
@@ -50,3 +52,15 @@ Easy needs a run because one quick answer is weak evidence, and a fixed bar beca
 A client-made `answer_id` and a per-learner lock stop a retry or second tab scheduling a word twice; a word that is not due is rejected. Identity exports `current_user` (signed in, active, verified) from `identity/profiles.py`, which also serves `GET /api/identity/profile`.
 
 **Module access and languages.** Immersion reaches Content and Identity only through their package roots, which return plain data: `content.get_words`, `list_languages`, `list_words` and `words_in_language`, and `identity.current_user_id`. It never imports their models or joins their tables; `test_immersion_boundaries.py` fails if it does. Which language to study comes from the request, defaulting to the first language that has vocabulary, and the screen takes the language from each word. Language-specific input helpers (the extra-letter buttons) live in one registry, `Frontend/src/lib/immersion/languages.ts`.
+
+## TA-3.5 Topic lessons
+
+**Development complete.** [Release checks](../../Source-code/Tests/track-a-reliability.md#release-checks) and a next-day learner trial remain open. A browser pilot demonstrated resumption, but it did not measure retention.
+
+**Learn and Review.** With curated content, Learn offers topics and Most common words. A lesson takes up to five remaining senses. Topic membership determines what appears together. The vocabulary ID determines progress, so a sense learned in one topic counts in others. Basic Learn remains available without curated content. Review serves due cards only. Older clients can still request mixed sessions.
+
+**First schedule.** Study and recognition lead to typed recall and a second typed recall during recap. A reveal gives practice only. Missed prompts return. Each successful recap saves the first FSRS schedule for that sense with the lesson cursor, even if other senses remain. A prior miss gives Hard, otherwise Good. The timed review rules above apply to later reviews.
+
+**Interruptions.** The server saves accepted steps in `lesson_progress`. Resume continues outstanding work. Restart preserves misses and completed schedules. Switching topics or retrying a step must not create a second first review. An unfinished new sense has no due date.
+
+**Spanish pilot.** Learn and Review offer the Arena Spanish layout and system input. [Pilot setup](../../Source-code/Backend/extra_content/TA35.md) and [optional refills](../../Source-code/Backend/extra_content/LEARNING_REFILLS.md) describe separate learning inventories. Neither changes frozen Arena membership.

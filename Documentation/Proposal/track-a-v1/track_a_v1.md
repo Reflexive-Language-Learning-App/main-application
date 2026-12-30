@@ -1,6 +1,6 @@
 # Track A (Immersion) — V1 Approach
 
-> **Status:** Proposal for what is not built yet. TA-1 to TA-3 shipped; their decisions are in the [design notes](../../Foundational/design-notes.md#track-a-immersion-v1-core-loop-ta-1-to-ta-3), which win over this doc. TA-4 to TA-8 are on the [ladder](../../Implementation/Track%20A%20%E2%80%94%20Initial%20Implementation%2C%20Core%20Loop.md) and may change.
+> **Status:** TA-1 through TA-3.5 are development-complete. [Topic lesson decisions](../../Foundational/design-notes.md#ta-35-topic-lessons) supersede the original mixed session for the current UI. TA-4 is in planning. See the [ladder](../../Implementation/Track%20A%20%E2%80%94%20Initial%20Implementation%2C%20Core%20Loop.md).
 > **Location:** `Documentation/Proposal/track-a-v1/track_a_v1.md`
 > **Related Docs:** [`../reflex_arena.md`](../reflex_arena.md) (Track B), [`../../Foundational/project_axioms.md`](../../Foundational/project_axioms.md), [`../../Foundational/architecture.md`](../../Foundational/architecture.md), [`../../Foundational/tech_stack.md`](../../Foundational/tech_stack.md), [`../../Foundational/design-notes.md`](../../Foundational/design-notes.md) (Identity & Auth), [`../pre_implementation_decisions.md`](../pre_implementation_decisions.md), [`../../Foundational/initial Idea.md`](../../Foundational/initial%20Idea.md) (origin draft, reference only)
 > **Labels:** **[V1]** ships in the first release · **[Later]** designed but deliberately not in V1 · **[Cut]** rejected. Decision status for every question is in [§9](#9-decision-register).
@@ -50,8 +50,8 @@ Each origin feature is kept; none is cut. V1 builds the **core loop first (A2 + 
 | ID | Feature | V1 behaviour | Stage | Post-V1 upgrade (not specified) |
 | :--- | :--- | :--- | :--- | :--- |
 | A1 | Onboarding and Script Primer | 10-question adaptive placement check sets the starting frequency rank; interactive alphabet / kana / hangul / varnamala grids with pre-generated `edge-tts` clips (~5 KB each) | TA-5 | Canvas handwriting and stroke-order recognition; IRT placement |
-| A2 | Focus Tracks and FSRS Smart Queue | Four Focus Tracks; a session is **40% due reviews + 30% slow-reflex words + 30% fresh words**, scheduled with `py-fsrs`. The slow-reflex slice is **empty for all of V1** (§4.1) | TA-1 to TA-3 | Per-user FSRS parameter optimizer; offline-first sync |
-| A3 | Dual-coded Learn Batches | 5–8 new words per batch: script, reading/romanization, `0.75x` / `1.0x` audio, an example sentence, and an image for `is_visualizable` words. Audio and images may be empty at first | TA-3 | Morphological and radical breakdown |
+| A2 | FSRS queue | Review serves due cards only. The mixed queue remains for older clients. | TA-1 to TA-3.5 | Personal tuning and offline sync |
+| A3 | Learn | Topic lessons teach up to five senses. Basic Learn works without the curated catalogue. Sentence, image and audio enrichment remains open. | TA-3 to TA-3.5 | Morphological and radical breakdown |
 | A4 | Sentence Jumbler | Reorder chunks of a Tatoeba sentence (4–8 words) containing a studied word; the order is validated | TA-4 | Dependency-tree chunking; user-imported sentences; several valid orders |
 | A5 | Cloze Reader | Mask a target word in a sentence or snippet; POS- and length-matched distractors, or typing | TA-4 | Graded Reading Engine |
 | A6 | Pronunciation Studio | Browser `SpeechRecognition` plus Levenshtein / phonetic similarity; isolated from timed sprints | TA-5 | Phoneme-level scoring |
@@ -81,7 +81,9 @@ Each origin feature is kept; none is cut. V1 builds the **core loop first (A2 + 
 
 ## 4. How a Learning Session Works
 
-### 4.1 Composition **[V1]**
+### 4.1 Composition
+
+[Topic lessons](../../Foundational/design-notes.md#ta-35-topic-lessons) separate new material from due Review. The following allocation applies only to legacy mixed sessions.
 A session has **20 items**. The ideal mix is 8 due reviews, 6 slow-reflex words and 6 fresh words (40/30/30, rounded by largest remainder, ties to due reviews). Because the slow-reflex slice is empty in V1, its quota is handed on. The approved default is "due reviews first, then fresh words, capped at one learn batch"; the four steps below are its precise form.
 
 1. Slow-reflex words taken = those available, up to 6 (none in V1). Any shortfall is freed.
@@ -133,6 +135,7 @@ Settled and built in TA-3: see the [design notes](../../Foundational/design-note
 | `user_word_progress` | `Immersion` | **TA-2** | One row per learner and word. The library's card fields as separate columns: `state`, `step`, `stability`, `difficulty`, `due`, `last_review`; unique `(user_id, word_id)`; index `(user_id, due)`. **Omitted for now:** `avg_reflex_ms` (nothing writes it in V1) and `last_seen_image_ids` (needed only for image rotation) |
 | `review_logs` | `Immersion` | **TA-2** | Append-only: learner, word, rating, review time. History cannot be recreated later, and the post-V1 optimizer needs it |
 | `user_language_state` | `Immersion` | **TA-2** | `(user_id, language_code)` key; `placement_rank` (defaults to the start) and `focus_track` (empty until placement, TA-5) |
+| `lesson_progress` | `Immersion` | **TA-3.5** | Saved lesson state for resume and retry. Scheduling stays in `user_word_progress`. |
 | `sentences` | `Content` | Proposed | `target_sentence`, `chunks_json`, `cached_grammar_note`. **No link to `vocabulary` yet (G2), and no stage seeds it** (§9) |
 | `word_images` | `Content` | Proposed | Images only for `is_visualizable` words |
 | `user_custom_decks` | `Immersion` | Proposed (TA-6) | `extracted_vocab_ids`, `cultural_notes_json`, `quiz_json`, `is_public` |
@@ -140,7 +143,7 @@ Settled and built in TA-3: see the [design notes](../../Foundational/design-note
 
 **Stable word ID (settled, shared with Track B).** The ID is a UUIDv5 over `(language_code, target_word, reading, sense_tag)` with `sense_tag = "{pos}.{n}"` (reading empty for Spanish). Re-seeding therefore never changes an ID, so progress rows survive. A corrected spelling creates a new entry.
 
-**Rules.** Every table is created by an Alembic migration on one linear history; Arena Stage 3 creates `vocabulary` first and Track A's migrations build on it. User-owned rows have **no cascade on user deletion until hard delete exists**. The same 2,000-word seed (content-word lemmas only) serves both tracks in V1.
+**Rules.** Every table is created by an Alembic migration on one linear history; Arena Stage 3 creates `vocabulary` first and Track A's migrations build on it. User-owned rows have **no cascade on user deletion until hard delete exists**. Learning content can expand independently of the frozen Arena seed.
 
 ---
 
@@ -179,7 +182,9 @@ Each stage is small enough to ship and revert alone and ends in a test that can 
 | :-: | :--- | :--- | :--- | :-: | :--- |
 | **TA-1** | The scheduling "brain", with no database, endpoints or screens: a review function around `py-fsrs`, the session builder (§4.1) and the answer-checking rule | Given the rules, does the builder produce the expected session in every case, and does a review move `due` exactly as the library says? | Table-driven `pytest` over the mix, the empty-slice fallback, ordering, library results and grading | **Settled** | nothing |
 | **TA-2** | The "memory": `user_word_progress`, `review_logs` and `user_language_state` plus the functions that save a review, list due words, list unseen words and read language state | Do learning rows survive a re-seed of the vocabulary? | Re-run the seed; every progress row still points at an existing word | **Settled** | **Reflex Arena Stage 3** (the `vocabulary` table and the shared word-ID function) |
-| TA-4 | Sentence exercises (A4 Jumbler, A5 Cloze) | Can sentence exercises use studied words? | A jumbled and a cloze exercise are generated for a studied word and graded | Proposed | TA-3; G2 |
+| TA-3 | Learn and Review API and UI | Does grading persist? | A submitted answer updates progress and history | Built | TA-2 |
+| TA-3.5 | Topic lessons | Can a learner resume without duplicate credit? | Resume during recap and verify one first schedule per sense | Development complete | TA-3 |
+| TA-4 | Jumbler and Cloze | Can both use an eligible sense? | Generate and grade both exercises for one studied sense | Planning | G2, sentence seeding and eligibility |
 | TA-5 | Placement (A1) and Pronunciation (A6) | Can a learner be placed and practise speaking? | Placement sets a rank that A2 uses | Proposed | TA-3; O4 |
 | TA-6 | GenAI jobs (`LLM_PROVIDER` adapter), A7, A8, grammar card | Do asynchronous jobs stay off the request path and survive redelivery? | Duplicate delivery of one job inserts one deck; the request path has no LLM call | Proposed | Arena Stage 3 seed; job-delivery semantics; GenAI output review |
 | TA-7 | **First cross-track flow:** the public interface plus `add_to_study_deck` from the Arena's skipped-word review | Can Track B call Track A through a function only? | A skipped word added from the Arena results screen appears as New in the fresh pool; a Ranked run changes nothing | Proposed | TA-3; Arena Stage 2; O1 |
@@ -198,16 +203,16 @@ Statuses: **Settled** · **Open** (to decide when its stage becomes `next`). Ite
 ### 9.1 Settled
 | Item | Decision |
 | :--- | :--- |
-| Empty slow-reflex slice | Quota goes to due reviews first, then fresh; nothing due → fresh only (§4.1) |
-| Session size and new-word cap | 20 items; at most 8 fresh; largest-remainder rounding, ties to due |
-| Session order | Reviews first, then the learn batch; due most-overdue first, fresh most-common first |
+| Legacy slow-reflex quota | Redistributed under §4.1 |
+| Legacy mixed session | Up to 20 items including at most eight fresh words |
+| Current UI | Choose Learn or due-only Review. Topic lessons contain up to five senses. |
 | FSRS configuration | Library defaults in one config place; fuzzing off in tests; version pinned `>=6,<7` |
 | Shared answer-checking rule | One Python function in shared non-domain code (`app/core/`), tested against Track B's grading cases |
 | TA-1 tests | Table-driven `pytest` approved |
 | `user_word_progress` columns | The library's fields as separate columns, unique `(user_id, word_id)`, index `(user_id, due)`; `avg_reflex_ms` and `last_seen_image_ids` omitted for now |
 | Review history | Minimal append-only `review_logs` now |
 | Placement rank and Focus Track (G1) | `user_language_state`; `profiles` not built in TA-2 |
-| V1 word pool | Same 2,000-word content-lemma seed as Track B; function words are a known gap to close later with a flag |
+| Learning inventory | Shared vocabulary IDs. Track A eligibility can differ from Arena membership. |
 | Deactivated / deleted users | No cascade until hard delete exists *(Arena #36)* |
 | Migration ownership | Arena Stage 3 creates `vocabulary`; Track A builds on it; `Content` owns it; one linear history |
 | TA-2 tests | Seed-twice integrity, foreign keys, due-query order, the unique constraint, language-state defaults — approved |
@@ -220,7 +225,7 @@ Statuses: **Settled** · **Open** (to decide when its stage becomes `next`). Ite
 ### 9.2 Open, by stage
 | Stage | Open items |
 | :-: | :--- |
-| TA-4 | **G2:** the word-to-sentence link, and which stage seeds `sentences` (none does today) |
+| TA-4 | **G2:** link sentences to vocabulary senses and assign seed ownership. Decide whether successful recap qualifies a sense and how to handle older progress without recap history. TA-8 Arena unlocking remains separate. |
 | TA-5 | O4: does Pronunciation Studio update FSRS, and from what score |
 | TA-6 | Job redelivery semantics; review of GenAI output before it goes live |
 | TA-7 | O1: who writes `user_word_progress` (Arena prefers `Immersion`'s public functions; agreement needed) |
@@ -234,9 +239,9 @@ Statuses: **Settled** · **Open** (to decide when its stage becomes `next`). Ite
 
 - **A desk-check, not proven against code.** Treat the function-call interface as proven only when Track B first calls it.
 - **TA-4 to TA-8 are the likeliest part to change**; read them as direction, not commitment.
-- **V1 teaches 2,000 content-word lemmas**: function words (`de`, `que`, `se`) are not taught yet, and the upper frequency-coverage tiers (Fluent 3,500, Native 8,000+) cannot be reached in V1.
-- **The slow-reflex slice is empty**, so V1 sessions are only due reviews and fresh words.
-- **Desktop-only; accessibility out of V1; content quality rests on manual review.**
+- **Coverage depends on the installed catalogue.** The original Arena seed count does not measure topic coverage.
+- **Slow-reflex input is absent.** Only the legacy mixed session redistributes its quota.
+- **Desktop-first.** Physical-device acceptance remains open. Content still needs manual review.
 - **No time estimates** for any stage, by design.
 - **Sentences have no seed stage and no word link** (G2), which affects A3 as well as A4 and A5.
 

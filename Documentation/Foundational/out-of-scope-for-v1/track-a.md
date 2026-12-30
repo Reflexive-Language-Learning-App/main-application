@@ -1,4 +1,4 @@
-# Track A V1 compromises (TA-1 to TA-3)
+# Track A V1 compromises (TA-1 to TA-3.5)
 
 Accepted for V1. Review each one later. The decisions they qualify are in [`../design-notes.md`](../design-notes.md#track-a-immersion-v1-core-loop-ta-1-to-ta-3).
 
@@ -9,9 +9,9 @@ Accepted for V1. Review each one later. The decisions they qualify are in [`../d
 | The fast-answer run carries across sessions | Same |
 | Response time and deleting are reported by the client and not verified; this only affects the learner's own schedule | Telemetry feeds anything shared |
 | Words due again in minutes are not repeated within the open session | Playtesting |
-| The session response includes the answers for new words | Anything competitive uses it |
+| Legacy mixed sessions include new answers. Topic recall keeps the answer out of the prompt. | Competitive use |
 | The slow-reflex slice is empty | TA-8 |
 | Focus Track has no effect on word choice | TA-5 |
 | Review history does not record the card state before a review | The FSRS optimizer is planned |
-| Only Spanish has extra-letter buttons; answers use the OS keyboard, not the Arena key-mapper | A second language, or Track A gets keybindings |
-| Not yet checked in a real browser, against Neon, or with the full Spanish pool | Before release |
+| Spanish has a mapped layout and system input. Other layouts remain unverified. | Second language |
+| The local pilot covered resume and graduation. Device checks, hosted acceptance and next-day recall remain open. | Before release |

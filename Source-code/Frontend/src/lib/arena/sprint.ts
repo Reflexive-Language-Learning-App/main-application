@@ -141,6 +141,7 @@ export function createSprint(options: SprintOptions): Sprint {
       // Start at the NOMINAL end of the countdown, not at whenever this tick ran,
       // so a late tick cannot shorten or lengthen the sprint.
       runStart = countdownStart + config.countdownMs;
+      shownAt = now;
     }
 
     if (phase === "running") {
@@ -198,7 +199,7 @@ export function createSprint(options: SprintOptions): Sprint {
       // Auto-advance: 0 ms, the instant the buffer matches an accepted answer.
       solved += 1;
       log.push({
-        ...(options.issued ? { reactionMs: Math.max(0, Math.floor(now - shownAt)) } : {}),
+        reactionMs: Math.max(0, Math.floor(now - shownAt)),
         wordId: word.id,
         outcome: "solved",
         typedAnswer: engine.buffer,

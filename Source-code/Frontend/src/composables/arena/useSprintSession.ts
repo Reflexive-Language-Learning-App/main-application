@@ -143,6 +143,8 @@ export function useSprintSession(connected: boolean) {
         result.words_solved !== local.wordsSolved || result.skips !== local.skips;
       summary.value = { ...local, netScore: result.net_score, solvedUnits: result.solved_units,
         deletedUnits: result.deleted_units, accuracy: result.accuracy, skips: result.skips,
+        // Local timings cannot identify which answers survived a grading disagreement.
+        avgSolveMs: result.mismatches || result.words_solved !== local.wordsSolved ? null : local.avgSolveMs,
         wordsSolved: result.words_solved, secPerWord: result.words_solved ? local.durationS / result.words_solved : null };
       ranked.value = p.ranked;
       durationS.value = local.durationS;

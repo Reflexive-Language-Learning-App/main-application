@@ -94,6 +94,12 @@ describe("lobby", () => {
     expect(text("arena-mode")).toBe("Unranked Timed");
     expect(has("arena-duration-30") && has("arena-duration-60")).toBe(true);
     for (const m of ["beginner", "compact", "hidden"]) expect(has(`arena-kbmode-${m}`)).toBe(true);
+    const groups = tid("arena-cheatsheet").findAll("li");
+    expect(groups.map(group => group.findAll("kbd").map(key => key.text()))).toEqual([
+      [";"], ["'", "A", "E", "I", "O", "U"], ["Shift", "'", "U"],
+    ]);
+    await tid("arena-kbmode-compact").setValue(true);
+    expect(has("arena-keyboard-hint")).toBe(false);
     const sheet = text("arena-cheatsheet");
     for (const ch of "ñáéíóúü") expect(sheet).toContain(ch);
     expect(sheet).toContain("Shift + '"); // ü
@@ -411,16 +417,18 @@ describe("hidden tab", () => {
 
 // ── results ──────────────────────────────────────────────────────────────────
 describe("results screen", () => {
-  it("shows score, words solved, accuracy, skips, sec/word and the skipped-word review", async () => {
+  it("shows score, words solved, typing accuracy, skips, average solve time and the skipped-word review", async () => {
     await startAndRun(30);
     const q = predictedQueue();
     const a = q.next();
     const b = q.next();
     const c = q.next();
 
+    await advance(1200);
     typeText(shortest(a)); // solved
+    await advance(4000);
     press("Tab"); // skips b
-    await advance(ARENA_CONFIG.skipCooldownMs);
+    await advance(2800);
     typeText(shortest(c)); // solved
     await advance(30_000);
     await nextTick();
@@ -431,23 +439,51 @@ describe("results screen", () => {
     expect(text("arena-words-solved")).toBe("2");
     expect(text("arena-accuracy")).toBe("100.0%");
     expect(text("arena-skip-count")).toBe("1");
-    expect(text("arena-sec-per-word")).toBe("15.0");
+    expect(text("arena-avg-solve-time")).toBe("2.0s");
 
     const items = wrapper!.findAll('[data-testid="arena-review-item"]');
-    expect(items).toHaveLength(1);
+    const last = q.next();
+    expect(items).toHaveLength(2);
     expect(items[0]!.text()).toContain(b.answer);
     expect(items[0]!.text()).toContain(b.prompt);
-    const addBtn = items[0]!.get('[data-testid="arena-add-to-deck"]');
-    expect(addBtn.text()).toBe("Add to Track A Study Deck");
-    expect(addBtn.attributes("disabled")).toBeDefined();
+    expect(items[1]!.text()).toContain(last.answer);
+    expect(items[1]!.text()).toContain("Time expired");
+    expect(has("arena-add-to-deck")).toBe(false);
+
+    const answers = () => tid("arena-review").findAll("strong").map(el => el.text());
+    await tid("arena-filter-solved").trigger("click");
+    expect(answers()).toEqual([shortest(a), shortest(c)]);
+    await tid("arena-filter-all").trigger("click");
+    expect(answers()).toEqual([shortest(a), b.answer, shortest(c), last.answer]);
+    await tid("arena-filter-needs").trigger("click");
+    expect(answers()).toEqual([b.answer, last.answer]);
+    expect(text("arena-skip-count")).toBe("1");
   });
 
-  it("with no skips it says there is nothing to review", async () => {
+  it("reveals an untouched prompt without scoring it or claiming perfect accuracy", async () => {
     await startAndRun(30);
     await advance(30_000);
-    expect(has("arena-review-empty")).toBe(true);
+    expect(text("arena-review-item")).toContain(predictedQueue().next().answer);
+    expect(text("arena-review-item")).toContain("No penalty");
+    expect(text("arena-skip-count")).toBe("0");
     expect(text("arena-net-score")).toBe("0");
-    expect(text("arena-sec-per-word")).toBe("—");
+    expect(text("arena-avg-solve-time")).toBe("—");
+    expect(text("arena-accuracy")).toBe("—");
+    await tid("arena-filter-solved").trigger("click");
+    expect(has("arena-review-empty")).toBe(true);
+  });
+
+  it("counts only explicit skips when time expires mid-answer", async () => {
+    await startAndRun(30);
+    press("Tab");
+    await advance(ARENA_CONFIG.skipCooldownMs);
+    press("KeyZ");
+    await advance(30_000);
+    expect(text("arena-accuracy")).toBe("—");
+    expect(text("arena-skip-count")).toBe("1");
+    expect(text("arena-words-solved")).toBe("0");
+    expect(text("arena-net-score")).toBe("0");
+    expect(text("arena-review")).toContain("Time expired");
   });
 
   it("Play again starts a fresh sprint; Back to lobby returns", async () => {

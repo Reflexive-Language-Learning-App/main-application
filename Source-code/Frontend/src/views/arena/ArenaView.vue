@@ -16,7 +16,7 @@ const {
 </script>
 
 <template>
-  <section class="flex flex-1 flex-col">
+  <section class="ra flex min-w-0 flex-1 flex-col">
     <p v-if="discrepancy" role="status">The server adjusted your result after checking your answers.</p>
     <div v-if="phase === 'busy' || phase === 'error'" class="m-auto space-y-4 text-center" role="status">
       <p>{{ message }}</p>
@@ -52,7 +52,7 @@ const {
       @quit="lobby"
     />
 
-    <ArenaResults v-else-if="phase === 'results' && summary" :ranked="ranked" :summary="summary" @again="startSprint" @lobby="lobby" />
+    <ArenaResults v-else-if="phase === 'results' && summary" :connected="connected" :ranked="ranked" :summary="summary" @again="startSprint" @lobby="lobby" />
 
     <div v-else-if="phase === 'voided'" class="mx-auto flex max-w-xl flex-col items-center gap-4 text-center" data-testid="arena-voided">
       <h1 class="font-display text-2xl font-semibold text-ink">Run voided</h1>
@@ -72,3 +72,62 @@ const {
     </div>
   </section>
 </template>
+
+<style>
+.ra { --lavender: #b9afff; color: #f4f5ff; }
+.ra :focus-visible, .ra input:focus-visible + span {
+  outline: 2px solid var(--lavender);
+  outline-offset: 3px;
+}
+.ra .ra-label, .ra legend {
+  color: var(--lavender);
+  font: 600 .75rem/1.5 var(--font-body);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  margin-inline: auto;
+}
+.ra-strip, .ra-actions, .ra-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: .75rem;
+}
+.ra-strip {
+  padding: 1.2rem .75rem;
+  gap: 1.2rem 2rem;
+  background: #1d2444;
+  border: 1px solid #343e65;
+  border-radius: 1rem;
+}
+.ra-options { gap: .25rem; margin-top: .45rem; }
+.ra-options label { position: relative; }
+.ra-options input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.ra-options label > span, .ra-options button, .ra-actions button {
+  display: block;
+  padding: .6rem .75rem;
+  border-radius: .55rem;
+  font-size: .92rem;
+  font-weight: 550;
+  color: #c4cbea;
+  cursor: pointer;
+}
+.ra-actions button { border: 1px solid #46527f; padding: .75rem 1.45rem; }
+.ra-options input:checked + span, .ra-options button[aria-pressed=true] {
+  background: #40386e;
+  box-shadow: inset 0 0 0 1px #a99af8;
+  color: #f4efff;
+}
+.ra-options input:disabled { cursor: not-allowed; }
+.ra-options input:disabled + span { opacity: .52; text-decoration: line-through; }
+.ra-options input:enabled:hover + span, .ra-options button:hover, .ra-actions button:hover {
+  background-color: #37436c;
+  color: white;
+}
+.ra-actions .ra-primary { background: var(--lavender); color: #171735; border-color: transparent; }
+.ra-actions .ra-primary:hover { background: #d1c9ff; color: #171735; }
+.ra kbd { border: 1px solid #47547a; padding: .1rem .32rem; border-radius: .3rem; color: #e5e6ff; }
+@media (max-width: 480px) {
+  .ra-options label > span, .ra-options button { padding: .65rem .45rem; font-size: .83rem; }
+}
+</style>

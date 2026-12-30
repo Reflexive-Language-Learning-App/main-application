@@ -1,6 +1,6 @@
 # Stage 4.5E.1 — Optional Track A learning expansion
 
-Base 4fc3a5a plus the Stage 4.5D patch. This supersedes the general-only proposal in CONTENT_D.md for the 84 additions. The original C archive remains required. No schema change or Arena publication is part of this step.
+This step supersedes the [general-only projection](CONTENT_PIPELINE.md#d-reconciliation-and-e-integration). Keep the original C archive. The refill does not publish Arena or change the schema.
 
 ## What was verified
 
@@ -13,11 +13,9 @@ Can Track A gain 84 cards without losing any original topic IDs or changing time
 
 ## CMD workflow
 
-Apply Stage 4.5D first if missing. From the repository root check and apply the new patch once.
+Use the integrated checkout. Run from the repository root in CMD.
 
 ~~~cmd
-git apply --check "%USERPROFILE%\Downloads\Stage-4.5E.1.patch"
-git apply "%USERPROFILE%\Downloads\Stage-4.5E.1.patch"
 cd Source-code\Backend
 call .venv\Scripts\activate
 set "C=%USERPROFILE%\Downloads\Stage-4.5C-Review.zip"
@@ -41,10 +39,6 @@ Expect “already applied” on the second check. Always include --refills on su
 
 After restart, verify 2,084 eligible cards on an unplaced account, original lesson resume, nube in both sky and weather, ensayo across school, studying and literature, and eterno in general study. Completing a shared card should update all memberships once. Check existing due cards and old Arena sessions.
 
-## Remaining work
-
-This optional importer does not enable hosted release or a new Arena version. Arena still starts version 1. The planned C.3 pool remains exactly 2,000 cards. Complete the blocked acceptance checks before activation. Coordinate the six separate meanings and the 189 presentation differences before changing shared grading. Future integration must recognize this 2,248-row state, protect existing pilot data, preserve frozen sessions and avoid exposing Arena-only cards to learning. This step requires no database action to review the mapping.
-
 ## Follow-up
 
-See [Arena V2](ARENA_V2.md) for the subsequent timed release. The two-archive Track A check remains valid after all six marked Arena-only identities are present.
+The expanded learning pilot has 2,248 stored identities before [Arena V2](ARENA_V2.md) adds six Arena-only meanings. The two-archive Track A check also supports the full 2,254-row state. Coordinate the 189 differences in presentation before changing shared grading. Preserve frozen sessions and learner history.

@@ -1,14 +1,18 @@
 import { ARENA_CONFIG, type ArenaConfig } from "./config";
 import { scoreRun } from "./scoring";
 import type { FinishedRun } from "./sprint";
-import type { ArenaWord, RunScore, ScoredWord } from "./types";
+import type { ArenaWord, Outcome, RunScore, ScoredWord } from "./types";
 
 export interface RunSummary extends RunScore {
   durationS: number;
   /** Seconds of sprint per solved word; `null` when nothing was solved. */
   secPerWord: number | null;
+  /** Mean prompt-to-answer time. Absent on older pending runs. */
+  avgSolveMs?: number | null;
   /** Skipped words with their full details, in the order they were skipped. */
   skippedReview: ArenaWord[];
+  /** Older pending submissions only retained skippedReview. Never sent for grading. */
+  review?: { word: ArenaWord; outcome: Outcome; answer: string }[];
 }
 
 /**
@@ -32,6 +36,10 @@ export function summarizeRun(
   const score = scoreRun(forScoring, byId);
 
   const skipped = run.words.filter((w) => w.outcome === "skipped");
+  const solved = run.words.filter(w => w.outcome === "solved");
+  const avgSolveMs = solved.length && solved.every(w => w.reactionMs != null)
+    ? solved.reduce((total, w) => total + w.reactionMs!, 0) / solved.length
+    : null;
   const durationS = run.durationMs / 1000;
 
   return {
@@ -39,7 +47,14 @@ export function summarizeRun(
     skips: skipped.length,
     skipPenalty: config.applySkipPenalty ? score.skipPenalty : 0,
     durationS,
+    avgSolveMs,
     secPerWord: score.wordsSolved > 0 ? durationS / score.wordsSolved : null,
+    review: run.words.flatMap(({ wordId, outcome, typedAnswer }) => {
+      const word = byId.get(wordId);
+      if (!word) return [];
+      const answer = outcome === "solved" ? typedAnswer : word.answer;
+      return [{ word, outcome, answer }];
+    }),
     skippedReview: skipped.flatMap((w) => {
       const word = byId.get(w.wordId);
       return word ? [word] : [];

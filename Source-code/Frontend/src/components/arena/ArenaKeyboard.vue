@@ -11,6 +11,8 @@ import {
 const props = defineProps<{
   layout: Layout;
   mode: KeyboardMode;
+  /** The lobby already provides the full key guide. */
+  hideCompactHint?: boolean;
   /** Codes of keys that are glowing right now (~150 ms after a press). */
   glow?: readonly string[];
   /** An accent key was pressed and awaits a vowel: its cap glows until resolved. */
@@ -99,7 +101,7 @@ function capClass(cap: KeyLegend): string[] {
         <span v-if="small(cap)" class="absolute left-1 top-0.5 text-[0.6rem] leading-none text-night-muted">{{ small(cap) }}</span>
       </div>
     </div>
-    <p v-if="mode === 'compact'" class="mt-1 text-xs text-night-muted" data-testid="arena-keyboard-hint">
+    <p v-if="mode === 'compact' && !hideCompactHint" class="mt-1 text-xs text-night-muted" data-testid="arena-keyboard-hint">
       <span v-for="line in hintLines" :key="line" class="mr-3 inline-block">{{ line }}</span>
     </p>
    </div>

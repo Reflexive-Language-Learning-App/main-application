@@ -185,7 +185,7 @@ Each stage is small enough to ship and revert alone and ends in a test that can 
 | TA-7 | **First cross-track flow:** the public interface plus `add_to_study_deck` from the Arena's skipped-word review | Can Track B call Track A through a function only? | A skipped word added from the Arena results screen appears as New in the fresh pool; a Ranked run changes nothing | Proposed | TA-3; Arena Stage 2; O1 |
 | TA-8 | Closed pool and telemetry (flows 1, 3, 4, 6) | Does reflex telemetry change what Track A schedules? | A struggled word appears in a later slow slice; Ranked and Arithmetic runs change nothing | **Not staged** | TA-7; Track B's Later work staged; O2, O5 |
 
-**TA-2 handoff.** The Track A lead approved the shared schema. Use the [accepted Arena Stage 3 contract](../../Implementation/arena-stage3-acceptance.md) once its revision is present. Keep progress keyed to the shared UUID.
+**TA-2 handoff.** The Track A lead approved the shared schema. Use the [accepted Arena Stage 3 contract](../../Implementation/arena-acceptance.md#stage-3) once its revision is present. Keep progress keyed to the shared UUID.
 
 The lanes meet at the shared seed (Arena Stage 3) and, much later, at TA-7. Which lane runs as the next stage is a sequencing choice for the two owners, not a technical constraint.
 

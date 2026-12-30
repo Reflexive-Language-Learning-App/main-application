@@ -15,88 +15,105 @@ defineEmits<{ start: []; drill: [] }>();
 
 const guide = specialKeyGuide(spanishLayout);
 const MODE_LABEL: Record<KeyboardMode, string> = { beginner: "Beginner", compact: "Compact", hidden: "Hidden" };
-const MODE_HELP: Record<KeyboardMode, string> = {
-  beginner: "all keys",
-  compact: "only the special keys",
-  hidden: "no keyboard",
-};
-const stepText = (steps: { label: string; shift: boolean }[]) =>
-  steps.map((s) => (s.shift ? `Shift + ${s.label}` : s.label)).join(" then ");
+// Keep the key positions and resulting characters tied to the input layout.
+const groups = [
+  { title: "Spanish N", entries: guide.filter(g => g.steps.length === 1) },
+  { title: "Accented vowels", entries: guide.filter(g => g.steps.length > 1 && !g.steps[0]?.shift) },
+  { title: "Diaeresis", entries: guide.filter(g => g.steps[0]?.shift) },
+];
 </script>
 
 <template>
-  <div class="mx-auto flex w-full max-w-3xl flex-col gap-6" data-testid="arena-lobby">
-    <header>
-      <h1 class="font-display text-3xl font-semibold text-ink">Reflex Arena</h1>
-      <p class="mt-1 text-sm text-muted">Type the Spanish word for each English prompt, as fast as you can. {{ connected ? "Your score is saved after the sprint." : "Practice run — nothing is saved or ranked." }}</p>
+  <div class="mx-auto w-full max-w-4xl text-center" data-testid="arena-lobby">
+    <header class="mb-7">
+      <p class="ra-label">English → <span data-testid="arena-language">Spanish</span></p>
+      <h1 class="my-2 text-4xl font-semibold tracking-tight sm:text-5xl">Reflex Arena</h1>
+      <p class="text-muted">Type the Spanish word for each English prompt.</p>
     </header>
 
-    <section class="grid gap-4 rounded-lg border border-line bg-surface p-4 sm:grid-cols-2">
-      <div>
-        <p class="text-xs uppercase tracking-widest text-muted">Language</p>
-        <p class="text-ink" data-testid="arena-language">Spanish</p>
-      </div>
-      <div>
-        <p class="text-xs uppercase tracking-widest text-muted">Mode</p>
-        <label v-if="connected" class="flex items-center gap-2">
-          <input v-model="ranked" type="checkbox" @change="durationS = ranked ? 60 : durationS" />
-          Ranked · 60s
-        </label>
-        <p v-if="connected && ranked" class="text-sm text-muted">Verified email required. Skips cost points. Leaderboard coming later.</p>
-        <p v-else class="text-ink" data-testid="arena-mode">Unranked Timed</p>
-      </div>
-
-      <fieldset>
-        <legend class="mb-2 text-xs uppercase tracking-widest text-muted">Length</legend>
-        <div class="flex gap-4">
-          <label v-for="s in ARENA_CONFIG.durationsS" :key="s" class="flex items-center gap-2 text-ink">
-            <input v-model="durationS" :disabled="ranked && s !== 60" type="radio" name="arena-duration" :value="s" :data-testid="`arena-duration-${s}`" />
-            {{ s }}s
+    <div class="ra-strip">
+      <fieldset v-if="connected">
+        <legend>Mode</legend>
+        <div class="ra-options">
+          <label v-for="choice in [false, true]" :key="String(choice)">
+            <input type="radio" name="arena-mode" v-model="ranked" :value="choice"
+              @change="choice && (durationS = 60)" />
+            <span :data-testid="choice ? 'arena-ranked' : 'arena-mode'">{{ choice ? 'Ranked' : 'Unranked' }}</span>
           </label>
         </div>
       </fieldset>
-
+      <div v-else>
+        <p class="ra-label">Practice</p>
+        <p class="py-2" data-testid="arena-mode">Unranked Timed</p>
+      </div>
       <fieldset>
-        <legend class="mb-2 text-xs uppercase tracking-widest text-muted">On-screen keyboard</legend>
-        <div class="flex flex-wrap gap-x-4 gap-y-1">
-          <label v-for="m in KEYBOARD_MODES" :key="m" class="flex items-center gap-2 text-ink">
-            <input v-model="keyboardMode" type="radio" name="arena-keyboard-mode" :value="m" :data-testid="`arena-kbmode-${m}`" />
-            {{ MODE_LABEL[m] }}<span class="text-xs text-muted">({{ MODE_HELP[m] }})</span>
+        <legend>Duration</legend>
+        <div class="ra-options">
+          <label v-for="s in ARENA_CONFIG.durationsS" :key="s">
+            <input v-model="durationS" type="radio" name="arena-duration" :value="s"
+              :disabled="ranked && s !== 60" :data-testid="`arena-duration-${s}`" />
+            <span>{{ s }}s</span>
           </label>
         </div>
       </fieldset>
-    </section>
-
-    <section class="rounded-lg border border-line bg-surface p-4">
-      <h2 class="font-display text-lg text-ink">Special keys</h2>
-      <p class="mb-3 text-sm text-muted">Use the physical key positions of a US keyboard — no language switching needed.</p>
-      <ul class="grid grid-cols-2 gap-x-6 gap-y-1 text-sm sm:grid-cols-4" data-testid="arena-cheatsheet">
-        <li v-for="g in guide" :key="g.char" class="flex items-baseline gap-2 text-ink">
-          <span class="font-mono text-lg">{{ g.char }}</span>
-          <span class="text-muted">{{ stepText(g.steps) }}</span>
+      <fieldset>
+        <legend>Keyboard guide</legend>
+        <div class="ra-options">
+          <label v-for="m in KEYBOARD_MODES" :key="m">
+            <input v-model="keyboardMode" type="radio" name="arena-keyboard-mode" :value="m"
+              :data-testid="`arena-kbmode-${m}`" />
+            <span>{{ MODE_LABEL[m] }}</span>
+          </label>
+        </div>
+      </fieldset>
+    </div>
+    <p class="my-4 text-sm text-muted" role="status">
+      <template v-if="!connected">Practice only · Results aren’t saved.</template>
+      <template v-else-if="ranked">60s only · Verified email required · Skips cost points · Results saved</template>
+      <template v-else>Skips are free · Results saved</template>
+    </p>
+    <div class="ra-actions">
+      <button class="ra-primary" data-testid="arena-start" @click="$emit('start')">Start {{ durationS }}s sprint</button>
+      <button data-testid="arena-drill-open" @click="$emit('drill')">Warm-up drill</button>
+    </div>
+    <p class="my-5 text-sm text-muted"><kbd>Tab</kbd> skip · <kbd>Esc</kbd> twice to quit · Keep this tab visible</p>
+    <section class="mt-7 border-t border-line pt-5">
+      <h2 class="ra-label">Spanish keyboard guide</h2>
+      <p class="mt-2 text-sm text-muted">Use US key positions. “+” means together. “→” means release, then press the next key.</p>
+      <ul class="my-5 grid gap-3 md:grid-cols-[1fr_1.5fr_1fr]" data-testid="arena-cheatsheet">
+        <li v-for="group in groups" :key="group.title" class="rounded-xl border border-line bg-surface px-2 py-4">
+          <h3 class="text-sm font-medium text-muted">{{ group.title }}</h3>
+          <p class="my-2 font-display text-3xl font-semibold text-[#cec5ff]" lang="es">
+            {{ group.entries.map(entry => entry.char).join(" ") }}
+          </p>
+          <div v-if="group.entries[0]" class="flex flex-wrap items-center justify-center gap-1.5">
+            <template v-if="group.entries[0].steps[0]?.shift"><kbd>Shift</kbd> + </template>
+            <kbd>{{ group.entries[0].steps[0]?.label }}</kbd>
+            <template v-if="group.entries[0].steps.length > 1">
+              <span aria-hidden="true">→</span><span class="sr-only">then</span>
+              <kbd v-for="entry in group.entries" :key="entry.char">{{ entry.steps[1]?.label }}</kbd>
+            </template>
+          </div>
+          <p class="mt-3 text-sm text-muted">
+            <template v-if="group.entries.length > 1">Press apostrophe, then one vowel.</template>
+            <template v-else-if="group.entries[0]?.steps[0]?.shift">Release both keys before U.</template>
+            <template v-else>Press the semicolon key.</template>
+          </p>
         </li>
       </ul>
-      <div class="mt-4 overflow-x-auto"><ArenaKeyboard :layout="spanishLayout" :mode="keyboardMode" /></div>
+      <div class="overflow-x-auto"><ArenaKeyboard :layout="spanishLayout" :mode="keyboardMode" hide-compact-hint /></div>
     </section>
-
-    <div class="flex flex-wrap items-center gap-3">
-      <button
-        type="button"
-        class="rounded-md bg-accent px-5 py-2 font-medium text-white hover:bg-accent-strong"
-        data-testid="arena-start"
-        @click="$emit('start')"
-      >
-        Start {{ durationS }}s sprint
-      </button>
-      <button
-        type="button"
-        class="rounded-md border border-line px-4 py-2 text-ink hover:border-accent"
-        data-testid="arena-drill-open"
-        @click="$emit('drill')"
-      >
-        Warm-up drill (optional)
-      </button>
-      <p class="text-xs text-muted">Tab skips a word · Esc twice quits · keep this tab visible while you type</p>
-    </div>
   </div>
 </template>
+
+<style scoped>
+.ra kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 2rem;
+  min-height: 2rem;
+  background: #141a33;
+  border-bottom-width: 3px;
+  font-weight: 600;
+}
+</style>

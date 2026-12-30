@@ -1,5 +1,7 @@
 # Spanish Reflex Arena · Stage 3
 
+This guide builds the historical V1 prerequisite. For a fresh local installation follow the [complete setup order](CONTENT_PIPELINE.md). Do not reseed an expanded installation.
+
 This backend-only change introduces no endpoints. Use PostgreSQL 16 and the
 backend's existing Python environment. From Source-code/Backend in PowerShell,
 with the intended local DATABASE_URL and a separate TEST_DATABASE_URL set:
@@ -22,7 +24,7 @@ a local folder outside the checkout.
 
 ## Accepted pilot or new build?
 
-For the accepted Spanish V1, extract the teammate ZIP under `$HOME/arena-data` and skip to [teammate setup](#quality-pass-and-teammate-setup). Use the candidate digest in the [acceptance record](../../../Documentation/Implementation/arena-stage3-acceptance.md). The seed extra is needed only for regeneration. Keep attribution with the files and see the [data licence](../../../DATA_LICENSE.md).
+For the accepted Spanish V1, extract the teammate ZIP under `$HOME/arena-data` and skip to [teammate setup](#quality-pass-and-teammate-setup). Use the candidate digest in the [acceptance record](../../../Documentation/Implementation/arena-acceptance.md#stage-3). The seed extra is needed only for regeneration. Keep attribution with the files and see the [data licence](../../../DATA_LICENSE.md).
 
 ## Build and inspect
 
@@ -90,12 +92,7 @@ gloss stops a new seed for manual review. Correct the override to preserve the
 original meaning or handle the change in a separately reviewed migration.
 Shared entries are insert-only here. Seed runs never remove previous words.
 
-Stage 4 should call await load_pool(session, pool_id) once, then
-build_batch(pool, rng, exclude_ids, size=30) with session-issued UUIDs.
-Use a server-controlled random source for real sessions. Read prompt and
-grading data from ArenaMember for that pool, never live vocabulary. Fewer
-than 30 eligible words raises ValueError for the default batch. The offline
-simulation uses 100,000 independent initial batches and seed 20261220.
+The original simulation uses 100,000 independent initial batches and seed 20261220. Live sessions use server-controlled randomness and read prompts and answers from frozen members. The default batch needs 30 eligible words. See [Arena V2](ARENA_V2.md) for the current selection rules.
 Synthetic tests do not certify the actual Spanish distribution.
 
 ## Quality pass and teammate setup

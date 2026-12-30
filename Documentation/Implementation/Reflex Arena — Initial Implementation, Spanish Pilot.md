@@ -1,8 +1,10 @@
 # Reflex Arena — Initial Implementation, Spanish Pilot
 
-21 December 2026 · Spanish pilot
+21 December 2026 · Spanish pilot · Updated 30 December 2026
 
-Target design: [`../Proposal/reflex_arena.md`](../Proposal/reflex_arena.md) — read it first; this doc does not repeat it. It records **what is being built, in what order, and how each stage is checked**: a language-agnostic engine proven on Spanish, **client-only first** (Stages 1–2: no server, no database, no network), then the backend words and verified sprints (Stages 3–4). Stage 4 passed locally. Stage 4.5 is current. Deployment follows before Stage 5.
+**Stage 4.5 passed locally.** [Acceptance](arena-acceptance.md) · [Deployment checklist](arena-deployment.md#deployment-checklist) · [Spanish release setup](../../Source-code/Backend/extra_content/ARENA_V2.md)
+
+The [proposal](../Proposal/reflex_arena.md) describes the target design. This ladder records how the Spanish text pilot progressed from a client-only engine to server-verified sprints. Sections 3–6 retain the stage history. Section 6.1 describes the current release.
 
 ## 1. Scope and Decision
 
@@ -62,7 +64,7 @@ Examples: `KeyC KeyA KeyF Quote KeyE` → `café`, 5 units, 0 deleted. `Quote Ke
 ### 3.4 `scoreRun`
 The server derives the Ranked skip cost from the frozen accepted answers. The client uses the same issued list. Unranked skips have no penalty. Previously saved runs retain their recorded scores. Deploy both sides together between sessions.
 
-Per-word input `{word_id, typed_answer, reaction_ms, deleted_units, is_skipped, effort_units}`; rules are proposal §5 (deletions on skipped or unfinished words excluded, unfinished last word ignored, `skip_penalty = max(2, ceil(0.5 × minimum accepted effort_units))`, tie-breakers per §5.3). Rounding is half up. Worked example: 40 words touched at 6 units, 38 solved, 2 skipped, 12 deleted units → solved 228, accuracy 228 ÷ 240 = 0.95, penalties 2 × 3 = 6, Net Score `round(228 × 0.95 − 6)` = **211**.
+Per-word input `{word_id, typed_answer, reaction_ms, deleted_units, is_skipped, effort_units}`; rules are proposal §5 (deletions on skipped or unfinished words excluded, unfinished last word excluded from scoring, `skip_penalty = max(2, ceil(0.5 × minimum accepted effort_units))`, tie-breakers per §5.3). Rounding is half up. Worked example: 40 words touched at 6 units, 38 solved, 2 skipped, 12 deleted units → solved 228, accuracy 228 ÷ 240 = 0.95, penalties 2 × 3 = 6, Net Score `round(228 × 0.95 − 6)` = **211**.
 
 ### 3.5 Fixtures and tests
 About 50 Spanish words `{id, prompt, pos?, context_hint?, answer, accepted_answers[], effort_units}` covering plain words, each accent, `ñ`, `ü`, short and long words, a synonym set with different lengths, and a prefix pair. The word list and expected values live in the code and test files, not here.
@@ -92,7 +94,7 @@ Route `/app/arena` inside the existing signed-in layout. **No network calls, no 
 | **Quit** | `Esc` shows a non-blocking banner "Press Esc again to quit" for 2 s; a second `Esc` inside it returns to the lobby with no result. Typing continues and the clock keeps running. There is no pause. |
 | **Hidden tab** | Page hidden more than 1.5 s in total (`visibilitychange`) voids the run with a message |
 | **Focus lost** | On window `blur`, an overlay "Keyboard focus lost — click the page to keep typing (the clock is still running)"; removed on `focus`; never voids the run |
-| **Results** | Net Score, words solved, accuracy, skips, sec/word, and the **skipped-word review** with the full disambiguated form (`Add to Track A Study Deck` appears, disabled, until Track A exposes it) |
+| **Results** | Original client-only summary with skipped words. See §6.1 for the current review filters, timing and typing accuracy. |
 
 **On-screen keyboard (proposed geometry — confirm once seen).** An ANSI-shaped, three-row letter keyboard including the `;` and `'` keys. Each keycap shows its QWERTY label with the target character; `;` shows `ñ` large and `;` small, `'` shows `´` (and `¨` while `Shift` is held). Keys glow for ~150 ms on press, and a pending accent glows until resolved. **Beginner** (default) shows all keys, **Compact** shows only `;` and `'` plus a hint line "´ + a e i o u", **Hidden** shows nothing; the choice is kept in `localStorage`. Legends come from layout data.
 
@@ -109,7 +111,7 @@ All decisions are settled in proposal §14 (#20, 21, 22, 28, 40, 48, 49).
 **Deliverables** (implemented): `vocabulary` in the shared `Content` module, the pool tables and the batch builder in `reflex_arena`, an idempotent seed script, a Python `effort_units`, and the simulation. **No public endpoints** — Stage 4 exposes them.
 
 - **`vocabulary`:** `id` (UUIDv5), `language_code`, `target_word` (canonical answer), `reading` (nullable), `sense_tag`, `pos`, `primary_english_gloss`, `context_hint` (nullable), `accepted_answers` (JSONB), `grapheme_count`, `effort_units`, `frequency_rank`, `source`. Unique on `(language_code, target_word, reading, sense_tag)`.
-- **Pool tables:** a pool row (`pool_version`, language, effort-bin edges) and its member list. Ranked uses the frozen `pool_version = 1`.
+- **Pool tables:** a pool row (`pool_version`, language, effort-bin edges) and its members. Stage 3 established frozen V1. See §6.1 for V2 selection.
 - **Seed pipeline:** frozen `wordfreq` ranking → Kaikki form-of lemma mapping → per-lemma frequency (omit forms with competing function-word readings, split remaining ambiguous forms equally) → keep nouns, infinitive verbs, adjectives, adverbs → rank → first 2,000 → glosses, `accepted_answers`, units → collision detection and `context_hint` passes 1–2 → hand-fixed review file for leftovers.
 - **ID example:** `uuid5(NAMESPACE, "es|tener||verb.1")` — the same inputs give the same ID in every environment; a corrected spelling creates a new entry.
 - **Batch builder:** a pure function `build_batch(pool, rng, exclude_ids, size=30)` — 3 effort bins at the pool's quantiles, a proportional quota per bin by randomized rounding, uniform sampling without replacement inside each bin. A seeded RNG makes tests reproducible.
@@ -118,7 +120,7 @@ All decisions are settled in proposal §14 (#20, 21, 22, 28, 40, 48, 49).
 
 **Verified.** The approved tests cover stable IDs, parity, batch properties, simulation and idempotent import. The vocabulary review covers the first 100 entries and a separate sample of 50.
 
-**Done.** The Track A lead approved the schema. The project owner accepted the corrected Spanish V1 pool on 21 December 2026. See [evidence, limitations and handoff](arena-stage3-acceptance.md).
+**Done.** The Track A lead approved the schema. The project owner accepted the corrected Spanish V1 pool on 21 December 2026. See [evidence, limitations and handoff](arena-acceptance.md#stage-3).
 
 ### Stage 3 quality check and Track A handoff
 
@@ -149,23 +151,42 @@ Rules are in [proposal §8](../Proposal/reflex_arena.md#8-wire-contract--layered
 
 Submit an exact ordered prefix, including skips and excluding the unfinished prompt. An empty prefix is valid. Record prompt-to-action milliseconds, partial skipped input and solved effort per full sprint second. Physical mapped input only. Retry after 1, 2, 4 and 8 seconds. Pending data is scoped by user and expires after 24 hours on recovery. The server never extends its +60 second deadline for new saves.
 
-**Local acceptance.** See the [Stage 4 evidence and deployment checklist](arena-stage4-acceptance.md). The deployed portion of the original question moves to the deployment milestone under proposal decision #60.
+**Local acceptance.** See [Stage 4 evidence](arena-acceptance.md#stage-4). Decision #60 reserves hosted acceptance for [deployment](arena-deployment.md).
 
-**Session requirement — canonical answers.** Track both issued UUIDs and NFC-normalized, case-folded canonical spellings across all batches, including skipped words. Keep accents significant. Two senses of `mejor` can have separate learning histories but must share a single appearance limit per sprint. Select at most one occurrence per spelling, including within the first batch. Preserve distinct vocabulary IDs and frozen membership. If eligible spellings run out, fail explicitly without reissuing a word. Test a same-batch collision, a later refill, case and combining marks, and exhaustion. Rerun the exposure and effort simulation and check multi-batch sessions before accepting the new sampler. Stage 3 currently excludes IDs only.
+**Session requirement — canonical answers.** Track both issued UUIDs and NFC-normalized, case-folded canonical spellings across all batches, including skipped words. Keep accents significant. Two senses of `mejor` can have separate learning histories but must share a single appearance limit per sprint. Select at most one occurrence per spelling, including within the first batch. Preserve distinct vocabulary IDs and frozen membership. If eligible spellings run out, fail explicitly without reissuing a word. Test a same-batch collision, a later refill, case and combining marks, and exhaustion. Rerun the exposure and effort simulation and check multi-batch sessions before accepting the new sampler. Stage 3 originally excluded IDs only.
 
 **Approved test scope (#61):** backend — every reject path (wrong owner, replay returns the original, early and late submit, unissued word, blown time budget), mismatch scoring, one open session per user, `/begin` timeout, `/next-batch` order and limit, the unverified-email block at `/start`, parity vectors, half-up rounding; one Playwright happy-path E2E on the cross-site setup the Identity work established.
 
-### 6.1 Stage 4.5 — Vocabulary and UI refinement
+### 6.1 Stage 4.5 — Spanish V2 and the sprint interface
 
-Start with the accepted pool and review all 2,000 entries. Flag unclear senses, register, regional usage and overlapping prompts. Review `ruta`, `seguro`, `estilar` and the two “food” entries first. Preserve shared IDs, existing learner progress, frozen pool versions and historical runs. Agree on any new version and its activation with Track A before changing data.
+**Done locally on 30 December 2026.** [Acceptance evidence](arena-acceptance.md#stage-45) covers the reviewed release, session selection and user interface. Fluent review of ambiguous senses remains open.
 
-Review the lobby mode selector, duration controls, keyboard options, prompt separators and the zero-solved accuracy display. Keep score calculations unchanged. These are review targets. No replacement vocabulary or UI design has been approved yet.
+#### Catalogue and session boundaries
 
-Before closing 4.5, replay the flagged cases, check keyboard usability and contrast, verify equivalent-question handling across refills, and repeat the Stage 3 exposure and effort gates and scoring parity checks. Obtain separate approval for new or changed automation tests.
+Content owns vocabulary identity. The [offline pipeline](../../Source-code/Backend/extra_content/CONTENT_PIPELINE.md) starts from the reviewed V1 seed, screens senses and separates timed eligibility from learning eligibility. Reuse a UUID for the same sense. Give a changed meaning its own identity and retain the prior progress and history. Never infer a progress transfer from a shared spelling.
+
+Immersion keeps the original C lesson selection plus 84 refills. The same sense in multiple topics shares one progress record. Arena uses 2,000 frozen C.3 members. A shared identity can have different cues and accepted spellings in the two exercises. Read the Arena prompt, hint, answers and effort from the session's pool. Never overwrite the learning presentation with an Arena edit.
+
+Both modes select approved V2 for new starts when available. A missing or unrecognised V2 manifest or an explicit V1 override can leave starts on V1. Check the actual session version before release. Refills and grading keep the original pool. Exclude repeated canonical spellings and equivalent tasks (normalised cue, part of speech and hint) within and across batches. Keep the original batch for retries.
+
+#### Scoring and feedback
+
+Ranked skips cost half the minimum accepted typing effort, rounded up with a floor of two. Solves earn the effort of the spelling actually entered. For “to find”, *hallar* earns six and *encontrar* earns nine. Either prompt costs three to skip. Unranked skips cost zero. Batch balancing still uses canonical effort.
+
+| Screen | Behaviour |
+|---|---|
+| Lobby | Start in Unranked with 30s or 60s. Ranked locks 60s and explains the email gate and skip cost. Practice is unsaved. |
+| Input | The physical keyboard guide groups ñ, accented vowels and ü. A plus sign means press together. An arrow means release before the next key. Beginner, Compact and Hidden control the preview. Track A keeps the shared mapping. |
+| Sprint | Separate the cue, part of speech and hint. Preserve punctuation in the issued cue and require accents. The final active prompt can be reviewed even if no key was pressed. No prompt is added while waiting for a refill. |
+| Results | Show the server score for saved runs. Needs Review contains skips and the unfinished word. Solved shows the accepted spelling typed. All Words preserves encounter order. A timeout adds no skip, penalty or submission event. Older pending summaries may contain only skips. |
+| Typing Accuracy | Divide solved effort by solved effort plus deletions on solved prompts. Display **—** when the denominator is zero. The stored convention and score remain unchanged. |
+| Avg. Solve Time | Average prompt-to-correct-answer milliseconds for solved words only. Display seconds to one decimal place. Show **—** for zero solves, missing timing or disagreement about graded answers. This local feedback metric is separate from server effort per sprint second. |
+
+The review list does not write to Track A. Study Deck controls are hidden. Example sentences, broader language review and any future integration need separate decisions.
 
 ### 6.2 Deployment acceptance
 
-After Stage 4.5, run the [deployment checklist](arena-stage4-acceptance.md#deployment-checklist). Record evidence against the deployed revision and pool version before opening Stage 5.
+[Deployment](arena-deployment.md) is current. Verify the hosted V2 selection, authentication, scoring and recovery before Stage 5. Record hosted results against their deployed revision separately from [local regression](arena-acceptance.md#local-regression).
 
 ## 7. Build Ladder
 
@@ -175,10 +196,10 @@ Exactly one stage is `current`.
 | --- | --- | --- |
 | 1 | Engine core, client-only (§3) | **done** |
 | 2 | Sprint loop UI, client-only (§4) | **done** |
-| 3 | Words & balanced batches, backend (§5) | **done** · [acceptance](arena-stage3-acceptance.md) |
-| 4 | Sessions and submission (§6) | done locally · [evidence](arena-stage4-acceptance.md) |
-| 4.5 | Vocabulary and UI refinement (§6.1) | **current** |
-| Deployment | Cross-site verification on real Neon (§6.2) | next · requires Stage 4.5 |
+| 3 | Words & balanced batches, backend (§5) | **done** · [acceptance](arena-acceptance.md#stage-3) |
+| 4 | Sessions and submission (§6) | done locally · [evidence](arena-acceptance.md#stage-4) |
+| 4.5 | Vocabulary and UI refinement (§6.1) | done locally · [evidence](arena-acceptance.md#stage-45) |
+| Deployment | Cross-site verification on real Neon (§6.2) | **current** · [checklist](arena-deployment.md#deployment-checklist) |
 | 5 | Leaderboard: Ranked `60s Standard` (Text), best run per user, input-method filter, soft email gate, ceiling enforced | blocked · deployment acceptance and decisions #27, #34 and #35 |
 | 6 | Japanese | queued |
 | 7 | OS-keyboard path and per-run `input_method` | queued |
@@ -197,7 +218,7 @@ Planning estimates in focused working days. No measured durations are available 
 | Stage | Days | Depends on |
 |---|---|---|
 | 4 | 5–7 | Shared user export and test approval |
-| 4.5 | TBD | Local Stage 4 acceptance |
+| 4.5 | Completed locally on 30 December 2026 | Local Stage 4 acceptance |
 | Deployment | TBD | Stage 4.5 and an approved Neon test environment |
 | 5 | 4–6 | Deployment acceptance and leaderboard decisions |
 
@@ -211,4 +232,4 @@ Size Stage 6 and later when each becomes next.
 
 ## 10. Baseline (Axiom 6)
 
-The pre-Stage 4 baseline was 177 backend and 451 frontend passes at `d1178d9`. The [local verification record](arena-stage4-acceptance.md) reports 199 and 459 passes respectively. Recheck both suites on the integrated branch before Stage 4.5 implementation.
+The pre-Stage 4 baseline at `d1178d9` and subsequent results are in the [acceptance record](arena-acceptance.md). Before each new milestone, verify the current revision and run the [test procedure](../../Source-code/Tests/README.md).

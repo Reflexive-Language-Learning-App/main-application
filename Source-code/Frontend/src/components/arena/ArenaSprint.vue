@@ -139,7 +139,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="relative flex flex-1 flex-col items-center gap-8" data-testid="arena-sprint">
+  <div class="relative flex flex-1 flex-col items-center gap-5 py-3" data-testid="arena-sprint">
     <!-- Non-blocking banners: typing and the clock carry on underneath both. -->
     <div class="pointer-events-none fixed inset-x-0 top-16 z-10 flex flex-col items-center gap-2 px-4">
       <p
@@ -168,17 +168,17 @@ onBeforeUnmount(() => {
     </template>
 
     <template v-else>
-      <div class="w-full max-w-2xl">
+      <div class="w-full max-w-3xl">
         <div class="flex items-baseline justify-between text-sm text-muted">
           <span data-testid="arena-solved">Solved {{ snap.wordsSolved }}</span>
-          <span class="font-display text-2xl text-ink tabular-nums" data-testid="arena-time">{{ secondsLeft }}s</span>
+          <span class="font-display text-4xl font-semibold text-[#c5baff] tabular-nums" data-testid="arena-time">{{ secondsLeft }}s</span>
           <span data-testid="arena-skips">Skips {{ snap.skips }}</span>
         </div>
-        <div class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-night-surface">
-          <div class="h-full rounded-full bg-accent" :style="{ width: `${progress * 100}%` }" data-testid="arena-progress" />
+        <div class="mt-2 h-1 w-full overflow-hidden rounded-full bg-night-line">
+          <div class="h-full rounded-full bg-[#b9afff]" :style="{ width: `${progress * 100}%` }" data-testid="arena-progress" />
         </div>
       </div>
-      <div class="flex flex-1 items-center">
+      <div class="flex w-full max-w-3xl flex-1 items-center justify-center">
         <p v-if="empty" role="status">{{ exhausted ? "All available words completed. Waiting for the timer." : "Reconnecting…" }}</p>
         <ArenaPromptCard v-else :word="snap.word" :buffer="snap.buffer" :pending-glyph="pendingGlyph" />
       </div>
@@ -191,6 +191,6 @@ onBeforeUnmount(() => {
       :pending-accent="snap.pendingAccent"
       :shift="shiftHeld"
     />
-    <p class="text-xs text-muted">Tab skips a word · Esc twice quits</p>
+    <p class="text-xs text-muted"><kbd>Tab</kbd> skip · <kbd>Esc</kbd> twice to quit</p>
   </div>
 </template>

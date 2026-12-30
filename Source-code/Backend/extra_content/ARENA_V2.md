@@ -1,11 +1,13 @@
 # Stage 4.5E.3 — Spanish Arena V2
 
+[Local setup order](CONTENT_PIPELINE.md) · [Release evidence](../../../Documentation/Implementation/arena-acceptance.md#stage-45) · [Hosted checks](../../../Documentation/Implementation/arena-deployment.md)
+
 The question for this release is whether newly started Ranked and Unranked sessions can use the accepted C.3 selection while preserving prior sessions, study topics and schedules. The local rehearsal passed. Nothing here seeds hosted databases.
 
 ## Release boundaries
 
-- This incremental patch assumes main 4fc3a5a plus 4.5D, E.1 and the Ranked skip patch. No new Alembic revision. Stage C.3 data and acceptance files remain external.
-- Apply the backend patch and restart all workers to use the new selector. An unpatched server still selects V1 even when the database contains V2. A patched server without the approved V2 selects V1.
+- The current checkout contains the V2 selector. Data archives and acceptance files remain external. Pool activation adds no schema migration.
+- Use a consistent application revision across workers. Without an approved V2 manifest or with the V1 override, new starts can select V1. Check the selected version explicitly.
 - The release verifies the exact C.3 identity file, acceptance summary, snapshot and existing Track A data. It requires the original Spanish V1 and the complete 2,084-card Track A extension. A different release needs new review and pins.
 - Content retains 2,248 existing rows and receives six marked Arena-only identities. They are excluded from general learning, topics and review. The 1,994 shared identities keep their existing Content data. C.3 timed prompts, hints and accepted answers belong to the frozen Arena members. The original C pilot alone is insufficient for this importer.
 - Sessions retain their issued pool ID for retries, refills and grading. Starts still replace another live sprint for the same account under Stage 4 rules. V2 batches exclude equivalent prompts by normalized cue, POS and hint, plus canonical spellings. A repeated batch index returns the original ordered IDs. The server uses frozen accepted answers for grading. Skip costs use minimum accepted effort. Solved-word credit follows actual input.
@@ -41,4 +43,4 @@ ORDER BY started_at DESC LIMIT 5;
 
 Set ARENA_FORCE_V1=true in the backend worker environment and restart every worker to send new starts to V1. V1 contains 19 cards flagged by the newer screening policy. Prefer pausing public play if sensitive content must stay unavailable. Remove the override and restart to resume V2. Keep both frozen pools and all progress. Full backup restoration is a separate destructive operation that can lose later activity.
 
-The pinned report covers two 100,000-batch trials and 100 sessions of eight batches. Both trials passed with no exposure failures and 99.957% of effort totals within tolerance. The local database rehearsal additionally exercised ten batches for each mode, retry consistency, submission replay, V1 fallback, unchanged learning data and repeat import. These are backend checks. Browser verification, hosted deployment, cross-site recovery and deferred fluent review remain open. No board or speed rule was added.
+Local C.3 sampling, import, rollback selection and an authenticated V2 Chromium sprint passed. See the [acceptance record](../../../Documentation/Implementation/arena-acceptance.md) for the scope and remaining editorial work. Hosted recovery, Neon checks, boards and speed enforcement remain open.

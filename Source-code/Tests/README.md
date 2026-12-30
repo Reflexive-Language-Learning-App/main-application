@@ -6,11 +6,11 @@
   - `playwright.config.ts` — cross-site session cookie round trip (real backend, two HTTPS origins). `npm run test:e2e`.
   - `playwright.mobile.config.ts` — Settings mobile layout: no sideways scroll, 44px tap targets, no iOS focus-zoom, desktop sidebar unchanged. Starts Vite itself and stubs the API. `npm run test:e2e:mobile`.
 
-The [Stage 3 acceptance record](../../Documentation/Implementation/arena-stage3-acceptance.md) covers backend seed, quality, snapshot, effort and batch checks. The frontend suite includes Arena engine and sprint tests. See the [backend guide](../Backend/extra_content/ARENA_STAGE3.md) for setup. Fixture tests and real-pool acceptance are separate checks.
+The [Stage 3 acceptance record](../../Documentation/Implementation/arena-acceptance.md#stage-3) covers backend seed, quality, snapshot, effort and batch checks. The frontend suite includes Arena engine and sprint tests. See the [backend guide](../Backend/extra_content/ARENA_STAGE3.md) for setup. Fixture tests and real-pool acceptance are separate checks.
 
 ## Reflex Arena verification
 
-The [Stage 4 record](../../Documentation/Implementation/arena-stage4-acceptance.md) distinguishes fixture tests, real-pool validation, manual checks and pending Neon acceptance. The isolated run passed 199 backend tests and 459 frontend tests.
+The [acceptance record](../../Documentation/Implementation/arena-acceptance.md#local-regression) separates historical tests, V2 sampling, browser checks and stored results. Keep [hosted evidence](../../Documentation/Implementation/arena-deployment.md) separate. The SMTP fixtures need a working `openssl` executable. On Windows, verify `where openssl` and `openssl version` in the test shell if certificate setup fails.
 
 From `Source-code/Backend`, activate the virtual environment. Keep `DATABASE_URL` pointed at development. Create a separate test database once on the same server and set `TEST_DATABASE_URL` in `.env` using `.env.example` as a guide. Use your own role, password and port. Native PostgreSQL commonly uses 5432 and the project Docker service uses 5433. CI creates `arena_test` automatically.
 
@@ -22,20 +22,17 @@ For routine tests run
 python -m pytest -c pyproject.toml ../Tests/Backend -q
 ```
 
-For migration verification only, open a separate CMD window in the same directory and activate the virtual environment. Set `DATABASE_URL` in that window to your disposable test URL. Confirm the target before upgrading. Close the window before running pytest so the development setting is restored. Only run the downgrade and second upgrade on a disposable Stage 4 database at revision `7e19b27dc401`.
+For migration verification, use a separate CMD window with the virtual environment activated. Set `DATABASE_URL` there to a fresh disposable database, verify its name, then run the commands below. Close that window before pytest. The historical Stage 4 downgrade check targeted a specific revision. Do not run it as part of current setup.
 
 ```cmd
 alembic heads
 alembic upgrade head
 alembic current
-alembic downgrade -1
-alembic upgrade head
-alembic check
 ```
 
-From `Source-code/Frontend` in a Git checkout, run `npm ci`, `npm run test:unit` and `npm run build`. For the accepted dataset, use the [snapshot verifier](../Backend/extra_content/ARENA_STAGE3.md) without `--apply`.
+Use a compatible Node 22 release (22.24.0 was checked locally). From `Source-code/Frontend` in a Git checkout run `npm ci`, `npm run test:unit`, `npm run build` and `node ../Tests/check-pwa.mjs`. If workers time out at startup, rerun the affected files with `--maxWorkers=1` and record both attempts. Verify the [V2 snapshot](../Backend/extra_content/ARENA_V2.md) without `--apply`.
 
-The opt-in Arena test creates an account and a saved run. Use an authorized, seeded test environment. Start the frontend and backend separately, set `FRONTEND_ORIGIN` to the test frontend and confirm that it targets the test API. From `Source-code/Tests/E2E` in CMD run
+The opt-in Arena test creates an account and a saved run. Use a separate disposable database with the approved Spanish V2 pool. Keep the pytest database unseeded. Start the frontend and API on distinct HTTPS sites. Set `FRONTEND_ORIGIN`, check `VITE_API_BASE_URL` and allow the test frontend in backend CORS. Confirm the session pool version independently. From `Source-code/Tests/E2E` in CMD run
 
 ```cmd
 npm ci

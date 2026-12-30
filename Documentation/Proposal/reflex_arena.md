@@ -1,6 +1,6 @@
 # Reflex Arena (Track B) — Design & Scoring Proposal
 
-> **Status** · [Stage 4 passed locally](../Implementation/arena-stage4-acceptance.md). The [build ladder](../Implementation/README.md) now places Stage 4.5 before deployment. Real Neon acceptance is required before Stage 5.
+> **Status** · [Stage 4.5 passed locally](../Implementation/arena-acceptance.md#stage-45). [Deployment](../Implementation/arena-deployment.md) is current. Hosted Neon and cross-site acceptance are required before Stage 5.
 > **Location:** `Documentation/Proposal/reflex_arena.md`
 > **Related Docs:** [`project_axioms.md`](../Foundational/project_axioms.md), [`tech_stack.md`](../Foundational/tech_stack.md), [`pre_implementation_decisions.md`](pre_implementation_decisions.md), [`track-a-v1/`](track-a-v1/README.md) (Track A), [`../Foundational/design-notes.md`](../Foundational/design-notes.md) (Identity & Auth decisions)
 > **Labels used below:** **[V1]** ships in the first release (Stages 1–5) · **[Later]** designed but deliberately not in V1 · **[Cut]** rejected. Decision status for every question lives in [§14](#14-decision-register).
@@ -96,7 +96,7 @@ A timed sprint card must be scannable in `< 150ms`, so `context_hint` is strictl
 | **Text Mode** | Primary prompt large & centered (e.g., **spicy**). Small muted pills underneath: `[adj]` `taste` *(rendered only when `context_hint` is non-null; add a `3 chars` pill only if synonyms still collide)*. | **[V1]** |
 | **Image Mode** | **No `context_hint` by default** — the image itself disambiguates. Optional tiny `[pos]` pill only if a noun/verb image is ambiguous. | **[Later]** |
 | **Audio Mode** | Grades on the **phonetic reading** so homophones (e.g., `はし`) never fail unfairly. No hint during playback; show the full sense (`橋 · はし — bridge`) on the post-answer / skip reveal. | **[Later]** |
-| **Skip Review & Track A Cards** | Full disambiguated form: `辛い（からい）— spicy (taste)`. | **[V1]** (review screen) |
+| **Word review** | Show the full answer, cue, part of speech and hint. Include an active prompt at timeout without a skip penalty. | **[V1]** (review screen) |
 
 **Schema additions on `vocabulary`:** `pos VARCHAR(16)` and `context_hint VARCHAR(24) NULL`.
 
@@ -131,10 +131,11 @@ Under auto-advance there is no "wrong submit," and IME intermediates (`k` before
 \text{Typing Accuracy} = \frac{\text{solved\_units}}{\text{solved\_units} + \text{deleted\_units}}
 ```
 
-- **Only words that end solved count.** `deleted_units` are the deletions made while typing words that were then solved. Deletions on a word that ends skipped, or unfinished at the timer, are still logged but excluded from accuracy — a skip already carries its own penalty, so it is not punished twice.
+- **Only words that end solved count.** Exclude deletions on skipped or unfinished words. When the denominator is zero, the stored convention is 1 and the interface displays **—**. An unfinished word stays in the local review and never enters the submission.
 - **Deleting a character removes the units it earned:** a plain letter or `ñ` is 1 unit; an accented vowel or `ü` is 2 (§10.2). A stray or cancelled dead-key accent is 1 deleted unit.
 - **Japanese Romaji smoothing [Later]:** Deleting a committed Kana counts as `1.0` deleted unit; deleting an uncommitted Latin consonant in the `wanakana` buffer counts as `0.5` deleted units.
 - **Skips are tracked separately** from `Typing Accuracy` so players can tell spelling slips from unknown vocabulary.
+- **Avg. Solve Time** is the mean prompt-to-correct-answer interval for solved words, in seconds. Show **—** if no reliable average exists. This feedback does not affect score, skip cost or the server speed metric.
 
 ### 5.2 Proportional `Tab`-Skip Penalty **[V1]**
 In Ranked, pressing Tab skips the current word and applies a backend-enforced deduction. Unranked skips cost zero.
@@ -145,7 +146,7 @@ In Ranked, pressing Tab skips the current word and applies a backend-enforced de
 
 Compute the minimum over the frozen accepted answers with the same accent-aware effort function as for solved words. A prompt accepting both `hallar` and `encontrar` always costs 3 on a Ranked skip. A correct answer still earns 6 or 9 units respectively. Ignore partial input and deletions on skips.
 
-- **No answer-reveal lockout.** The penalty already makes skipping a net loss (skipping a long word saves less time than the points it costs), and a one-second flash of foreign script is rarely readable. Skipped words are instead shown together on the **end-of-sprint review screen** with their full disambiguated form (§3.3), so learning happens when there is time to read.
+- **Review after the sprint.** Needs Review combines skipped prompts with any final unfinished prompt. Only explicit Ranked skips incur a penalty. Solved shows the spelling entered and All Words keeps encounter order. Review preserves the cue, part of speech, hint and alternatives.
 - **Accidental double-skip guard:** held-key repeats (`event.repeat`) are ignored and a **250 ms** cooldown follows each skip (tunable constant).
 - In Unranked / Zen modes a skip carries no deduction.
 
@@ -162,8 +163,9 @@ This is simply "units solved, scaled by accuracy, minus skip penalties" (it alge
 3. Higher `Words Solved`
 4. Earlier `created_at` timestamp
 
-### 5.4 The unfinished last word **[V1 rule, flagged for a later version]**
-A word half-typed when the timer ends is ignored entirely — neither solved nor deleted. This costs at most one word per sprint and keeps server verification trivial. **To fix in a later version:** partial credit for the correctly typed prefix, which needs a server-verified prefix rule.
+### 5.4 The unfinished last word
+
+When time expires, the active word appears in Needs Review with its accepted answers and a no-penalty label, even if the player typed nothing. The client submits no event for it. It contributes no points, skip, deletion cost or solve time. If the queue is empty, there is no final prompt to reveal. Partial credit remains a future proposal requiring server verification.
 
 ---
 
@@ -171,7 +173,7 @@ A word half-typed when the timer ends is ignored entirely — neither solved nor
 
 ## 6. Struggling-Word Detection & Mode Repetition Rules **[Later — needs Track A]**
 
-Struggling-word detection is mathematically independent from `Net Score`, but consumes the exact same per-word telemetry (`word_id`, `effort_units`, `reaction_ms`, `deleted_units`, `is_skipped`). **V1 does not compute it** (no FSRS exists yet); V1 only logs the per-word results (§8) so it can be computed retroactively.
+Future struggling-word detection could use per-word timing, deletions and skips independently of `Net Score`. Arena currently records graded results (§8). It does not update Track A schedules.
 
 ### 6.1 Personal Rolling Baseline Formula
 Rather than comparing learners against an artificial native-speaker dataset (none exists across 10 languages, and a beginner would have 100% of their vocabulary flagged against one), maintain a **separate rolling median** (over the user's last 50 solved words) per `(language_code, modality)`:
@@ -203,7 +205,7 @@ A word is flagged **`is_struggling = true`** if **any** of the following trigger
 | :--- | :--- | :--- |
 | **Ranked** *(Open Dictionary)* | **No (strictly forbidden)** | **No** *(never alters Ranked word selection)* |
 | **Unranked Timed** *(Closed / Studied Pool)* | **No** | **Yes** — feeds Track A FSRS + higher future unranked weight |
-| **Unranked Timed** *(Open Dictionary)* | **No** | **Opt-in only** — post-sprint 1-click *"Add to Track A Study Deck"* |
+| **Unranked Timed** *(Open Dictionary)* | **No** | Deferred. No Study Deck action or automatic learning writes. |
 | **Zen** *(Closed / Studied Pool)* | **Yes** — re-queue skipped/struggled words 1–2 batches later *after revealing the answer* | **Yes** — on session end |
 | **Zen** *(Open Dictionary)* | **Optional toggle** *(off by default)* | **Opt-in only** at session end |
 
@@ -223,7 +225,7 @@ Batch difficulty varies with word length (a batch of 2-unit words yields far mor
 
 1. Split the pool into **3 effort bins** with edges at the pool's quantiles (edges stored with the pool version).
 2. Each batch takes a fixed quota from each bin, **proportional to the pool**, using randomized rounding so the expected share is exact and the batch always has 30 words.
-3. Within a bin, sample **uniformly without replacement**, excluding words already issued in the session. Stage 4 must also prevent repeated normalized canonical spellings within or across batches. Keep sense UUIDs distinct.
+3. Within a bin, sample **uniformly without replacement**. Exclude already issued IDs and normalised canonical spellings. V2 also excludes equivalent tasks (normalised cue, POS and hint) across batches and redraws within-batch collisions. Keep sense UUIDs distinct.
 
 With quotas matching the pool's proportions every word has the same chance as any other, so no word is systematically over- or under-used, and batch totals stay in a narrow band. **Acceptance test:** over 100,000 simulated batches on the real Spanish pool, each word's frequency is within ±10% of expected and 95% of batch totals are within ±10% of the mean total.
 
@@ -317,7 +319,7 @@ In Ranked and Unranked Timed, if the page is hidden for more than **1.5 s in tot
 
 ### 8.5 Dependencies
 - **Identity & Auth** (shipped; decisions in [`../Foundational/design-notes.md`](../Foundational/design-notes.md#identity--auth-v1-emailpassword-sessions-verification-reset-account-lifecycle)): `GET /users/me`, `current_verified_user`, and a cookie-by-default / Bearer-fallback transport that handles Safari. Identity exposes verified `current_user` and active-only `current_active_user` from `profiles.py` (§14 #43). Rate limiting, guest mode and GitHub OAuth are still queued in [`../Implementation/out-of-scope-for-v1/`](../Implementation/out-of-scope-for-v1/README.md). Verification and reset emails are sent over SMTP (Gmail with an App Password by default), so the Ranked email gate works for real users.
-- **Neon.** After Stage 4.5, use the [deployment checklist](../Implementation/arena-stage4-acceptance.md#deployment-checklist). Coordinate changes to shared database settings with Identity and Track A. Keep public scores disabled until deployed verification and Stage 5 safeguards are complete.
+- **Neon.** Follow the [deployment checklist](../Implementation/arena-deployment.md#deployment-checklist). Coordinate shared settings with Identity and Track A. Keep public scores disabled until hosted verification and Stage 5 safeguards are complete.
 
 ---
 
@@ -331,7 +333,7 @@ Separate boards per language × modality × duration × timeframe would create 2
 - **One row per user:** the user's best Ranked run for that preset, ordered by §5.3.
 - **Input-method filter [V1 UI; second value arrives with Stage 7]:** every run stores its observed `input_method` (§10.5). The board has a filter (All / Keyboard / OS keyboard) rather than separate boards. The default view follows the user's most recent run's observed method; a first-time visitor gets a device guess (touch-only with no fine pointer → OS keyboard, otherwise physical). A visible chip always states the active filter, and the user's own row stays reachable.
 - **Eligibility:** signed-in users only. The **soft email-verification gate** uses the active user’s `is_verified` flag at Ranked `/start` (§8.2). Verification emails are sent over SMTP (Identity design notes), so the gate works for real users; a production mail provider is a later Identity decision.
-- **Row-Level Transparency:** clicking a row opens a **View Details** modal showing `Net Score`, `Words Solved`, `Typing Accuracy %`, `Skips`, `Sec/Word`, input method (and Japanese input mode), and date.
+- **Proposed row details.** Show net score, words solved, typing accuracy, skips, input method and date. Decide leaderboard timing metrics separately. The current local average is not a ranking rule.
 - **Timeframes:** open — Weekly / All-Time split vs. All-Time only (suggested: All-Time only, with Weekly added later) (§14 #27).
 
 ### 9.2 Private Profile / Stats Dashboard **[Later]** (Replaces Public "Most Improved")
@@ -430,7 +432,7 @@ Stages 1–5 are the complete Spanish, Text-only V1 slice. The ladder, with per-
 | 2 | Sprint loop UI (client-only) | Lobby, countdown, timer, auto-advance, skip, hidden-tab rule, on-screen keyboard, results + skipped-word review |
 | 3 | Words & balanced batches (backend) | Spanish Top-2,000 seed, stable word IDs, stratified batch builder |
 | 4 | Sessions & submit | `/start`, `/begin`, `/next-batch`, `/submit`, the §8.1 checks, stored runs |
-| 4.5 | Quality review | Vocabulary, equivalent prompts, lobby and results usability |
+| 4.5 | Completed locally | [V2 selection, equivalent prompts and sprint usability](../Implementation/arena-acceptance.md#stage-45) |
 | Deployment | Real Neon acceptance | Validate the deployed cross-site sprint and failure cases before Stage 5 |
 | 5 | Leaderboard | Ranked `60s Standard`, best run per user, filter, details, soft email gate, speed ceiling enforced |
 | 6 | Japanese | Stateful engine, JIS toggle, kana grading |
@@ -457,10 +459,10 @@ Discussed and accepted, not loose ends:
 - **No flagging or review machinery in V1.** Only physically impossible runs are rejected; suspicious ones are accepted.
 - **Hidden-tab detection misses a visible side-by-side window.** Looking a word up and typing it is still slower than typing it directly.
 - **Abandoned sessions are unlimited in V1** (logged only); rate limiting is an Identity post-milestone stage.
-- **The unfinished last word is ignored** (§5.4) — to be improved.
+- **No partial credit.** The last active prompt is review-only (§5.4).
 - **Coarse browser timers** (privacy modes can round timestamps heavily) may make honest timing look chunky; the generous ceiling and 500 ms slack absorb it.
 - **Mixed input methods share one board;** the filter separates them but does not equalise them.
-- **Deployment is pending.** Local PostgreSQL verification does not establish Neon connection behaviour. The deployment milestone follows Stage 4.5.
+- **Hosted verification is pending.** Local PostgreSQL and HTTPS checks do not establish Neon pooling, reconnection or deployment behaviour.
 
 ---
 - **CSP, CORS and the Origin allowlist are not anti-cheat controls.** They are browser-enforced and protect users from injected scripts; devtools, userscripts and non-browser clients are unaffected. CSP is still worth adding as general hardening.
@@ -483,7 +485,7 @@ Statuses: **Settled** (decided and reflected above) · **Awaiting** (needs appro
 | 4 | Cross-origin auth | Settled by Identity: cookie by default, Bearer fallback for WebKit; the Arena uses the existing API client |
 | 5 | Cold start | Manual pre-warm before demos; no pinger or Neon tuning for now |
 | 6 | Mobile & input method | Ranked open to OS keyboards; per-run observed `input_method`; filter and history-based default |
-| 7 | Net Score edge cases | Skipped-word deletions excluded from accuracy; unfinished last word ignored (fix later); formula unchanged |
+| 7 | Net Score edge cases | Exclude skipped deletions from typing accuracy. Show the unfinished prompt in local review only. Keep scoring unchanged. |
 | 8 | `deleted_units` forgery | Accepted (§13) |
 | 9 | Skip lockout | None; end-of-sprint review; `event.repeat` guard + 250 ms cooldown |
 | 10 | Timer start & window | `/begin`; two-sided window; hidden-tab rule (1.5 s) |
@@ -493,7 +495,7 @@ Statuses: **Settled** (decided and reflected above) · **Awaiting** (needs appro
 | 16 | Accented letters | Dead key (`Quote` then vowel), `ñ` on `Semicolon`; units = keystrokes; deleting an accented character costs its 2 units |
 | 19 | Prompt language | English glosses only; English assumed native; no `native_language` in V1 |
 | 20 | Batches | §7.2 stratified batches and acceptance test |
-| 21 | Word IDs & pool versions | UUIDv5 over `(language_code, target_word, reading, sense_tag)` with `sense_tag = "{pos}.{n}"` (reading empty for Spanish); frozen `pool_version = 1`; any change creates a new version and a new board |
+| 21 | Word IDs and pool versions | UUIDv5 over `(language_code, target_word, reading, sense_tag)` with `sense_tag = "{pos}.{n}"` and empty Spanish reading. Preserve historical V1. New starts use approved V2 when available. Keep future boards separated by frozen version. |
 | 22 | Licensing | [Data licence](../../DATA_LICENSE.md) and [credits](../../THIRD_PARTY_NOTICES.md) for the accepted snapshot. Verify public notices and in-app credits before launch. |
 | 23 | V1 modalities | Text only; Image, then Audio |
 | 24 | Durations | V1 30 s / 60 s; `120s` Later; `180s` cut |
@@ -514,6 +516,7 @@ Statuses: **Settled** (decided and reflected above) · **Awaiting** (needs appro
 | 59 | Server unreachable | Retry states, no local fallback (§8.3) |
 | 60 | Neon | Stage 4 closes locally. Deployment follows Stage 4.5. Real Neon and cross-site verification remain mandatory before Stage 5 (§8.5). |
 | 61 | Stage 4 tests | Approved new backend, parity, sampling, retry and cross-site tests. Existing oracles remain unchanged. |
+| — | Stage 4.5 | Use minimum accepted effort for Ranked skips and actual spelling for solves. Separate timed release membership from Track A eligibility. Display solved-only timing and leave unscored prompts out of grading. |
 | 43 | Identity | Approved active-only export alongside verified current_user. Arena checks verified email at Ranked start only. |
 | — | Stage 1–2 behaviour | `Esc` pressed twice quits (banner, clock keeps running); focus loss shows an overlay and does not void; on-screen keyboard defaults to Beginner; fixtures shuffled |
 | — | Endless, customizer, images, audio | Checkpoints dropped from V1; Zen + Gauntlet and the customizer Later; §11 rules; in-app touch keyboard last |
@@ -526,7 +529,7 @@ Statuses: **Settled** (decided and reflected above) · **Awaiting** (needs appro
 ### 14.3 Open
 | Stage | Open questions |
 |---|---|
-| 4.5 | Which senses need corrections or hints? What defines equivalent questions? How should the lobby and zero-solved accuracy appear? |
+| 4.5 follow-up | Fluent review of refills, ambiguous senses and regional cues is deferred. Any new cognate limit needs a measurable definition and fresh fairness checks. |
 | 5 | #27 timeframes (All-Time only vs. plus Weekly) and the best-run rule; #34 guests / signed-in only; #35 display-name and profile fields; display of deactivated users' rows |
 | 6 | #15 kana-only answers; #18 ANSI/JIS collision check |
 | 7 | Soft-keyboard sign-off; #29 baseline per input method |
@@ -550,7 +553,7 @@ The six data flows are defined in [`track-a-v1/track_a_v1.md`](track-a-v1/track_
 | Flow 2 — custom-deck pool | Later; same `pool` extension. |
 | Flow 3 — telemetry to FSRS | V1 writes **nothing** to Track A. Step 4 of the wire contract (§8) is conditional on mode per §6.2: Ranked and Arithmetic never write; Zen and Unranked-Closed do; Open only after the opt-in. The Arena's preference is that writes go through `Immersion`'s public functions, not direct table access (Track A's agreement is still needed). How reflex telemetry becomes an FSRS rating is open. |
 | Flow 4 — reflex stats / `is_struggling` | V1 stores the full per-word log in `sprint_runs.word_log` (§8.2), so "Graduated Words" can be computed later; the `is_struggling` flag itself is not computed in V1. |
-| Flow 5 — "Add to Study Deck" | A placeholder on the skipped-word review screen, disabled until Track A exposes the function. |
+| Flow 5 — "Add to Study Deck" | Hidden. Neither a deck write nor example sentences are part of the current Arena results. |
 | Flow 6 — slow-reflex words | Later. |
 | Images and audio | One canonical image per word for Ranked; Track A's per-word rotation conflicts, so `word_images` needs a canonical flag. One asset pipeline and one licence policy (§14 #22, #44, #45). |
 | Script Primer and layouts | The Arena's layout data and on-screen keyboard are reusable by the Primer; do not build a second layout set. Script Drill (§11.4) would share a `script_characters` dataset with the Primer. |

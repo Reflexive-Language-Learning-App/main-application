@@ -12,9 +12,9 @@ Start with [`Foundational/project_axioms.md`](Foundational/project_axioms.md) â€
 
 ### Spanish pilot
 
-- [Arena ladder](Implementation/Reflex%20Arena%20%E2%80%94%20Initial%20Implementation%2C%20Spanish%20Pilot.md) and [Stage 3 acceptance](Implementation/arena-stage3-acceptance.md)
-- [Stage 4 local evidence and remaining deployment checks](Implementation/arena-stage4-acceptance.md)
-- [Seed and teammate import](../Source-code/Backend/extra_content/ARENA_STAGE3.md)
+- [Arena ladder](Implementation/Reflex%20Arena%20%E2%80%94%20Initial%20Implementation%2C%20Spanish%20Pilot.md) and [local acceptance](Implementation/arena-acceptance.md)
+- [Deployment and remaining hosted checks](Implementation/arena-deployment.md)
+- [Vocabulary pipeline and local setup order](../Source-code/Backend/extra_content/CONTENT_PIPELINE.md)
 - [Data licence](../DATA_LICENSE.md) and [third-party notices](../THIRD_PARTY_NOTICES.md)
 
 

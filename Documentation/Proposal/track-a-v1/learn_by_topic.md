@@ -2,7 +2,7 @@
 
 > See [TA-3.5](ta-3.5.md) for the working answer to O4 and the interruption discussion.
 
-> **Status:** Proposal. Records decisions made in conversation on 2026-12-22 so they are written down, and lists what is still open. Nothing here is built.
+> **Status:** Partly built as TA-3.5 (see the [ladder](../../Implementation/Track%20A%20%E2%80%94%20Initial%20Implementation%2C%20Core%20Loop.md) and [TA-3.5 notes](ta-3.5.md)); done for development, learner trial pending before release. The text below records the decisions and open questions as of 2026-12-22, so its "Today" column, stage numbers TA-9 and TA-10, and §6 describe that date.
 > **Why it exists:** a review of TA-1 to TA-3 found Track A not up to spec. The built loop works as a **refresher**, but there is no way to choose what to learn.
 > **Related:** [`track_a_v1.md`](track_a_v1.md) (the earlier V1 proposal, which this doc partly overtakes: see §6), [`picture_match.md`](picture_match.md) (a separate idea), [design notes](../../Foundational/design-notes.md#track-a-immersion-v1-core-loop-ta-1-to-ta-3) (what TA-1 to TA-3 do), [`../../Foundational/project_axioms.md`](../../Foundational/project_axioms.md).
 > **Labels:** **Agreed** = stated by the project owners in conversation, recorded here · **Proposed** = a suggestion nobody has committed to · **Open** = to decide before the stage that needs it.

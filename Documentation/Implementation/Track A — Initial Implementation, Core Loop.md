@@ -11,12 +11,20 @@ Decisions for the finished stages: [design notes](../Foundational/design-notes.m
 | TA-1 | Scheduling core | done |
 | TA-2 | Per-learner state | done |
 | TA-3 | Core loop: learn batches and review sessions, API and UI | done |
-| TA-3.5 | Topic lessons, resumable practice, due-only Review and [Spanish pilot rollout](../../Source-code/Backend/extra_content/TA35.md) | **current** · local verification, pending learner trial |
-| TA-4 | Sentence exercises: Jumbler and Cloze (A4, A5) | planning, pending TA-3.5 and G2 |
+| TA-3.5 | Topic lessons, resumable practice, due-only Review and [Spanish pilot rollout](../../Source-code/Backend/extra_content/TA35.md) | done for development · learner checks move to [pre-release testing](#pre-release-testing) |
+| TA-4 | Sentence exercises: Jumbler and Cloze (A4, A5) | **current** · planning, pending G2 |
 | TA-5 | Placement and Pronunciation (A1, A6) | queued |
 | TA-6 | GenAI jobs, Lyric/Text Lab, Daily Culture Drill, grammar card (A7, A8) | queued |
 | TA-7 | First cross-track flow: `add_to_study_deck` | queued |
 | TA-8 | Closed pool and telemetry | queued — not staged |
+
+## Pre-release testing
+
+TA-3.5 is closed for development. These remain before release:
+
+- Learner trial: unaided recall about 24 hours after a lesson, with people who do not know Spanish. Set the pass mark beforehand.
+- Manual browser cases: a deliberate miss, a reload midway through recap, and a due review.
+- Playwright Track A tests and the [release checks](../../Source-code/Tests/track-a-reliability.md#release-checks), including a physical phone.
 
 ## Open before a stage starts
 
@@ -31,3 +39,5 @@ Decisions for the finished stages: [design notes](../Foundational/design-notes.m
 ## Baseline (Axiom 6)
 
 2026-12-21, after TA-3: backend 177 passed on local PostgreSQL 16; frontend 451 passed in 24 files; production build succeeds; the answer-timing migration upgrades, downgrades and matches the models. The Playwright E2E, Neon and a manual browser run were not checked. Re-run before starting each stage.
+
+2026-12-30, TA-3.5 at `604fe2f`: backend 286 passed on local PostgreSQL 16 (CI uses 18); frontend 487 passed in 30 files; production build and PWA check succeed; migrations upgrade an empty database to `a35f20261228` and match the models. The developer also reports a short manual session in the web app before a stakeholder meeting (browser and steps not recorded). Not checked in this run: Playwright E2E, Neon, a manual browser run, the curated ZIP import against real data, and the [release checks](../../Source-code/Tests/track-a-reliability.md#release-checks). No learner trial or next-day recall study has been run.

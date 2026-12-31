@@ -1,4 +1,4 @@
-"""Reflexive account email. Inline HTML, plain text and SMTP in one module.
+"""Reflexive account email. Inline HTML, plain text and SMTP or Resend delivery.
 
 Set ENVIRONMENT=production and FRONTEND_URL to the public HTTPS origin
 when deploying. Local development and tests retain the console fallback.
@@ -12,6 +12,7 @@ from email.utils import formatdate, make_msgid
 from urllib.parse import urlencode, urlsplit
 
 import aiosmtplib
+import httpx
 from fastapi_users import BaseUserManager
 
 from app.core.config import get_settings
@@ -183,10 +184,34 @@ async def _send(to_email: str, subject: str, text_body: str, html_body: str) -> 
     )
 
 
+async def _send_resend(to_email: str, subject: str, text_body: str, html_body: str) -> None:
+    async with httpx.AsyncClient(timeout=10.0) as client:
+        response = await client.post(
+            "https://api.resend.com/emails",
+            headers={"Authorization": f"Bearer {settings.resend_api_key.get_secret_value()}"},
+            json={"from": settings.email_from, "to": [to_email], "subject": subject,
+                  "text": text_body, "html": html_body},
+        )
+        response.raise_for_status()
+        if not response.json().get("id"):
+            raise ValueError("Missing email receipt")
+
+
 async def _deliver(mail: _Mail, to_email: str, token: str) -> None:
     local = settings.environment.lower() in {"development", "test", "testing"} and (
         urlsplit(settings.frontend_url).hostname in {"localhost", "127.0.0.1", "::1"}
     )
+    if settings.email_provider == "resend":
+        text, body = _render_link_email(mail, _build_auth_url(mail.path, token))
+        try:
+            await _send_resend(to_email, mail.subject, text, body)
+        except Exception as exc:
+            # Keep public auth responses generic. Never log payloads or provider bodies.
+            logger.error("Resend failed for %s (%s)", mail.category, type(exc).__name__)
+        else:
+            logger.info("Resend accepted %s email", mail.category)
+        return
+
     if settings.smtp_host and settings.smtp_user:
         url = _build_auth_url(mail.path, token)
         text, body = _render_link_email(mail, url)

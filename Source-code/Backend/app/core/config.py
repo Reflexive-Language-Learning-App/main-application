@@ -6,6 +6,9 @@ per the function-oriented convention in
 """
 
 from functools import lru_cache
+from typing import Literal
+
+from pydantic import SecretStr, model_validator
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -61,11 +64,21 @@ class Settings(BaseSettings):
     # here (Google Account > Security > 2-Step Verification > App
     # Passwords), not the normal account password; SMTP AUTH with the
     # latter is rejected outright.
+    email_provider: Literal["smtp", "resend"] = "smtp"
+    resend_api_key: SecretStr = SecretStr("")
     smtp_host: str = ""
     smtp_port: int = 587
     smtp_user: str = ""
     smtp_pass: str = ""
     email_from: str = ""
+
+    @model_validator(mode="after")
+    def validate_resend(self):
+        if self.email_provider == "resend" and not (
+            self.resend_api_key.get_secret_value().strip() and self.email_from.strip()
+        ):
+            raise ValueError("Resend requires RESEND_API_KEY and EMAIL_FROM")
+        return self
 
 
 @lru_cache

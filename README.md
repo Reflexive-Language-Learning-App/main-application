@@ -24,7 +24,7 @@ Feature scope, priority, and technical approach are still being worked out — s
 ## Status
 
 >[!NOTE]
-> Identity and Track A Stages 1–3.5 are complete for development. Track A topic lessons still need pre-release learner testing. Reflex Arena Stage 4.5 passed locally with the 2,000-member Spanish V2 pool. Hosted deployment and Neon acceptance are current and block Stage 5. See the [implementation index][documentation-implementation-readme].
+> Identity and Track A Stages 1–3.5 are complete for development. Track A’s Spanish Food and drink sentence pilot is in development. Topic lessons still need learner testing. Reflex Arena Stage 4.5 passed locally with the 2,000-member Spanish V2 pool. Staging V2 sprints passed the sampled scoring and recovery checks. Hosted acceptance remains open and blocks Stage 5. See the [implementation index][documentation-implementation-readme].
 >
 >The project axioms, system architecture, and V1 tech stack are settled, and the shared vocabulary schema is approved.
 

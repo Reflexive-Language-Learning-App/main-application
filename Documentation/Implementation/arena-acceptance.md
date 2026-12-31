@@ -59,7 +59,7 @@ Keep the original archives, credits and licences outside the checkout. These SHA
 | Authenticated browser | Across two local HTTPS origins, Chromium registered and signed in a test account, solved one word and skipped one in a 30s Unranked V2 sprint. Browser, response and stored score agreed at 3 with zero mismatches. The disposable database was removed. |
 | Stored results | Rechecked seven existing V2 runs (one Ranked and six Unranked). Across 420 issued prompts, 219 skips and five solves including two accented answers, no order or score discrepancies or within-session repeats of ID or canonical spelling were found. No alternate spelling was typed in this sample. |
 
-Ranked skip costs, alternative answers, replay, recovery and account isolation have automated coverage. The latest browser sprint did not repeat live Ranked or offline scenarios. No hosted Neon, Firefox or WebKit result is claimed. The [deployment checklist](arena-deployment.md#deployment-checklist) remains open.
+Ranked skip costs, alternative answers, replay, recovery and account isolation have automated coverage. The latest browser sprint did not repeat live Ranked or offline scenarios. This local run provides no hosted Neon, Firefox or WebKit evidence. The [deployment checklist](arena-deployment.md#deployment-checklist) remains open.
 
 ## Stage 3
 
@@ -114,7 +114,7 @@ The pre-Stage 4 baseline at `d1178d9` was 177 backend and 451 frontend passes.
 
 Does a browser sprint agree with independent server scoring, do invalid logs leave no saved run, and can retries produce exactly one stored result?
 
-**Yes in the tested local cases.** The deployed answer is still unknown. The implementation was prepared against `d1178d9` and committed locally as `cae0b34`. The counts below describe the isolated implementation tests, not a CI run on the commit.
+**Yes in the tested local cases.** See [hosted results](arena-deployment.md#deployment-checklist) for later staging evidence. The implementation was prepared against `d1178d9` and committed locally as `cae0b34`. The counts below describe the isolated implementation tests, not a CI run on the commit.
 
 ### Evidence
 

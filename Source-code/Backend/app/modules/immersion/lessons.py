@@ -83,6 +83,24 @@ async def catalogue(
     # Only curated topics need a search index. Never include accepted answers.
     curated = {i for k, (_, _, ids) in topics.items() if k != "common" for i in ids}
     words = await content.learning_words(db, curated)
+    active = set(available)
+    banks = content.sentence_banks(language, topics, words, active)
+    account = await db.get(UserLanguageState, (user, language)) if banks else None
+    practice = (account.sentence_practice or {}) if account else {}
+    unrestricted = practice.get("preferences", {}).get("unrestricted", False)
+    learned = seen - due_ids
+    counts = {}
+    suggestions = {}
+    for key, bank in banks.items():
+        installed = bank.values()
+        unlocked = sum(unrestricted or item.vocabulary in learned for item in installed)
+        counts[key] = (len(installed), unlocked)
+        if installed and not unlocked:
+            required = {item.vocabulary for item in installed}
+            suggestions[key] = [
+                words[uid].target_word for uid in topics[key][2]
+                if uid in required and uid in words
+            ][:3]
     return dict(
         language=language,
         languages=languages,
@@ -95,6 +113,9 @@ async def catalogue(
         topics=[
             dict(
                 key=k,
+                sentence_count=counts.get(k, (0, 0))[0],
+                sentence_eligible=counts.get(k, (0, 0))[1],
+                sentence_examples=suggestions.get(k, []),
                 title=t,
                 path=p,
                 total=len(ids),

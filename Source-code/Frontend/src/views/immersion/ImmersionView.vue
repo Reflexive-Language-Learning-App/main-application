@@ -4,6 +4,8 @@ import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
 import { catalogue, move, type Catalogue, type Step, type Topic } from "@/lib/api/lessons";
 import "../learning.css";
 import { useRoute, useRouter } from "vue-router";
+import SentencePractice from "./SentencePractice.vue";
+import TopicModes from "./TopicModes.vue";
 import TopicLibrary from "./TopicLibrary.vue";
 import SpanishAnswer from "./SpanishAnswer.vue";
 import StudyView from "./StudyView.vue";
@@ -15,8 +17,12 @@ const library = ref<InstanceType<typeof TopicLibrary>>();
 const route = useRoute();
 const router = useRouter();
 const reviewing = computed(() => route.query.view === "review");
+const sentences = computed(() => route.query.view === "sentences");
+const selected = computed(() => data.value?.topics.find(t => t.key === route.query.topic));
+const origin = computed(() => data.value?.topics.find(t => t.key === route.query.returnTo));
+const choosing = computed(() => selected.value && !route.query.view && !step.value);
 const basic = computed(() => route.query.view === "words");
-const child = computed(() => Boolean(route.query.topic || reviewing.value || basic.value));
+const child = computed(() => Boolean(sentences.value || route.query.topic || reviewing.value || basic.value));
 let generation = 0;
 let libraryScroll = 0;
 onBeforeUnmount(() => { generation++; });
@@ -39,12 +45,11 @@ window.addEventListener("storage", e => {
 }, { signal: events.signal });
 onBeforeUnmount(() => events.abort());
 
-function selectLanguage(event: Event) {
-  const language = (event.target as HTMLSelectElement).value;
-  languagePreference(language);
-  void router.replace({ name: "study", query: { language, view: route.query.view } });
+function recordAnswer() {
+  if (!data.value || !reviewing.value) return;
+  data.value.due = Math.max(0, data.value.due - 1);
+  if (selected.value) selected.value.due = Math.max(0, selected.value.due - 1);
 }
-
 const feedback = ref("");
 const typed = ref("");
 watch(typed, value => {
@@ -66,13 +71,26 @@ async function focus() {
 }
 function open(query: { topic?: string; view?: string }) {
   if (!child.value && document.activeElement instanceof HTMLElement) opener = document.activeElement;
-  const target = { name: "study", query: { language: route.query.language, ...query } };
+  const target = { name: "study", query: { language: route.query.language ?? data.value?.language, ...query } };
   if (child.value) void router.replace(target);
   else void router.push(target);
 }
+function choose(view: "vocabulary" | "review" | "sentences") {
+  if (!selected.value) return;
+  void router.push({ name: "study", query: { language: data.value?.language, topic: selected.value.key, view } });
+}
+function prepare(target: string, review = false) {
+  if (!selected.value) return;
+  void router.push({ name: "study", query: {
+    language: data.value?.language, topic: target, view: review ? "review" : "vocabulary",
+    returnTo: selected.value.key,
+  } });
+}
 function home(review = false) {
   if (review) {
-    if (!reviewing.value) open({ view: "review" });
+    if (reviewing.value) return;
+    if (selected.value) choose("review");
+    else open({ view: "review" });
   } else if (child.value) router.back();
 }
 function back() {
@@ -84,8 +102,7 @@ async function load() {
   const key = route.query.topic;
   stale.value = false;
   const resume = route.query.resume === "1";
-  const language = resume || route.query.library === "1" || key ? "es" :
-    route.query.language ?? languagePreference();
+  const language = route.query.language ?? languagePreference();
   busy.value = true;
   failed.value = "";
   step.value = undefined;
@@ -101,10 +118,18 @@ async function load() {
       if (next && route.name === "study" && !child.value) open({ topic: next });
       return;
     }
-    const selected = result.topics.find(t => t.key === key && t.remaining);
-    if (selected && !reviewing.value && !basic.value) {
+    // Older bookmarks omitted the topic when only one sentence bank existed.
+    if (sentences.value && !key) {
+      const banks = result.topics.filter(t => t.sentence_count);
+      await router.replace({ name: "study", query: { language: result.language, topic: banks.length === 1 ? banks[0].key : undefined } });
+      return;
+    }
+    const lesson = result.topics.find(t => t.key === key && t.remaining);
+    // Legacy servers expose only direct vocabulary lessons.
+    if (lesson && (route.query.view === "vocabulary" ||
+        (!route.query.view && lesson.sentence_count === undefined))) {
       busy.value = false;
-      await advance(selected);
+      await advance(lesson);
     }
   } catch (error) {
     if (generation === id) failed.value = failureMessage(error);
@@ -128,7 +153,7 @@ async function advance(t: Topic, answer = "", restart = false) {
   failed.value = "";
   try {
     const token = step.value?.phase === "done" ? undefined : step.value?.token;
-    const result = await move(t.key, token, answer, restart);
+    const result = await move(t.key, token, answer, restart, data.value?.language);
     if (id !== generation) return;
     if (token && token !== result.token) {
       draft("lesson." + token, "");
@@ -168,6 +193,7 @@ watch(() => route.fullPath, async (path, previous) => {
   await load();
   await nextTick();
   if (route.fullPath !== path) return;
+  if (choosing.value) heading.value?.focus({ preventScroll: true });
   if (!child.value && previous) {
     const target = opener?.isConnected && !opener.matches(":disabled") ? opener : heading.value;
     target?.focus({ preventScroll: true });
@@ -179,20 +205,16 @@ watch(() => route.fullPath, async (path, previous) => {
 
 <template>
   <div class="workspace immersion" @keydown.esc="back">
-    <header class="heading">
+    <header class="heading" :class="{ chooser: choosing }">
       <div>
-        <p class="eyebrow">Immersion · {{ data?.language?.toUpperCase() }}</p>
-        <h1 ref="heading" tabindex="-1">{{ reviewing ? "Review" : step ? topic?.title : data?.ready ? "Topic library" : "Learn" }}</h1>
+        <button v-if="choosing" class="text-accent mb-2" @click="home()">← Topic library</button>
+        <p v-else class="eyebrow">Immersion · {{ data?.language?.toUpperCase() }}</p>
+        <h1 ref="heading" tabindex="-1">{{ reviewing ? (selected ? selected.title + " · Review" : "Review") : selected ? selected.title : data?.ready ? "Topic library" : "Learn" }}</h1>
       </div>
-      <select v-if="data && data.languages.length > 1 && (!child || reviewing)" aria-label="Study language"
-        class="rounded-lg bg-night-surface-raised p-3 text-paper" :value="data.language" :disabled="busy"
-        @change="selectLanguage">
-        <option v-for="code in data.languages" :key="code" :value="code">{{ code.toUpperCase() }}</option>
-      </select>
-      <nav aria-label="Immersion">
+      <nav v-if="!choosing" aria-label="Immersion">
         <button :disabled="busy" :aria-pressed="!reviewing" @click="home()">Learn</button>
         <button :disabled="busy" :aria-pressed="reviewing" @click="home(true)">
-          Review {{ data?.due || "" }}
+          Review {{ (selected?.due ?? data?.due) || "" }}
         </button>
       </nav>
     </header>
@@ -213,16 +235,22 @@ watch(() => route.fullPath, async (path, previous) => {
     <template v-else>
       <TopicLibrary v-if="data.ready" v-show="!child" ref="library" :data="data" :busy="busy"
         @open="open({ topic: $event.key })" />
-      <p v-if="busy && !step && route.query.topic" role="status">Loading lesson…</p>
-      <section v-else-if="(route.query.topic && !step) || (basic && data.ready)" class="practice">
+      <button v-if="origin" class="secondary mb-4" @click="home()">Return to {{ origin.title }}</button>
+      <p v-if="busy && !step && child" role="status">Loading…</p>
+      <TopicModes v-else-if="choosing && selected" :topic="selected" :continuing="data.continuing.includes(selected.key)"
+        @choose="choose" />
+      <SentencePractice v-else-if="sentences && selected?.sentence_count" :key="route.fullPath"
+        :topic="selected" :language="data.language" @prepare="prepare" @review="prepare($event, true)"
+        @leave="home()" @refresh="refresh" />
+      <section v-else-if="(route.query.topic && (!selected || (!step && !reviewing))) || (basic && data.ready)" class="practice">
         <h2>This lesson is complete or unavailable.</h2>
-        <button class="secondary" @click="home()">Back to Learn</button>
+        <button class="secondary" @click="home()">Go back</button>
       </section>
       <template v-else-if="reviewing || basic">
         <p v-if="data.paused">{{ data.paused }} cards paused for content review. Your history is saved.</p>
-        <StudyView v-if="!busy" :key="route.fullPath" :language="data.language" :mode="reviewing ? 'review' : 'learn'"
+        <StudyView v-if="!busy" :key="route.fullPath" :language="data.language" :topic="selected?.key" :mode="reviewing ? 'review' : 'learn'"
           :next-due="data.next_due" @learn="home()" @refresh="refresh"
-          @answered="data.due = Math.max(0, data.due - (reviewing ? 1 : 0))" />
+          @answered="recordAnswer" />
       </template>
       <section v-else-if="!data.ready" class="practice">
         <h2>Most common words</h2>
@@ -232,8 +260,8 @@ watch(() => route.fullPath, async (path, previous) => {
         <button class="secondary" @click="load">Check for topics</button>
       </section>
       <template v-else>
-        <aside v-if="data.due && !dismissed" class="notice">
-          {{ data.due }} due for review
+        <aside v-if="(selected?.due ?? data.due) && !dismissed" class="notice">
+          {{ selected?.due ?? data.due }} due for review
           <button @click="home(true)">Review now</button>
           <button @click="dismissed = true">Dismiss</button>
         </aside>
@@ -271,7 +299,7 @@ watch(() => route.fullPath, async (path, previous) => {
             >
               Next lesson
             </button>
-            <button class="secondary" @click="home()">Choose a topic</button>
+            <button class="secondary" @click="home()">Back to topic</button>
           </template>
           <template v-else>
             <p class="eyebrow phase" aria-live="polite">
@@ -300,7 +328,7 @@ watch(() => route.fullPath, async (path, previous) => {
                 ref="entry"
                 v-model="typed"
                 label="Spanish answer"
-                language="es"
+                :language="data.language"
                 :disabled="busy"
               />
               <button class="primary" :disabled="busy">{{ typed ? "Check" : "Show me and retry" }}</button>
@@ -345,6 +373,11 @@ nav button[aria-pressed="true"] {
   display: flex;
   flex-direction: column;
 }
+.immersion > .heading.chooser {
+  width: min(100%, 860px);
+  margin: 0 auto 1rem;
+}
+.immersion > .heading.chooser > div { margin: 0; }
 .immersion > .heading {
   order: -2;
 }

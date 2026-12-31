@@ -11,7 +11,7 @@ const data = ref<Catalogue>();
 const resume = computed(() =>
   data.value?.continuing.map((k) => data.value?.topics.find((t) => t.key === k && t.remaining)).find(Boolean),
 );
-const starters = computed(() => data.value?.topics.filter((t) => t.starter && t.remaining) ?? []);
+const starters = computed(() => data.value?.topics.filter((t) => t.starter && (t.total || t.sentence_count)) ?? []);
 onMounted(async () => {
   try {
     data.value = await catalogue(languagePreference());
@@ -43,8 +43,8 @@ onMounted(async () => {
               : !data?.ready ? "Browse available vocabulary and practise new words." : "Choose a topic and practise up to five words at a time."
           }}
         </p>
-        <RouterLink class="primary" :to="{ path: '/app/study', query: { topic: resume?.key } }"
-          >{{ resume ? "Resume lesson" : "Start studying" }}<Icon name="arrow"
+        <RouterLink class="primary" :to="{ path: '/app/study', query: { language: data?.language, topic: resume?.key } }"
+          >{{ resume ? "Open topic" : "Start studying" }}<Icon name="arrow"
         /></RouterLink>
       </div>
       <svg viewBox="0 0 490 280" aria-hidden="true" class="art">
@@ -101,7 +101,7 @@ onMounted(async () => {
     </div>
     <div v-if="starters.length" class="picks">
       <h3>Starter topics</h3>
-      <RouterLink v-for="t in starters" :key="t.key" :to="{ path: '/app/study', query: { topic: t.key } }"
+      <RouterLink v-for="t in starters" :key="t.key" :to="{ path: '/app/study', query: { language: data?.language, topic: t.key } }"
         ><Icon :name="t.key" />{{ t.title }}</RouterLink
       >
     </div>

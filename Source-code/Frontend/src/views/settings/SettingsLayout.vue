@@ -17,16 +17,18 @@
 import "../learning.css";
 import Icon from "@/components/StudyIcon.vue";
 import { nextTick, onMounted, ref, watch } from "vue";
-import { useRoute } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 
+const router = useRouter();
 const sections = [
-  { name: "settings-account", label: "Account & Profile" },
-  { name: "settings-security", label: "Security & Login" },
-  { name: "settings-notifications", label: "Notifications" },
-  { name: "settings-privacy", label: "Privacy & Data" },
-  { name: "settings-appearance", label: "Appearance & Preferences" },
-  { name: "settings-about", label: "About" },
-];
+  { name: "settings-account", icon: "family", label: "Account & Profile" },
+  { name: "settings-language", icon: "globe", label: "Language" },
+  { name: "settings-security", icon: "shield", label: "Security & Login" },
+  { name: "settings-notifications", icon: "bell", label: "Notifications" },
+  { name: "settings-privacy", icon: "lock", label: "Privacy & Data" },
+  { name: "settings-appearance", icon: "sliders", label: "Appearance & Preferences" },
+  { name: "settings-about", icon: "info", label: "About" },
+].filter(section => router.hasRoute(section.name));
 
 // Below `md` the nav is a single-row, horizontally scrolling tab strip
 // instead of a six-row stacked list: stacked, it took ~230px — over half
@@ -89,13 +91,13 @@ watch(() => route.name, scrollActiveTabIntoView);
         aria-label="Settings sections"
       >
         <RouterLink
-          v-for="(section,i) in sections"
+          v-for="section in sections"
           :key="section.name"
           :to="{ name: section.name }"
           class="flex shrink-0 items-center whitespace-nowrap rounded-md px-3 py-2 font-medium pointer-coarse:min-h-11 md:whitespace-normal text-night-muted hover:bg-night-surface-raised hover:text-paper"
           active-class="bg-night-surface-raised text-paper"
         >
-          <Icon :name="['family','shield','bell','lock','sliders','info'][i]"/>{{ section.label }}
+          <Icon :name="section.icon"/>{{ section.label }}
         </RouterLink>
       </nav>
       <div class="min-w-0 flex-1 space-y-6 p-4 md:p-6">

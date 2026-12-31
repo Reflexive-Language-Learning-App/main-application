@@ -21,7 +21,8 @@ from app.modules.immersion.progress import queries
 from app.modules.immersion.scheduling.queue import assemble_queue
 from app.modules.immersion.scheduling.review import new_card, review
 
-from .lessons import router as lesson_router
+from .lessons import inventory, router as lesson_router
+from .sentences import router as sentence_router
 
 router = APIRouter()
 
@@ -71,6 +72,7 @@ async def get_session(
     mode: Literal["learn", "review", "mixed"] = "mixed",
     user_id: UUID = Depends(current_user_id),
     db: AsyncSession = Depends(get_async_session),
+    topic: str | None = None,
 ) -> StudySession:
     languages = await content.list_languages(db)
     if language is None:
@@ -80,7 +82,15 @@ async def get_session(
     if language is None:
         return StudySession(items=[])
     now = datetime.now(timezone.utc)
-    due = [] if mode == "learn" else await queries.get_due_words(db, user_id, language, now, SESSION_SIZE)
+    members = None
+    if topic is not None:
+        topics, _, _ = await inventory(db, user_id, language)
+        if mode != "review" or topic not in topics:
+            raise HTTPException(422, "Expected a valid review topic.")
+        members = set(topics[topic][2])
+    due = [] if mode == "learn" else await queries.get_due_words(
+        db, user_id, language, now, SESSION_SIZE, members=members
+    )
     fresh = [] if mode == "review" or await content.released(db, language) else await queries.get_fresh_words(db, user_id, language, FRESH_CAP)
     plan = assemble_queue(due, [], fresh, size=SESSION_SIZE, fresh_cap=FRESH_CAP)
     words = await content.learning_words(db, plan.ordered)
@@ -158,3 +168,4 @@ async def submit_answer(
 
 
 router.include_router(lesson_router)
+router.include_router(sentence_router)

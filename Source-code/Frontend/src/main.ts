@@ -1,3 +1,4 @@
+import { syncGuest } from "./lib/api/sentences";
 import { useAuthStore } from "./store/auth";
 import { clearTokens } from "./lib/api/client";
 import { setLearner } from "./lib/immersion/continuity";
@@ -26,6 +27,7 @@ window.addEventListener("keydown", (event) => {
 const auth = useAuthStore();
 let expiring = false;
 watch(() => auth.email, email => setLearner(email, expiring), { flush: "sync" });
+watch(() => auth.isAuthenticated, active => { if (active) void syncGuest()?.catch(() => { /* Retry on practice open. */ }); }, { immediate: true });
 window.addEventListener("session-expired", () => {
   const route = router.currentRoute.value;
   if (route.meta.public || !auth.isAuthenticated) return;

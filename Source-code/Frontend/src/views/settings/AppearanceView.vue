@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { libraryView, views, keyboardView, modes, physical } from "@/lib/immersion/preferences";
+import { libraryView, views } from "@/lib/immersion/preferences";
 import StubSelect from "@/components/settings/StubSelect.vue";
 import SettingsCard from "@/components/settings/SettingsCard.vue";
 </script>
@@ -11,24 +11,13 @@ import SettingsCard from "@/components/settings/SettingsCard.vue";
         <option v-for="v in views" :key="v">{{ v }}</option>
       </select></label
     >
-    <label
-      >Keyboard guide<select v-model="keyboardView">
-        <option v-for="v in modes" :key="v">{{ v }}</option>
-      </select></label
-    >
-    <label
-      >Spanish input<select v-model="physical">
-        <option value="on">Arena keys</option>
-        <option value="off">System keyboard</option>
-      </select></label
-    >
   </SettingsCard>
   <SettingsCard title="Display and region" description="These defaults are fixed in this version.">
     <StubSelect id="theme" label="Theme" :options="['Dark', 'Light', 'System']" />
     <dl>
       <div
         v-for="(value, name) in {
-          Language: 'English',
+          'Interface language': 'English',
           'Time zone': 'Browser default',
           'Date & number format': 'Browser default',
         }"

@@ -94,6 +94,7 @@ class UserLanguageState(Base):
     # CHECK-constrains a small fixed-value string column either, e.g.
     # `vocabulary.pos`).
     focus_track = Column(String)
+    sentence_practice = Column(JSON)
     created_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now())
     updated_at = Column(
         DateTime(timezone=True),

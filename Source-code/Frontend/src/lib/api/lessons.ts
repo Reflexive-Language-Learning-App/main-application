@@ -2,6 +2,9 @@ import { apiRequest } from "./client";
 
 export interface Topic {
   key: string;
+  sentence_count?: number;
+  sentence_eligible?: number;
+  sentence_examples?: string[];
   title: string;
   path: string[];
   total: number;
@@ -36,8 +39,8 @@ export interface Step {
 export async function catalogue(language?: string): Promise<Catalogue> {
   return (await apiRequest("/api/immersion/learn" + (language ? "?language=" + encodeURIComponent(language) : ""))).json();
 }
-export async function move(key: string, token?: string, typed = "", restart = false): Promise<Step> {
-  return (await apiRequest("/api/immersion/learn/" + encodeURIComponent(key), {
+export async function move(key: string, token?: string, typed = "", restart = false, language?: string): Promise<Step> {
+  return (await apiRequest("/api/immersion/learn/" + encodeURIComponent(key) + (language ? "?language=" + encodeURIComponent(language) : ""), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ token, typed, restart }),

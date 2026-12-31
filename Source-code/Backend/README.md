@@ -42,7 +42,12 @@ Arena reads account status through Identity and adds missing words through Conte
 
 ### Track A release
 
-From `Source-code/Backend` with the deployment's DATABASE_URL, run
+TA-4 in PR #57 advances `a35f20261228` to `a42026123101`. It adds nullable
+JSON `user_language_state.sentence_practice`. Verify the [head and column](../../Documentation/Implementation/arena-deployment.md#check-staging-before-rollout)
+separately. The release script only probes the earlier lesson and receipt fields.
+Keep the additive column on application rollback. A downgrade deletes its data.
+
+From `Source-code/Backend` with a direct, migration-compatible DATABASE_URL, run
 `python migrate.py` once as the release command before starting workers.
 Stop deployment if it fails. This upgrades Alembic to head and checks the
 lesson_progress table and review_logs.receipt column even when the database is already stamped. Do not

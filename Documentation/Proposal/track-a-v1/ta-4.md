@@ -1,8 +1,32 @@
 # TA-4 · Sentence practice
 
-**Planning proposal · Spanish pilot.** [Build ladder](../../Implementation/Track%20A%20%E2%80%94%20Initial%20Implementation%2C%20Core%20Loop.md) · [V1 scope](track_a_v1.md) · [Topic lessons](ta-3.5.md) · [Arena interface proposal](arena-intersection.md)
+**Development pilot · Spanish Food and drink.** [Build ladder](../../Implementation/Track%20A%20%E2%80%94%20Initial%20Implementation%2C%20Core%20Loop.md) · [V1 scope](track_a_v1.md) · [Topic lessons](ta-3.5.md) · [Arena interface proposal](arena-intersection.md)
 
 Can a learner recognise a pattern in a sentence they have never practised, using vocabulary they already understand?
+
+## Current implementation
+
+Open the Topic Library and select a topic to choose Vocabulary or Sentence learning. Topic shortcuts open the same page. A completed topic still offers its due reviews and any installed sentence exercises. A placeholder topic explains why its activities are unavailable.
+
+The catalogue supplies an active sentence count for each topic. Content registers the inventory by language and home topic in `SENTENCE_BANKS`. Supporting vocabulary alone does not make a sentence part of another topic. The practice API checks content and learner eligibility again when issuing an exercise. The existing sentence state column now holds separate topic cursors and preserves the original pilot attempt. Apply both frontend and backend changes together. No additional schema migration is required after the original TA-4 patch.
+
+The Food and drink topic offers Jumbler and typed Cloze. The draft inventory combines 39 verb-object pairs with eight sentence frames for 312 distinct examples. The 29 required senses cover 12 foods, eight actions, five time words and four target verbs. Each question uses the time word first. For example, *Mañana necesito cocinar arroz* links *mañana* to the adverb, *necesito* to *necesitar*, *cocinar* to Cooking and *arroz* to Food. Only installed, active senses qualify. These sentences are original drafts. The Stage 4.5C archive provided vocabulary candidates only. No proposed identity changes were imported.
+
+For this pilot, a word counts as learned when it has a progress record and its due date is later than the server time. This includes legacy records and any scheduling state. At the due instant it needs review. An unseen word never qualifies. Apply this same rule to Food access and recommendations for When, Cooking and Shopping. This supersedes the stricter proposal for TA-4.
+
+Signed-out learners can set preferences on the login page. The browser keeps them until a successful transfer. Existing account preferences take priority. Study still requires authentication. The server stores one resumable attempt per account, language and topic, up to one full inventory of recent exposures and missed patterns to revisit. Answer drafts stay in the current tab. Grading leaves vocabulary schedules unchanged.
+
+Before running this branch, apply Alembic revision `a42026123101` from the backend with `python -m alembic upgrade head` and install the TA-3.5 Spanish vocabulary. The remaining sections describe the wider design. Editorial review, additional topics, independent meaning checks and learner trials remain open.
+
+### Vocabulary gaps in the C plus C.3 preview
+
+The pilot supplies *quiero, queremos, necesito, necesitamos, podemos, prefiero, preferimos, huevos* and *platos* as surface forms. Keep progress on the underlying senses. A matching spelling alone is insufficient. For example, the entry *compra* means a purchase.
+
+The following are examples of absent headwords in the 2,084-card projection. Review their roles before expanding coverage.
+
+- Determiners and pronouns include *el, la, los, las, un, una, mi, tu, su, yo, tú, él, ella, usted, nosotros*.
+- Connectors, negation and questions include *a, de, en, con, para, sin, y, o, no, qué, cómo, dónde, cuándo, cuánto*.
+- Food and table vocabulary includes *leche, sal, aceite, sopa, pollo, pescado, fruta, manzana, tomate, cuchara, tenedor, cuchillo, taza*.
 
 ## What the learner chooses
 
@@ -36,13 +60,33 @@ Check the supporting items of the upcoming exercise against shared learner progr
 >
 > **Personal Pronouns · 6 of 8 items completed (75%)**
 >
+> ☐ Don’t ask me again
+>
 > Learn now · Continue anyway
 
 - **Learn now** uses a filled yellow button, dark text and a book icon. Open the full recommended topic at its existing progress. Preserve the original activity for return. Do not generate a lesson containing only the missing word.
 - **Continue anyway** uses an orange outline and warning triangle. Continue immediately. Remember the choice through resume of this attempt. Neither choice awards credit.
 - If a word is due, say it is due for review and offer Review. If it is still being learned, say so. Never tell someone to finish a completed topic. Keep the message and actions understandable without colour.
 
-At 25% completion with all needed support familiar, proceed. At 75% with *usted* missing, offer preparation. A completed topic can still contain a due word. See [familiarity policy](arena-intersection.md#familiarity) for the distinction.
+At 25% completion with all needed support familiar, proceed. At 75% with *usted* missing, offer preparation. A completed topic can still contain a due word. Use the due-date rule above.
+
+**Don’t ask me again** starts unchecked. If selected with either action, silence future preparation popups for this learner and language until they turn them back on in preferences. Vocabulary locks still apply.
+
+### Do You Know?
+
+Whenever the current exercise has unfamiliar or due support, show a **Do You Know?** note below the exercise. Keep it visible whether the popup appeared, was silenced or was bypassed through Unrestricted learning. The learner can keep practising without dismissing the note.
+
+Use the same recommendation for both views. Repeat the term, meaning, study status, suggested topic and progress, with the same **Learn now** or **Review** action and return path. For example, after choosing **Continue anyway**, the learner still sees:
+
+> **Do You Know?**
+>
+> This exercise uses *usted* (formal “you”). You haven't studied it yet.
+>
+> **Personal Pronouns · 6 of 8 items completed (75%)**
+>
+> Learn now
+
+Refresh the note when the exercise changes or the learner returns from preparation. Hide it when all required support is familiar.
 
 ## Practice and feedback
 
@@ -58,11 +102,12 @@ Give each teaching sentence one home topic. Reuse words and patterns across topi
 
 Jumbler supplies the words, so incorrect ordering alone cannot diagnose forgotten vocabulary. Follow [learning integrity](../../Foundational/learning-integrity.md) and TA-3.5's precedent. A revealed solution counts as practice. Revisit the missed skill after intervening tasks. When possible, keep the original sentence for a later session. Immediate hint order remains a pilot choice. Generated grammar cards belong to TA-6.
 
-## Before implementation
+## Before wider release
 
 1. Resolve G2 with Content. Pick a reviewed bilingual source, check redistribution terms and assign seed ownership. Trial one Spanish topic. Count usable sentences, uncovered senses and alternate examples per pattern, including function words absent from the original seed.
 2. Prototype stable sentence IDs linked to vocabulary sense IDs, surface spans, pattern IDs, teaching roles, chunks, translations and accepted answers. Keep exposure history separate from vocabulary schedules. Check near duplicates during content review.
 3. Rerun the baseline. Verify both exercises can be generated and graded, the lock and bypass work, preparation resumes correctly, and a tiny pool cannot stall. Check that skipping preparation never creates learning records.
-4. Reserve unseen examples before the pilot. Compare performance on practised and unseen sentences with matched vocabulary, including a delayed check. Record hint use and distinguish meaning from order errors. Agree success criteria before collecting results. Familiar examples alone cannot demonstrate transfer.
+4. Try the same missing support with the popup enabled, silenced and bypassed through Unrestricted learning. Verify the note offers identical guidance in all three cases. Start preparation from the note, return to the same exercise and check that the note reflects current progress.
+5. Reserve unseen examples before the pilot. Compare performance on practised and unseen sentences with matched vocabulary, including a delayed check. Record hint use and distinguish meaning from order errors. Agree success criteria before collecting results. Familiar examples alone cannot demonstrate transfer.
 
-These are proposed checks. No TA-4 implementation or learner results are claimed.
+These are pilot acceptance criteria. No learner results are claimed.

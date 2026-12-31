@@ -7,7 +7,7 @@ import { ApiError } from "@/lib/api/client";
 import { performanceClock } from "@/lib/arena";
 import SpanishAnswer from "./SpanishAnswer.vue";
 
-const props = defineProps<{ language?: string; mode?: "learn" | "review"; nextDue?: string | null }>();
+const props = defineProps<{ language?: string; topic?: string; mode?: "learn" | "review"; nextDue?: string | null }>();
 const emit = defineEmits<{ learn: []; refresh: []; answered: [] }>();
 type Stage = "loading" | "choose" | "study" | "type" | "result" | "done" | "failed" | "conflict";
 
@@ -20,7 +20,7 @@ const sending = ref(false);
 const sendFailed = ref(false);
 const failure = ref("");
 const deferred = ref(0);
-const cursor = "cursor." + props.mode + "." + props.language;
+const cursor = "cursor." + props.mode + "." + props.language + (props.topic ? "." + props.topic : "");
 let interrupted = false;
 const events = new AbortController();
 function background() {
@@ -51,7 +51,7 @@ const pending = ref<AnswerInput | null>(null);
 async function load() {
   stage.value = "loading";
   try {
-    items.value = await fetchSession(props.language, props.mode);
+    items.value = props.topic ? await fetchSession(props.language, props.mode, props.topic) : await fetchSession(props.language, props.mode);
     deferred.value = 0;
     // Only restore a cursor the server still includes in the current session.
     const saved = items.value.findIndex(i => i.word_id === draft(cursor));

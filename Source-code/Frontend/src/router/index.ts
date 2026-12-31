@@ -86,6 +86,11 @@ const routes: RouteRecordRaw[] = [
             component: () => import("@/views/settings/AccountProfileView.vue"),
           },
           {
+            path: "language",
+            name: "settings-language",
+            component: () => import("@/views/settings/LanguageView.vue"),
+          },
+          {
             path: "security",
             name: "settings-security",
             component: () => import("@/views/settings/SecurityLoginView.vue"),

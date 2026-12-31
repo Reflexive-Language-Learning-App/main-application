@@ -174,7 +174,7 @@ defineExpose({ back });
       <button
         v-if="common"
         class="common"
-        :disabled="busy || !common.remaining"
+        :disabled="busy"
         @click="$emit('open', common)"
       >
         <Icon name="bolt" />Most common words
@@ -260,7 +260,7 @@ defineExpose({ back });
           <tbody>
             <tr v-for="t in results" :key="t.key">
               <td>
-                <button :disabled="busy || !t.remaining" @click="$emit('open', t)">{{ t.title }}</button>
+                <button :disabled="busy" @click="$emit('open', t)">{{ t.title }}</button>
               </td>
               <td>{{ t.total || "—" }}</td>
               <td>{{ t.total ? progress(t) + "%" : "—" }}</td>
@@ -274,7 +274,7 @@ defineExpose({ back });
         <button
           v-for="(t, i) in results"
           :key="t.key"
-          :disabled="busy || !t.remaining"
+          :disabled="busy"
           :style="{
             '--tint': colors[(t.starter ? i : Math.max(0, categories.indexOf(t.path[0]))) % colors.length],
           }"
@@ -290,7 +290,7 @@ defineExpose({ back });
             <small>{{ t.total - t.remaining }} / {{ t.total }} introduced</small>
             <progress :value="t.total - t.remaining" :max="t.total" />
           </span>
-          <span class="action">{{ status(t) }} <Icon v-if="t.remaining" name="arrow" /></span>
+          <span class="action">{{ status(t) }} <Icon name="arrow" /></span>
         </button>
       </div>
     </div>

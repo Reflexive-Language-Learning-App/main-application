@@ -238,13 +238,13 @@ async def update(url, history, cards, apply, *, refills=None):
                 else None
             )
             if (
-                version not in (None, "7e19b27dc401", "a35e20261228", "a35f20261228")
+                version not in (None, "7e19b27dc401", "a35e20261228", "a35f20261228", "a42026123101")
                 or "user_word_progress" not in tables
             ):
                 raise ValueError("Expected TA-3 database")
-            if version in ("a35e20261228", "a35f20261228") and "lesson_progress" not in tables:
+            if version in ("a35e20261228", "a35f20261228", "a42026123101") and "lesson_progress" not in tables:
                 raise ValueError("Missing lesson table")
-            if version in (None, "a35f20261228"):
+            if version in (None, "a35f20261228", "a42026123101"):
                 columns = await conn.run_sync(lambda c: inspect(c).get_columns("review_logs")) if "review_logs" in tables else []
                 if "receipt" not in {col["name"] for col in columns}:
                     raise ValueError("Missing review receipt column. Check migrations or recreate the disposable test schema.")

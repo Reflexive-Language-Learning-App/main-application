@@ -43,15 +43,20 @@ async def get_due_words(
     language_code: str,
     now: datetime,
     limit: int,
+    *,
+    members: set[UUID] | None = None,
 ) -> list[DueWord]:
     """Rows with `due <= now`, earliest first, up to `limit`."""
     due: list[DueWord] = []
     offset = 0
+    query = select(UserWordProgress.word_id, UserWordProgress.due).where(
+        UserWordProgress.user_id == user_id, UserWordProgress.due <= now
+    )
+    if members is not None:
+        query = query.where(UserWordProgress.word_id.in_(members))
     while len(due) < limit:
         page = (await session.execute(
-            select(UserWordProgress.word_id, UserWordProgress.due)
-            .where(UserWordProgress.user_id == user_id, UserWordProgress.due <= now)
-            .order_by(UserWordProgress.due.asc(), UserWordProgress.id)
+            query.order_by(UserWordProgress.due.asc(), UserWordProgress.id)
             .limit(PAGE).offset(offset))).all()
         if not page:
             break

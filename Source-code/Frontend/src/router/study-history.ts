@@ -13,7 +13,7 @@ export function installStudyHistory(router: Router) {
     const history = router.options.history;
     const home = router.resolve({ name: "home" }).fullPath;
     const library = router.resolve({ name: "study", query: { language: to.query.language } }).fullPath;
-    const child = Boolean(to.query.topic || to.query.view === "review" || to.query.view === "words");
+    const child = Boolean(to.query.topic || to.query.view === "review" || to.query.view === "words" || to.query.view === "sentences");
     const back = history.state.back;
     if (typeof back === "string" && router.resolve(back).name === "study") return;
     if (back === home && !child) return;
@@ -22,6 +22,13 @@ export function installStudyHistory(router: Router) {
       history.push(library);
     } else if (child) {
       history.replace(library);
+    }
+    if (to.query.topic && to.query.view) {
+      const query = { language: to.query.language, topic: to.query.returnTo || to.query.topic };
+      history.push(router.resolve({ name: "study", query }).fullPath);
+      if (to.query.returnTo) history.push(router.resolve({
+        name: "study", query: { ...query, view: "sentences" },
+      }).fullPath);
     }
     if (child) history.push(to.fullPath);
   });

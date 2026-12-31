@@ -12,7 +12,7 @@ Decisions for the finished stages: [design notes](../Foundational/design-notes.m
 | TA-2 | Per-learner state | done |
 | TA-3 | Core loop: learn batches and review sessions, API and UI | done |
 | TA-3.5 | Topic lessons, resumable practice, due-only Review and [Spanish pilot rollout](../../Source-code/Backend/extra_content/TA35.md) | done for development · learner checks move to [pre-release testing](#pre-release-testing) |
-| TA-4 | [Jumbler and Cloze](../Proposal/track-a-v1/ta-4.md) (A4, A5) · [Arena boundary](../Proposal/track-a-v1/arena-intersection.md) | **current** · planning, pending G2 |
+| TA-4 | [Jumbler and Cloze](../Proposal/track-a-v1/ta-4.md) (A4, A5) · [Arena boundary](../Proposal/track-a-v1/arena-intersection.md) | **current** · Food pilot, G2 review pending |
 | TA-5 | Placement and Pronunciation (A1, A6) | queued |
 | TA-6 | GenAI jobs, Lyric/Text Lab, Daily Culture Drill, grammar card (A7, A8) | queued |
 | TA-7 | First cross-track flow: `add_to_study_deck` | queued |
@@ -30,7 +30,7 @@ TA-3.5 is closed for development. These remain before release:
 
 | Stage | Open |
 |---|---|
-| TA-4 | G2: link sentences to senses and assign seed ownership. Decide which progress qualifies, including legacy records. Test both Jumbler and Cloze against the same eligible sense. |
+| TA-4 | G2: link sentences to senses and assign seed ownership. The pilot counts existing progress with a future due date, including legacy records. Test both Jumbler and Cloze against the same eligible sense. |
 | TA-5 | O4: does Pronunciation update FSRS |
 | TA-6 | job redelivery semantics; review of GenAI output before it goes live |
 | TA-7 | O1: who writes `user_word_progress` |

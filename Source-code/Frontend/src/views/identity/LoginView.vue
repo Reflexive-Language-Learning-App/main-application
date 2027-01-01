@@ -7,7 +7,7 @@ import { useRoute } from "vue-router";
 import LoginForm from "./LoginForm.vue";
 
 const route = useRoute();
-const guest = ref(guestPreferences() ?? { quiet: false, unrestricted: false });
+const guest = ref(guestPreferences() ?? { quiet: false, unrestricted: false, experimental: false });
 const storageFailed = ref(false);
 </script>
 
@@ -24,6 +24,7 @@ const storageFailed = ref(false);
       <p class="my-2">Saved on this device until login. Existing account settings take priority.</p>
       <label class="block"><input v-model="guest.quiet" type="checkbox" /> Hide preparation popups</label>
       <label class="block"><input v-model="guest.unrestricted" type="checkbox" /> Unrestricted learning</label>
+      <label class="block"><input v-model="guest.experimental" type="checkbox" /> Experimental sentence engine</label>
       <p v-if="storageFailed" role="alert">Browser storage unavailable. Set preferences after login.</p>
     </details>
   </div>

@@ -84,10 +84,16 @@ async def catalogue(
     curated = {i for k, (_, _, ids) in topics.items() if k != "common" for i in ids}
     words = await content.learning_words(db, curated)
     active = set(available)
-    banks = content.sentence_banks(language, topics, words, active)
-    account = await db.get(UserLanguageState, (user, language)) if banks else None
+    account = await db.get(UserLanguageState, (user, language)) if language in content.SENTENCE_BANKS else None
     practice = (account.sentence_practice or {}) if account else {}
     unrestricted = practice.get("preferences", {}).get("unrestricted", False)
+    if practice.get("preferences", {}).get("experimental", False):
+        banks = await content.retrieval_banks(db, language, topics, active)
+        extra = {item.vocabulary for item in banks.get("common", {}).values()} - words.keys()
+        if extra:
+            words.update(await content.learning_words(db, extra))
+    else:
+        banks = content.sentence_banks(language, topics, words, active)
     learned = seen - due_ids
     counts = {}
     suggestions = {}

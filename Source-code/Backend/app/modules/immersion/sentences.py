@@ -2,7 +2,7 @@
 
 from copy import deepcopy
 from datetime import datetime, timezone
-from random import choice, shuffle
+from random import choice, choices, sample, shuffle
 from typing import Literal
 from unicodedata import normalize
 from uuid import UUID, uuid4
@@ -25,6 +25,7 @@ router = APIRouter(prefix="/sentences")
 class Preferences(BaseModel):
     quiet: bool = False
     unrestricted: bool = False
+    experimental: bool = False
 
 
 class Request(BaseModel):
@@ -57,6 +58,30 @@ def pick(pool, recent):
     return choice([x for x in pool if score(x) == best])
 
 
+def pick_retrieved(pool, recent):
+    """Prefer unused rows, then diversify the frame, verb and focus."""
+    positions = {item.key: i for i, item in enumerate(recent)}
+    unused = [item for item in pool if item.key not in positions]
+    if not unused:
+        return min(pool, key=lambda item: positions[item.key])
+    options = sample(unused, min(len(unused), 24))
+    if not recent:
+        return choice(options)
+    previous = recent[-1]
+    for fields in (("frame","target","vocabulary"), ("target","vocabulary"), ("target","frame")):
+        diverse = [item for item in options if all(getattr(item,f)!=getattr(previous,f) for f in fields)]
+        if diverse:
+            options = diverse
+            break
+    def weight(item):
+        penalty = sum(
+            (2*(item.target==old.target)+2*(item.vocabulary==old.vocabulary)+1.5*(item.frame==old.frame))/lag**2
+            for lag,old in enumerate(reversed(recent[-4:]),1)
+        )
+        return 2**(-penalty)
+    return choices(options, weights=list(map(weight,options)))[0]
+
+
 def begin(item, mode):
     chunks = list(item.chunks)
     shuffle(chunks)
@@ -72,7 +97,7 @@ def grade(item, mode, answer):
     correct = (
         normalize("NFC", " ".join(answer.split())).casefold() == solution.casefold()
     )
-    return dict(correct=correct, solution=item.sentence + ".")
+    return dict(correct=correct, solution=item.solution)
 
 
 @router.get("/{language}/preferences", response_model=Preferences)
@@ -116,7 +141,9 @@ async def practice(
         if not req.preferences:
             raise HTTPException(422, "Missing preferences.")
         if req.action == "save" or "preferences" not in state:
-            prefs = req.preferences
+            prefs = req.preferences.model_copy()
+            if "experimental" not in req.preferences.model_fields_set:
+                prefs.experimental = state.get("preferences", {}).get("experimental", False)
         state["preferences"] = prefs.model_dump()
         row.sentence_practice = state
         await db.commit()
@@ -126,8 +153,11 @@ async def practice(
     common = active if row.placement_rank <= 1 else set(await content.available(db, language, row.placement_rank))
     topics["common"] = (*topics["common"][:2], common)
     ids = {i for k, (_, _, members) in topics.items() if k != "common" for i in members}
-    words = await content.learning_words(db, ids & active)
-    generated = content.sentence_banks(language, topics, words, active, only=key)
+    if prefs.experimental:
+        generated = await content.retrieval_banks(db, language, topics, active, only=key)
+    else:
+        words = await content.learning_words(db, ids & active)
+        generated = content.sentence_banks(language, topics, words, active, only=key)
     if key not in generated:
         raise HTTPException(404, "No sentence inventory for this topic.")
     bank = generated[key]
@@ -141,6 +171,8 @@ async def practice(
             if any(uid in inventory for uid in ids):
                 cursors.setdefault(home, legacy)
                 break
+    if prefs.experimental:
+        cursors = state.setdefault("retrieval_topics", {})
     cursor = cursors.setdefault(key, {})
     attempt = cursor.get("attempt")
     if req.action in ("continue", "grade", "next", "exit"):
@@ -189,6 +221,8 @@ async def practice(
         attempt = None
     if pool and (req.action == "start" or (req.action == "next" and attempt)):
         history = [k for k in cursor.get("recent", []) if k in bank]
+        if prefs.experimental and all(s.key in history for s in pool):
+            history = history[-1:] if len(pool) > 1 else []
         recent = [bank[k] for k in history]
         # Revisit a missed verb after two intervening examples, with new context.
         candidates = pool
@@ -203,7 +237,7 @@ async def practice(
                 if alternatives:
                     candidates = alternatives
                     del retries[verb]
-        item = pick(candidates, recent)
+        item = pick_retrieved(candidates, recent) if prefs.experimental else pick(candidates, recent)
         cursor["recent"] = (history + [item.key])[-len(bank) :]
         attempt = begin(item, req.mode if req.action == "start" else attempt["mode"])
         attempt["unlocked"] = item.vocabulary in learned
@@ -240,7 +274,7 @@ async def practice(
             infinitive=item.infinitive,
             chunks=attempt["chunks"] if attempt["mode"] == "jumbler" else [],
             prompt=(
-                f"{item.chunks[0]} ___ {item.chunks[2]} {item.chunks[3]}."
+                item.prompt
                 if attempt["mode"] == "cloze"
                 else ""
             ),
@@ -256,6 +290,8 @@ async def practice(
             ),
             result=attempt.get("result"),
         )
+        if prefs.experimental:
+            view["credits"] = [dict(id=i, author=name) for i,name in item.credits]
     cursor["attempt"] = attempt
     row.sentence_practice = state
     await db.commit()

@@ -1,6 +1,6 @@
 import { apiRequest } from "./client";
 
-export type Preferences = { quiet: boolean; unrestricted: boolean };
+export type Preferences = { quiet: boolean; unrestricted: boolean; experimental?: boolean };
 export type Mode = "jumbler" | "cloze";
 export type Note = { key: string; term: string; meaning: string; due: boolean; topic: string; completed: number; total: number };
 export type Practice = {
@@ -9,6 +9,7 @@ export type Practice = {
   available: number;
   preferences: Preferences;
   attempt: null | {
+    credits?: { id: number; author: string }[];
     mode: Mode;
     token: string;
     translation: string;
@@ -48,7 +49,7 @@ export function guestPreferences(value?: Preferences): Preferences | undefined {
   try {
     if (value) localStorage.setItem(key, JSON.stringify(value));
     const saved = JSON.parse(localStorage.getItem(key) ?? "null");
-    if (saved) return { quiet: saved.quiet === true, unrestricted: saved.unrestricted === true };
+    if (saved) return { quiet: saved.quiet === true, unrestricted: saved.unrestricted === true, ...(saved.experimental === true ? { experimental: true } : {}) };
   } catch { /* Optional browser storage. */ }
 }
 

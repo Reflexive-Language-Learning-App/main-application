@@ -90,7 +90,7 @@ For whoever next edits those docs; they were not changed in this commit.
 
 - [`track_a_v1.md`](track_a_v1.md) §2 lists A3 (dual-coded learn batches) as done in TA-3. It is not; TA-3 built the review loop.
 - Its §1.3 Platform row ("hard block") and O7 in §9.2 are answered in part by L9 and O6 above.
-- The [Track A ladder](../../Implementation/Track%20A%20%E2%80%94%20Initial%20Implementation%2C%20Core%20Loop.md) has TA-4 as `current`; TA-9 and TA-10 would come first.
+- The [Track A ladder](../../Implementation/Track%20A%20%E2%80%94%20Initial%20Implementation%2C%20Core%20Loop.md) lists TA-5 as in progress; TA-9 and TA-10 would come first.
 - [`out-of-scope-for-v1/track-a.md`](../../Foundational/out-of-scope-for-v1/track-a.md) says answers use the OS keyboard until Track A gets keybindings (L9).
 - The folder indexes (`Proposal/README.md`, `track-a-v1/README.md`) do not yet list this doc or `picture_match.md`.
 

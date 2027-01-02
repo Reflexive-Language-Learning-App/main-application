@@ -12,13 +12,18 @@ Decisions for the finished stages: [design notes](../Foundational/design-notes.m
 | TA-2 | Per-learner state | done |
 | TA-3 | Core loop: learn batches and review sessions, API and UI | done |
 | TA-3.5 | Topic lessons, resumable practice, due-only Review and [Spanish pilot rollout](../../Source-code/Backend/extra_content/TA35.md) | done for development · learner checks move to [pre-release testing](#pre-release-testing) |
-| TA-4 | [Jumbler and Cloze](../Proposal/track-a-v1/ta-4.md) (A4, A5) · [Arena boundary](../Proposal/track-a-v1/arena-intersection.md) | **current** · Food pilot, G2 review pending |
-| TA-5 | Placement and Pronunciation (A1, A6) | queued |
+| TA-4 | [Jumbler and Cloze](../Proposal/track-a-v1/ta-4.md) (A4, A5) · [Arena boundary](../Proposal/track-a-v1/arena-intersection.md) | done for development · [experimental engine](../../Source-code/Backend/extra_content/TA4_RETRIEVAL.md) paused through V1 · G2 pending |
+| TA-5 | Placement and Pronunciation (A1, A6) | **in progress** · planning and baseline checks |
 | TA-6 | GenAI jobs, Lyric/Text Lab, Daily Culture Drill, grammar card (A7, A8) | queued |
 | TA-7 | First cross-track flow: `add_to_study_deck` | queued |
 | TA-8 | Closed pool and telemetry | queued — not staged |
 
+## TA-5 in progress
+
+As of 2027-01-02 the active work is placement and pronunciation planning. Implementation and learner validation are still ahead. Rerun the baseline below and trace how A2 reads `placement_rank`. Verify that returning learners keep their progress and that the Common pool and its sentence counts respect placement. Decide O4 before connecting speech scores to review scheduling.
+
 ## Pre-release testing
+nTA-4 is closed for development. Keep standard practice as the default. Limit the experimental engine to critical fixes until V1 is complete. Follow the [sentence practice checks](../Proposal/track-a-v1/ta-4.md#before-wider-release) for G2, bilingual review, independent meaning checks and delayed transfer.
 
 TA-3.5 is closed for development. These remain before release:
 
@@ -26,7 +31,7 @@ TA-3.5 is closed for development. These remain before release:
 - Manual browser cases: a deliberate miss, a reload midway through recap, and a due review.
 - Playwright Track A tests and the [release checks](../../Source-code/Tests/track-a-reliability.md#release-checks), including a physical phone.
 
-## Open before a stage starts
+## Open decisions
 
 | Stage | Open |
 |---|---|

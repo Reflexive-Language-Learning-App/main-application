@@ -1,6 +1,6 @@
 # TA-4 · Sentence practice
 
-**Development pilot · Spanish Food and drink.** [Build ladder](../../Implementation/Track%20A%20%E2%80%94%20Initial%20Implementation%2C%20Core%20Loop.md) · [V1 scope](track_a_v1.md) · [Topic lessons](ta-3.5.md) · [Arena interface proposal](arena-intersection.md)
+**Development complete · release checks pending.** [Build ladder](../../Implementation/Track%20A%20%E2%80%94%20Initial%20Implementation%2C%20Core%20Loop.md) · [V1 scope](track_a_v1.md) · [Topic lessons](ta-3.5.md) · [Arena interface proposal](arena-intersection.md)
 
 Can a learner recognise a pattern in a sentence they have never practised, using vocabulary they already understand?
 
@@ -8,15 +8,15 @@ Can a learner recognise a pattern in a sentence they have never practised, using
 
 Open the Topic Library and select a topic to choose Vocabulary or Sentence learning. Topic shortcuts open the same page. A completed topic still offers its due reviews and any installed sentence exercises. A placeholder topic explains why its activities are unavailable.
 
-The catalogue supplies an active sentence count for each topic. Content registers the inventory by language and home topic in `SENTENCE_BANKS`. Supporting vocabulary alone does not make a sentence part of another topic. The practice API checks content and learner eligibility again when issuing an exercise. The existing sentence state column now holds separate topic cursors and preserves the original pilot attempt. Apply both frontend and backend changes together. No additional schema migration is required after the original TA-4 patch.
+The catalogue and practice API use the selected engine and installed senses. Standard practice combines authored examples with rules in [Content](../../../Source-code/Backend/app/modules/content/sentences.py). The [experimental engine](../../../Source-code/Backend/extra_content/TA4_RETRIEVAL.md) retrieves bilingual examples and shuffles eligible rows. It is off by default and paused through V1. Installing vocabulary alone does not guarantee a matching example. The UI still offers a Jumbler or Cloze choice after entering sentence learning.
 
-The Food and drink topic offers Jumbler and typed Cloze. The draft inventory combines 39 verb-object pairs with eight sentence frames for 312 distinct examples. The 29 required senses cover 12 foods, eight actions, five time words and four target verbs. Each question uses the time word first. For example, *Mañana necesito cocinar arroz* links *mañana* to the adverb, *necesito* to *necesitar*, *cocinar* to Cooking and *arroz* to Food. Only installed, active senses qualify. These sentences are original drafts. The Stage 4.5C archive provided vocabulary candidates only. No proposed identity changes were imported.
+The original Food and drink seed is one part of standard practice. It combines 39 verb-object pairs with eight sentence frames for 312 distinct examples. The 29 required senses cover 12 foods, eight actions, five time words and four target verbs. These seed questions put the time word first. Retrieved sentences follow their original word order. For example, *Mañana necesito cocinar arroz* links *mañana* to the adverb, *necesito* to *necesitar*, *cocinar* to Cooking and *arroz* to Food. Only installed, active senses qualify. These sentences are original drafts. The Stage 4.5C archive provided vocabulary candidates only. No proposed identity changes were imported.
 
-For this pilot, a word counts as learned when it has a progress record and its due date is later than the server time. This includes legacy records and any scheduling state. At the due instant it needs review. An unseen word never qualifies. Apply this same rule to Food access and recommendations for When, Cooking and Shopping. This supersedes the stricter proposal for TA-4.
+For this pilot, a word counts as learned when it has a progress record and its due date is later than the server time. This includes legacy records and any scheduling state. At the due instant it needs review. An unseen word never qualifies. Apply this rule to the focus sense for access and each supporting sense for preparation. This supersedes the stricter proposal for TA-4.
 
-Signed-out learners can set preferences on the login page. The browser keeps them until a successful transfer. Existing account preferences take priority. Study still requires authentication. The server stores one resumable attempt per account, language and topic, up to one full inventory of recent exposures and missed patterns to revisit. Answer drafts stay in the current tab. Grading leaves vocabulary schedules unchanged.
+Signed-out learners can set preferences on the login page. The browser keeps them until a successful transfer. Existing account preferences take priority. Study still requires authentication. The server stores one resumable attempt per account, language, topic and engine, up to one full inventory of recent exposures and missed patterns to revisit. Answer drafts stay in the current tab. Grading leaves vocabulary schedules unchanged.
 
-Before running this branch, apply Alembic revision `a42026123101` from the backend with `python -m alembic upgrade head` and install the TA-3.5 Spanish vocabulary. The remaining sections describe the wider design. Editorial review, additional topics, independent meaning checks and learner trials remain open.
+Before running this branch, apply Alembic revision `a42026123101` from the backend with `python -m alembic upgrade head` and install the TA-3.5 Spanish vocabulary. The remaining sections describe the wider design. Editorial review, broader sense coverage, independent meaning checks and learner trials remain open.
 
 ### Vocabulary gaps in the C plus C.3 preview
 
@@ -104,7 +104,7 @@ Jumbler supplies the words, so incorrect ordering alone cannot diagnose forgotte
 
 ## Before wider release
 
-1. Resolve G2 with Content. Pick a reviewed bilingual source, check redistribution terms and assign seed ownership. Trial one Spanish topic. Count usable sentences, uncovered senses and alternate examples per pattern, including function words absent from the original seed.
+1. Resolve G2 with Content. Assign seed ownership and confirm sense links, source permissions and bilingual review for both inventories. Start with one Spanish topic. Count usable sentences, uncovered senses and alternate examples per pattern, including function words absent from the original seed.
 2. Prototype stable sentence IDs linked to vocabulary sense IDs, surface spans, pattern IDs, teaching roles, chunks, translations and accepted answers. Keep exposure history separate from vocabulary schedules. Check near duplicates during content review.
 3. Rerun the baseline. Verify both exercises can be generated and graded, the lock and bypass work, preparation resumes correctly, and a tiny pool cannot stall. Check that skipping preparation never creates learning records.
 4. Try the same missing support with the popup enabled, silenced and bypassed through Unrestricted learning. Verify the note offers identical guidance in all three cases. Start preparation from the note, return to the same exercise and check that the note reflects current progress.

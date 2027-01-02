@@ -1,6 +1,6 @@
 # Track A (Immersion) — V1 Approach
 
-> **Status:** TA-1 through TA-3.5 are development-complete. [Topic lesson decisions](../../Foundational/design-notes.md#ta-35-topic-lessons) supersede the original mixed session for the current UI. TA-4 has a Spanish Food and drink development pilot. See the [ladder](../../Implementation/Track%20A%20%E2%80%94%20Initial%20Implementation%2C%20Core%20Loop.md).
+> **Status:** TA-1 through TA-4 are development-complete. TA-5 planning is in progress. [Topic lesson decisions](../../Foundational/design-notes.md#ta-35-topic-lessons) supersede the original mixed session for the current UI. The [experimental engine](../../../Source-code/Backend/extra_content/TA4_RETRIEVAL.md) is paused through V1. See the [ladder](../../Implementation/Track%20A%20%E2%80%94%20Initial%20Implementation%2C%20Core%20Loop.md).
 > **Location:** `Documentation/Proposal/track-a-v1/track_a_v1.md`
 > **Related Docs:** [`../reflex_arena.md`](../reflex_arena.md) (Track B), [`../../Foundational/project_axioms.md`](../../Foundational/project_axioms.md), [`../../Foundational/architecture.md`](../../Foundational/architecture.md), [`../../Foundational/tech_stack.md`](../../Foundational/tech_stack.md), [`../../Foundational/design-notes.md`](../../Foundational/design-notes.md) (Identity & Auth), [`../pre_implementation_decisions.md`](../pre_implementation_decisions.md), [`../../Foundational/initial Idea.md`](../../Foundational/initial%20Idea.md) (origin draft, reference only)
 > **Labels:** **[V1]** ships in the first release · **[Later]** designed but deliberately not in V1 · **[Cut]** rejected. Decision status for every question is in [§9](#9-decision-register).
@@ -184,8 +184,8 @@ Each stage is small enough to ship and revert alone and ends in a test that can 
 | **TA-2** | The "memory": `user_word_progress`, `review_logs` and `user_language_state` plus the functions that save a review, list due words, list unseen words and read language state | Do learning rows survive a re-seed of the vocabulary? | Re-run the seed; every progress row still points at an existing word | **Settled** | **Reflex Arena Stage 3** (the `vocabulary` table and the shared word-ID function) |
 | TA-3 | Learn and Review API and UI | Does grading persist? | A submitted answer updates progress and history | Built | TA-2 |
 | TA-3.5 | Topic lessons | Can a learner resume without duplicate credit? | Resume during recap and verify one first schedule per sense | Development complete | TA-3 |
-| TA-4 | Jumbler and Cloze | Can both use an eligible sense? | Generate and grade both exercises for one studied sense | Food pilot | G2, editorial review and coverage |
-| TA-5 | Placement (A1) and Pronunciation (A6) | Can a learner be placed and practise speaking? | Placement sets a rank that A2 uses | Proposed | TA-3; O4 |
+| TA-4 | Jumbler and Cloze | Can both use an eligible sense? | Generate and grade both exercises for one studied sense | Development complete | G2, editorial review and coverage |
+| TA-5 | Placement (A1) and Pronunciation (A6) | Can a learner be placed and practise speaking? | Placement sets a rank that A2 uses | In progress (planning) | TA-3; O4 |
 | TA-6 | GenAI jobs (`LLM_PROVIDER` adapter), A7, A8, grammar card | Do asynchronous jobs stay off the request path and survive redelivery? | Duplicate delivery of one job inserts one deck; the request path has no LLM call | Proposed | Arena Stage 3 seed; job-delivery semantics; GenAI output review |
 | TA-7 | **First cross-track flow:** the public interface plus `add_to_study_deck` from the Arena's skipped-word review | Can Track B call Track A through a function only? | A skipped word added from the Arena results screen appears as New in the fresh pool; a Ranked run changes nothing | Proposed | TA-3; Arena Stage 2; O1 |
 | TA-8 | Closed pool and telemetry (flows 1, 3, 4, 6) | Does reflex telemetry change what Track A schedules? | A struggled word appears in a later slow slice; Ranked and Arithmetic runs change nothing | **Not staged** | TA-7; Track B's Later work staged; O2, O5 |
@@ -225,7 +225,7 @@ Statuses: **Settled** · **Open** (to decide when its stage becomes `next`). Ite
 ### 9.2 Open, by stage
 | Stage | Open items |
 | :-: | :--- |
-| TA-4 | **G2:** link sentences to vocabulary senses and assign seed ownership. Decide whether successful recap qualifies a sense and how to handle older progress without recap history. TA-8 Arena unlocking remains separate. |
+| TA-4 | **G2:** link sentences to vocabulary senses and assign seed ownership. TA-4 uses a progress record with a future due date, including legacy records. TA-8 Arena unlocking remains separate. |
 | TA-5 | O4: does Pronunciation Studio update FSRS, and from what score |
 | TA-6 | Job redelivery semantics; review of GenAI output before it goes live |
 | TA-7 | O1: who writes `user_word_progress` (Arena prefers `Immersion`'s public functions; agreement needed) |

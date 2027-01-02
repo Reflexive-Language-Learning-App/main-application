@@ -1,0 +1,296 @@
+topic,es_id,es_author,en_id,en_author,spanish,english,frame,verb_index,focus,verb,support
+digital,3806571,carlosalberto,3806507,eric_vandenburg,El lenguaje es un código.,Language is a code.,copula,2,2e8340a2-866a-5c33-b74d-4e4a4a343631,75540273-ff63-5012-b06b-a9d31334e017,6fdf9e68-7439-55d4-b241-9015b9e520e4
+digital,6789205,arh,6788819,CK,¿Hay actualizaciones de seguridad?,Are there any security updates?,question,0,e9bb6232-dd88-5ffd-b3c2-3d2067270b38,96766624-8b00-55e7-bca0-4821440b6fd1,0c42524e-744b-5035-ad01-634083760062
+digital,7863604,Seael,7737001,CK,No puede cambiar su nombre de usuario.,You can't change your username.,negative,1,4397f85b-87d5-57d2-bc0d-8b7a39e69294,e20a452a-0f50-5955-bb23-274014709391,98b33e95-ffd1-51f7-b89a-7a2d7f1c613b fa33e04c-6115-57eb-83bb-83b07461b618
+digital,5995330,albrusgher,3962669,JSakuragi,La pantalla solo emite luz verde.,The screen is giving off green light.,subject,3,e757d838-d9de-534c-b687-558c35958300,42761714-2861-5610-b98d-26fe1b96297a,a8c494aa-920f-5047-97e1-77097f2a9ea5 7263c44d-726d-53f6-914c-29ad14bbcbc6 766c3978-ea39-5118-825d-45d987d5be18
+digital,7863611,Seael,7737001,CK,No se puede cambiar el nombre de usuario.,You can't change your username.,negative,2,4397f85b-87d5-57d2-bc0d-8b7a39e69294,e20a452a-0f50-5955-bb23-274014709391,98b33e95-ffd1-51f7-b89a-7a2d7f1c613b fa33e04c-6115-57eb-83bb-83b07461b618
+instructions,1099511,Shishir,1740480,Amastan,¿Puedo apagar la luz?,May I switch off the light?,question,0,c70afec3-caae-5b7d-83ad-5ef7c8a4cabb,e20a452a-0f50-5955-bb23-274014709391,7263c44d-726d-53f6-914c-29ad14bbcbc6
+instructions,1463316,nullsoul9,29826,CK,Por favor apaga la luz.,Please turn off the light.,other,2,c70afec3-caae-5b7d-83ad-5ef7c8a4cabb,c70afec3-caae-5b7d-83ad-5ef7c8a4cabb,061e88b0-75a9-526b-a0d8-998bf768c825 7263c44d-726d-53f6-914c-29ad14bbcbc6
+instructions,3657057,cueyayotl,2953270,CK,Recuerda apagar las luces.,Remember to turn off the lights.,infinitive,0,c70afec3-caae-5b7d-83ad-5ef7c8a4cabb,d1d9e919-3866-5f3b-8540-f85955195d36,7263c44d-726d-53f6-914c-29ad14bbcbc6
+instructions,724023,darinmex,39149,CK,Por favor apaga la televisión.,Please turn off the television.,subject,2,c70afec3-caae-5b7d-83ad-5ef7c8a4cabb,c70afec3-caae-5b7d-83ad-5ef7c8a4cabb,061e88b0-75a9-526b-a0d8-998bf768c825 981e8c9e-87f6-5700-95cb-b206146d66f2
+instructions,8950534,ignacio,8950444,CK,¿Puedo apagar la radio?,May I turn off the radio?,question,0,c70afec3-caae-5b7d-83ad-5ef7c8a4cabb,e20a452a-0f50-5955-bb23-274014709391,f17d65c8-3316-5940-8f99-a6cdfd7fe60f
+personality,2258745,hayastan,2258744,_undertoad,No apruebo su conducta.,I don't approve of his conduct.,negative,1,91e11acc-3197-5ee2-91a7-86500281acd1,de9e5a46-47f1-5c71-a756-36f871297411,
+personality,1294997,hayastan,13046873,araneo,¡Me muero de curiosidad!,I'm dying of curiosity!,other,1,0ad33b1e-3bce-5ab8-982d-f7ad3327c94d,58fccdba-8001-5550-aeba-086f073f8ff4,
+personality,14023186,mexicanhere,14023184,Tom9358,Es un asunto sensible.,It is a sensitive matter.,copula,0,b3d25f8f-7485-589c-8454-eadd43de638d,75540273-ff63-5012-b06b-a9d31334e017,a9fc782a-1c44-5948-ba62-87326900351a
+personality,1468205,marcelostockle,42786,orcrist,Tiene un olor agradable.,It has a pleasant odor.,other,0,ae464750-7543-59f9-aa25-c9437e00c25e,be337cd2-8bd0-5e48-9522-9be5eb5780dc,79a35de5-c733-5fc6-ac6e-a2e94770546c
+personality,1617311,darinmex,17982,Zifre,Tu conducta me sorprende.,I'm surprised at your behavior.,subject,3,91e11acc-3197-5ee2-91a7-86500281acd1,f001229a-2ec3-5079-afd0-de540b4d1b21,
+months,1329243,marcelostockle,73449,CK,Es tres de octubre.,It's the third of October.,copula,0,ba3c42c6-ed77-518b-a786-7a0979d26276,75540273-ff63-5012-b06b-a9d31334e017,
+months,336522,kylecito,72325,CK,En agosto no hay clases.,There is no school during August.,negative,3,54f2cb74-0cad-52c0-9990-92f94ff28ace,96766624-8b00-55e7-bca0-4821440b6fd1,b445e59a-8aa0-58f3-838c-925032e00af5
+months,14078194,Tom9358,14078192,Tom9358,Comienza el mes de diciembre.,The month of December begins.,other,0,2ab11506-db11-5d6d-86cc-318e8825c9f2,a36c8d22-4016-51f1-8986-3ae04eb9b857,36203e70-ebb9-5afc-9462-67c5ddce21e2
+months,708555,Shishir,21520,CK,Las clases empiezan en abril.,School begins in April.,subject,2,5c740cbb-1f00-53bd-b7e0-b1e4eb941ac2,fa559d10-cb5d-577d-a5fc-ac89d6711654,b445e59a-8aa0-58f3-838c-925032e00af5
+months,436712,lukaszpp,436711,lukaszpp,Espero poder ir en junio.,I hope to be able to go in June.,infinitive,0,102f69b8-00d3-53c4-987b-9668431cc7ef,7a86ffdf-2637-55df-837c-51975c67bbda,e20a452a-0f50-5955-bb23-274014709391 73e7e728-3bbe-5971-81e8-62c2fd5da0e8
+conflict,12965748,mexicanhere,2308008,CK,Yo vengo en paz.,I come in peace.,subject,1,91d8c460-0ec3-568f-813e-4e33bf305586,2102bdac-7f9f-55f1-9fc7-250c781549eb,
+conflict,1638649,marcelostockle,1638263,Spamster,No soy un soldado.,I'm not a soldier.,negative,1,d91470d3-976e-5373-90dd-198c7865fdbf,75540273-ff63-5012-b06b-a9d31334e017,
+conflict,3506331,cueyayotl,3511265,hantol01,¿Qué piensas de la guerra?,What's your opinion about war?,question,1,62e3e7e8-4c7a-5ef3-a172-95dc7282b2d7,906a6023-d816-5a27-86bf-13aecf959cd4,
+conflict,10284300,manufrutos,10282369,ddnktr,No me gustan los conflictos.,I don't like conflict.,negative,2,218550aa-f016-5222-bf84-c9461b7916c2,a48a5f51-535f-5e1b-a423-7f1a64fc2ae3,
+conflict,4954766,DarkHollow,1813161,Amastan,¿Él quiere volver al ejército?,Does he want to go back to the army?,question,1,9a5ec6e1-e07a-55d3-9891-4bbfc45f91c0,d30e82b9-ecca-5799-b944-43ec47a88013,949e8173-bfa0-5b8f-a990-050dee5ec8f6
+publish,5057432,don_ramon,2669043,Joseph,No comparto tu opinión.,I don't share your opinion.,negative,1,9a7eb946-b3e2-5d71-b044-e7a73399245f,9a7eb946-b3e2-5d71-b044-e7a73399245f,2ed9966c-6677-55ad-904d-81508bd7e2bc
+publish,10754612,baudelaire,13891583,araneo,¿Cómo se borra una oración?,How do you delete a sentence?,question,2,c7efa930-db4d-5d23-82c8-ef5121e9b15c,c7efa930-db4d-5d23-82c8-ef5121e9b15c,1fdab154-5b0d-5a7b-bb3d-50ea9316f697
+publish,1745357,marcelostockle,1745185,Amastan,Tengo que publicar mi libro.,I have to publish my book.,infinitive,0,5c212133-292f-5d0e-aa64-da733f19d1e2,be337cd2-8bd0-5e48-9522-9be5eb5780dc,1f72e469-d0b2-5e60-87fd-34eaeb720a31
+publish,5052879,don_ramon,2847771,AlanF_US,No te voy a copiar la tarea.,I'm not copying your homework.,negative,2,594bed47-0fe1-5c7d-87ed-9552cdf8e37e,73e7e728-3bbe-5971-81e8-62c2fd5da0e8,10b6f891-f52e-5673-a8cb-7357128aece0
+publish,6457249,diegohn,9676603,DJ_Saidez,¿A dónde hay que enviar las flores?,Where do the flowers need to be sent to?,question,2,83ace30b-5176-5869-b40c-bceb8405e45b,96766624-8b00-55e7-bca0-4821440b6fd1,f4fd9481-7622-595d-8b05-ac594c2f5517
+compass,3481190,marcelostockle,2756893,Hybrid,Él viene del sur.,He comes from the south.,subject,1,e240af0c-05b7-5090-a79f-8e222e507be5,2102bdac-7f9f-55f1-9fc7-250c781549eb,
+compass,2781395,nancy,2780776,sharptoothed,Está a la izquierda.,It's on the left.,copula,0,0f3d4cba-e1c3-58cf-b0d4-d9410aaa7804,80824816-25ae-5549-9895-01b4d7a547d6,
+compass,2303208,Shishir,10501711,DJ_Saidez,A su derecha pueden ver el mar.,"If you look to your right, you'll see the sea.",infinitive,3,853592d2-8e08-5ca8-8bfe-2cb5e850f626,e20a452a-0f50-5955-bb23-274014709391,80380520-161c-5818-83b4-3c68481f12fa 866d0570-b8cc-5702-bbd2-1f0426e4101b
+compass,1767559,marcelostockle,770071,marloncori,Mi casa queda al norte de la biblioteca.,My house is north of the library.,subject,2,6606b71a-bed8-5b7f-9075-78d69e7bf4e6,189aa764-5d10-5535-88a6-9eb3221b7204,6e770994-9711-55be-b5e3-92e0fceb30c7 bd9e96e6-567a-51b3-ae1c-dd89a027eb9a
+compass,8668573,ajje,8668574,ajje,Está en el lado oeste de la isla.,It's on the west side of the island.,copula,0,06500063-dee4-502c-b580-27847f9cb686,80824816-25ae-5549-9895-01b4d7a547d6,0bc85623-9fbe-5982-85d9-2a881225eeb9 3a2abe85-9a6e-5c72-a6df-ca58add91eea
+books,9928121,Shishir,2270135,_undertoad,¿Por qué página vas?,What page are you on?,question,3,15186642-2af7-51d5-860d-100fe41ae753,73e7e728-3bbe-5971-81e8-62c2fd5da0e8,
+books,10359500,JSKabylie,3730171,CM,No me creo tu cuento.,I'm not buying your story.,negative,2,9eaa2150-7cd3-5bfc-914b-44c3f4d38d1a,8d5b4df9-d25e-555a-83f8-e8b5b8defc35,
+books,2898146,hayastan,13701555,araneo,Conozco a los autores.,I know the authors.,other,0,5412014e-c3f9-5bb9-ad39-53a9a0c63b3e,b9d0b3eb-fb0b-589e-bc7f-ccc17b3e1de7,
+books,2433383,PorEsp,2245936,CK,Me gustan los misterios.,I like mysteries.,subject,1,e95dfc74-f4f1-5fe6-8196-73ce6c3ed3df,a48a5f51-535f-5e1b-a423-7f1a64fc2ae3,
+books,1862086,marcelostockle,10512004,ddnktr,Es un poema famoso.,It's a famous poem.,copula,0,9006b51a-0aa9-5e1d-8b34-b7d3a1a62c6e,75540273-ff63-5012-b06b-a9d31334e017,08200d22-f155-5d41-9e90-d1e7b31ac3f4
+government,14097088,Adelpa,5607286,mailohilohi,Creo en la democracia.,I believe in democracy.,other,0,bf3ae8a7-0bfd-54e0-8302-a4cd42c6faa5,8d5b4df9-d25e-555a-83f8-e8b5b8defc35,
+government,1279714,Shishir,265374,CK,¿Dónde está el presidente?,Where's the president?,question,1,a3791a15-45aa-5b67-ac23-d322adccb2e6,80824816-25ae-5549-9895-01b4d7a547d6,
+government,4750067,marcelostockle,4742456,DarkHollow,No confiamos en el gobierno.,We don't trust the government.,negative,1,957a5dd5-b14e-5077-bd32-3324a8facd81,ccda68b9-22fd-5fd5-8bec-840aa6024d81,
+government,11531662,carlosalberto,11531655,carlosalberto,Sé por qué partido votar.,I know which party to vote for.,infinitive,0,928bf7ba-13bd-5d27-b399-49ca2131f515,3d606908-0887-5bb7-bc9f-cad59374c514,6ec88921-95b8-5fa1-b839-1c3fb5964639
+government,7134958,arh,7841388,shekitten,Las elecciones son el domingo.,The election is this Sunday.,copula,2,77d53508-f35d-510a-8a0c-474ff94fa7f6,75540273-ff63-5012-b06b-a9d31334e017,b7f90e45-96b1-543b-85eb-c2110a3437c0
+problems,2852271,marcelostockle,2663570,CK,No es tu problema.,It's not your problem.,negative,1,eb062429-c775-5e4c-aad0-27bc4d7f7abe,75540273-ff63-5012-b06b-a9d31334e017,
+problems,5782815,MrMultilingual,4499978,CK,Yo tengo la solución.,I have the solution.,subject,1,c032f4e6-a2c0-5ec7-9e01-4e7b90851cb7,be337cd2-8bd0-5e48-9522-9be5eb5780dc,
+problems,8464265,arh,8480506,shekitten,La policía investiga el crimen.,The police are investigating the crime.,subject,2,ae36241e-5050-5501-9689-b92a84884e7b,ae36241e-5050-5501-9689-b92a84884e7b,fffc2b8e-76ba-592a-855c-99023263949e 21aad3c9-7f18-58f9-b54b-c3612481730d
+problems,2636,Shishir,1431,Zifre,¿Dónde está el problema?,Where is the problem?,question,1,eb062429-c775-5e4c-aad0-27bc4d7f7abe,80824816-25ae-5549-9895-01b4d7a547d6,
+problems,1702832,marcelostockle,1702807,Spamster,Hay un problema serio.,There is a serious problem.,other,0,eb062429-c775-5e4c-aad0-27bc4d7f7abe,96766624-8b00-55e7-bca0-4821440b6fd1,150857d1-7766-59cf-a8a1-b6464861bce9
+news,1807489,marcelostockle,1807427,CM,Me gusta tu artículo.,I like your article.,subject,1,b77da256-7019-505c-9f4f-0f38c6322cb2,a48a5f51-535f-5e1b-a423-7f1a64fc2ae3,
+news,1410020,marcelostockle,29768,ToxicFriu,La radio no funciona.,The radio will not work.,negative,3,f17d65c8-3316-5940-8f99-a6cdfd7fe60f,0aa0cfd6-d0f5-59a3-a1a2-9ef549eb6fd2,
+news,1717733,wallebot,953354,CK,¿Cuánto ves la televisión?,How much TV do you watch?,question,1,981e8c9e-87f6-5700-95cb-b206146d66f2,80380520-161c-5818-83b4-3c68481f12fa,
+news,13593911,mexicanhere,9756849,CK,Tengo una entrevista de trabajo mañana.,I have a job interview tomorrow.,other,0,634e1590-32dc-5874-889a-efffda28231c,be337cd2-8bd0-5e48-9522-9be5eb5780dc,04be79ef-fb65-528e-b460-534e566aec39 19817633-333a-5b2d-af75-bf6202df4320
+news,3676934,Seael,2548865,CK,Odio ver la televisión.,I hate watching TV.,infinitive,0,981e8c9e-87f6-5700-95cb-b206146d66f2,0bedca22-87a4-574e-a7e4-5af2a6a8567f,80380520-161c-5818-83b4-3c68481f12fa
+science,2083926,Shishir,1945924,Scott,¡Cree en la ciencia!,Believe in science!,other,0,1e5a68c2-806b-5023-9498-1f657a8849a9,8d5b4df9-d25e-555a-83f8-e8b5b8defc35,
+science,9358783,megamanenm,2254690,CK,¿Dónde está tu prueba?,Where's your proof?,question,1,718f7dbd-84c3-5af2-860d-4d2905c7a0c5,80824816-25ae-5549-9895-01b4d7a547d6,
+science,8307018,GuidoW,2276054,CK,No tengo los resultados.,I don't have the results.,negative,1,fb455c66-2633-54fd-8ac2-a27eba5dc104,be337cd2-8bd0-5e48-9522-9be5eb5780dc,
+science,586325,darinmex,295985,CS,Él se dedica a la investigación.,He dedicates himself to research.,subject,2,3aae6716-58bb-5958-9179-fb7e0f91b869,ec1408d2-113d-53e3-9d34-06ba5db29203,
+science,2246787,Shishir,2243458,Hybrid,Es solo una teoría.,It's just a theory.,copula,0,b564d811-5ed6-5beb-b654-298d0cd3913a,75540273-ff63-5012-b06b-a9d31334e017,a8c494aa-920f-5047-97e1-77097f2a9ea5
+history,1279993,marcelostockle,262257,CK,Me gusta la historia.,I like history.,subject,1,6ec53d67-59ed-5f45-8a50-035888d84fbc,a48a5f51-535f-5e1b-a423-7f1a64fc2ae3,
+history,13364466,Lernema,13364412,rul,¡No quiero una guerra!,I don't want a war!,negative,1,62e3e7e8-4c7a-5ef3-a172-95dc7282b2d7,d30e82b9-ecca-5799-b944-43ec47a88013,
+history,5391395,Shishir,5399181,mailohilohi,Trabajamos por la paz.,We are working for peace.,other,0,91d8c460-0ec3-568f-813e-4e33bf305586,d8ede791-e13f-560a-adc9-fa0b73c04299,
+history,623626,Shishir,623336,szaby78,¡Soy el rey del mundo!,I'm the king of the world!,copula,0,aac63b75-ead7-5cd7-8e91-490a8e8015b3,75540273-ff63-5012-b06b-a9d31334e017,288c9f7e-ca9b-5ea3-b744-db1c8174e461
+history,1134802,Shishir,1837631,Scott,En mi imperio nunca se pone el sol.,The sun never sets on my empire.,subject,5,893b3c7e-d979-52c7-8433-c1eceebec329,5d9ff0fc-9a52-583c-9102-45e357c8b18a,22388b85-e0b8-5e42-abf3-3b2174c553e2 9a19562f-4dc6-5c71-8126-542960987612
+sky,5569495,swyter,2171521,CK,Se ve la luna.,The moon is out.,subject,1,6a4b0fc8-fb7c-5540-a3f1-11dc8dd7c270,80380520-161c-5818-83b4-3c68481f12fa,
+sky,5569103,baudelaire,5618369,Mar1L,¿Quién mira al cielo?,Who looks at the sky?,question,1,25b843de-8601-59fd-971c-c3f8de997f2a,e97bd781-f970-566e-affb-33ba0868ade6,
+sky,1715747,marcelostockle,1120802,cntrational,El sol es grande.,The sun is big.,copula,2,9a19562f-4dc6-5c71-8126-542960987612,75540273-ff63-5012-b06b-a9d31334e017,a9e98164-9f6a-5655-b80d-31fd21417b54
+sky,2035884,marcelostockle,1451523,Eldad,Hoy no hay nubes.,There aren't any clouds today.,negative,2,457bf376-558f-5430-8173-92e31ae240f2,96766624-8b00-55e7-bca0-4821440b6fd1,05701239-3df5-5729-932d-331066ceead0
+sky,708454,Shishir,271531,CM,Por la noche se pueden ver las estrellas.,Stars can be seen at night.,infinitive,4,98c57f84-f76e-5dd4-8b08-01e65919c3b2,e20a452a-0f50-5955-bb23-274014709391,c5acc4e1-9ad8-5144-8085-294a4d8fa180 80380520-161c-5818-83b4-3c68481f12fa
+law,1133075,cueyayotl,1133021,bluepie88,Él es la ley.,He is the law.,copula,1,85af0a19-6beb-5ccd-accc-535959208ad9,75540273-ff63-5012-b06b-a9d31334e017,
+law,1444363,marcelostockle,282783,CK,El crimen no paga.,Crime does not pay.,negative,3,21aad3c9-7f18-58f9-b54b-c3612481730d,703150fc-a95a-5a23-944f-fee584e1d81d,
+law,3704010,cueyayotl,2264749,_undertoad,Llama a un policía.,Call a policeman.,other,0,fffc2b8e-76ba-592a-855c-99023263949e,bd86bebd-625a-5831-8088-78355a5da6e5,
+law,964894,hundo,48941,CK,La escuela parece una prisión.,The school looks like a prison.,subject,2,ee41da21-4c1a-5bda-9632-a08b926a64bc,fd627ee1-2834-58b4-85e6-1ee3bc28059e,6560f15f-1b9a-5462-8001-9d4526609b7c
+law,1982604,Shishir,1945921,Scott,¡Cree en la justicia!,Believe in justice!,other,0,0a243e12-6d1a-5039-b3f2-30005a86ab7e,8d5b4df9-d25e-555a-83f8-e8b5b8defc35,
+memory,2081086,Shishir,2081088,Eldad,No te puedo olvidar.,I cannot forget you.,negative,2,bd40ddb8-aa54-5457-a9a2-bc6bba457a8a,e20a452a-0f50-5955-bb23-274014709391,
+memory,4443034,pchamorro,3735536,CK,Recuerdo a tu padre.,I remember your father.,other,0,d1d9e919-3866-5f3b-8540-f85955195d36,d1d9e919-3866-5f3b-8540-f85955195d36,436d654b-96fa-5d41-bab3-7efc5dd4be51
+memory,2052222,marcelostockle,3479776,hantol01,Él reconoce su culpa.,He recognizes his fault.,subject,1,65b3986f-02d1-5c1a-aa5d-e2747fca9896,65b3986f-02d1-5c1a-aa5d-e2747fca9896,bbe8db81-37be-52ff-8836-da90dceebf0f
+memory,2410365,marcelostockle,478573,BlueLagoon,¿Cuándo vas a aprender?,When will you ever learn?,question,1,6e66289e-dbb5-59d3-98e9-b1387359bff4,73e7e728-3bbe-5971-81e8-62c2fd5da0e8,
+memory,1187637,nancy,248108,CK,Tenemos que aprender un poema completo de memoria.,We have to learn the whole poem by heart.,infinitive,0,94c2cf4d-cc02-5fcd-b906-aaa242ef2830,be337cd2-8bd0-5e48-9522-9be5eb5780dc,6e66289e-dbb5-59d3-98e9-b1387359bff4 9006b51a-0aa9-5e1d-8b34-b7d3a1a62c6e d7e0226b-b36b-5b24-9b9a-e63f1c4a92aa
+jobs,6627466,Schuager,6627461,Schuager,Él es un artista.,He's an artist.,copula,1,9b61d4db-44cd-5ef4-9433-ea28c9ff8556,75540273-ff63-5012-b06b-a9d31334e017,
+jobs,7916792,arh,6272802,CK,No tengo un abogado.,I don't have a lawyer.,negative,1,f4de0289-0bbf-5b5b-a71a-2e0e261eba88,be337cd2-8bd0-5e48-9522-9be5eb5780dc,
+jobs,10363303,DJ_Saidez,3826957,CK,¿Me parezco a un actor?,Do I look like an actor?,question,1,2f6472f6-e9f6-5624-9037-8b5980a39162,fd627ee1-2834-58b4-85e6-1ee3bc28059e,
+jobs,4772114,DarkHollow,1352342,etala,Quiero ser un periodista.,I want to become a journalist.,infinitive,0,275dbc10-0a80-507a-8679-7dd76fdb73f9,d30e82b9-ecca-5799-b944-43ec47a88013,75540273-ff63-5012-b06b-a9d31334e017
+jobs,10776463,carlosalberto,10776422,carlosalberto,¿Qué profesiones te gustan?,Which professions do you like?,question,3,c442ada2-9e49-507e-b263-38a6e7df8ef4,a48a5f51-535f-5e1b-a423-7f1a64fc2ae3,
+relationships,4637488,lawka,1120403,CK,¿Cuándo es la boda?,When's the wedding?,question,1,69eb8d86-62f2-53ea-9b5c-82b2c50185c1,75540273-ff63-5012-b06b-a9d31334e017,
+relationships,592205,darinmex,255369,CK,No voy a la fiesta.,I'm not going to go to the party.,negative,1,367c8b18-8e60-5c44-98bf-845337e16c7b,73e7e728-3bbe-5971-81e8-62c2fd5da0e8,
+relationships,9969843,Shishir,16999,Zifre,Se acerca tu cumpleaños.,Your birthday is drawing near.,other,1,b9fe3efc-91da-5390-9cb0-e53aac08a491,6ad26568-74cf-5c68-9a20-72369f9d045c,
+relationships,8464245,arh,8542897,lunchmeat317,Aún continúa la celebración.,The celebration's still going on.,subject,1,e24ee6c7-0a8a-5a2e-a823-0fe861f84077,b37352ed-3f79-586a-894f-1568f1947c5f,dbe259d9-0c2b-51a4-a20e-d5db9eb931ee
+relationships,1258323,hayastan,248482,CK,Debemos mantener las tradiciones familiares.,We must keep up the family traditions.,infinitive,0,923a55df-148e-51b5-aaeb-00a0c55a7a8a,c93bd139-c32b-518d-9d59-e7059f6b85f2,f8667cf5-d5ba-5bcb-8647-05ba3c9a8d9f 599aec1e-f6ce-553d-93fe-fc4b012b1e50
+cook,12401065,DJ_Saidez,8678529,shekitten,No va a comer.,He isn't going to eat.,negative,1,1e7b6ef0-88a3-5531-a131-16f09396ffdf,73e7e728-3bbe-5971-81e8-62c2fd5da0e8,
+cook,10016946,Balamax,10054828,DJ_Saidez,¿Qué hay para beber?,What's there to drink?,question,1,85e02283-6bde-56d6-bd9c-c0bf9521d004,96766624-8b00-55e7-bca0-4821440b6fd1,
+cook,10895284,Luornu,8738550,chanchan,Es hora de cocinar.,It's time to cook.,infinitive,0,b2155fa7-2493-5aa4-a81a-c804f9c6db4a,75540273-ff63-5012-b06b-a9d31334e017,5685aa08-aeba-5db8-9a72-87cfa8953d4b
+cook,11706896,Seael,10781399,CK,¿Por qué no te fríes un huevo?,Why don't you fry yourself an egg?,question,4,e1590f19-a7fd-5fd9-b177-2544bc0824d9,e1590f19-a7fd-5fd9-b177-2544bc0824d9,4f3fc109-bb5e-5d35-958c-64e41de2b904
+cook,6637125,arh,7962427,shekitten,La luz del sol puede calentar el agua.,Sunlight can heat water.,infinitive,4,c73a22e3-0a75-58ad-8203-1f39aadadc4e,e20a452a-0f50-5955-bb23-274014709391,7263c44d-726d-53f6-914c-29ad14bbcbc6 9a19562f-4dc6-5c71-8126-542960987612 c80220c7-d1f8-5772-bd39-31486ff8468f
+film,1481669,marcelostockle,26481,CK,Voy a ir al cine.,I'm going to go to the movies.,infinitive,0,0a448081-c6bf-5d8d-9740-cb4dca32b66c,73e7e728-3bbe-5971-81e8-62c2fd5da0e8,
+film,1666152,hayastan,2571780,jandrade,Me imagino la escena.,I'm imagining that scene.,subject,1,bed90ad2-f7b0-5bea-9296-a0c1c74a62cf,72a0ea0d-9ba7-52a9-b403-8d178af90824,
+film,2278541,Shishir,2270077,_undertoad,Nos vemos en el teatro.,We'll meet in the theater.,other,1,103a718d-2003-5f1a-ad6a-c1a2e146beda,80380520-161c-5818-83b4-3c68481f12fa,
+film,2386983,marcelostockle,26454,CK,¿Te gustan las películas?,Do you like movies?,question,1,0cb23768-0660-5b23-9c40-6c69633ce79c,a48a5f51-535f-5e1b-a423-7f1a64fc2ae3,
+film,2314102,marcelostockle,2019129,CK,No quiero llegar tarde al espectáculo.,I don't want to be late for the show.,negative,1,fa0cbd06-7d9b-53ec-bad6-7bfa0829ed27,d30e82b9-ecca-5799-b944-43ec47a88013,476dcc2a-30af-5d54-b944-15c7238089ab a78980ed-8ef6-58c9-8a20-b6b2ca587961
+music,9471909,hayastan,9435156,CK,Tu voz me suena.,Your voice sounds familiar.,subject,3,ed2640e3-7d06-5a82-903a-781d9fdf1558,2dce51e1-e8f3-5f05-aa73-783fbf28bdde,
+music,343584,tatoerique,25421,CK,¿Te gusta la música?,Are you fond of music?,question,1,c6aa310b-ab32-5c07-83ce-a038a14c461d,a48a5f51-535f-5e1b-a423-7f1a64fc2ae3,
+music,3793668,Seael,3258394,CM,Es una canción de amor.,It is a love song.,copula,0,3f133aae-9df2-5542-8755-416f30953d55,75540273-ff63-5012-b06b-a9d31334e017,cdd53b8f-ea10-52af-9c5d-27ecf1469e43
+music,4991697,Shishir,9741253,DJ_Saidez,Recuerdo el sonido de tu risa.,I remember the sound of your laugh.,other,0,2805ae9b-6f64-5c12-938d-ea9cff3e4ab3,d1d9e919-3866-5f3b-8540-f85955195d36,8efde463-cb71-5f09-a7ae-439916f84c5a
+music,8482600,Ricardo14,6342406,CK,Los tres queremos ir a tu concierto.,All three of us want to go to your concert.,infinitive,2,f353b371-00fe-56f8-8c97-58d983f29550,d30e82b9-ecca-5799-b944-43ec47a88013,73e7e728-3bbe-5971-81e8-62c2fd5da0e8
+places,2711405,Shishir,2548251,CK,Voy a la iglesia.,I'm going to church.,other,0,3022adf8-7726-5103-9aab-59c698749fd7,73e7e728-3bbe-5971-81e8-62c2fd5da0e8,
+places,2364884,Shishir,1885868,CK,¿Cómo es la escuela?,How's school?,question,1,6560f15f-1b9a-5462-8001-9d4526609b7c,75540273-ff63-5012-b06b-a9d31334e017,
+places,1237112,Shishir,378501,Ricardo14,Él está en el hospital.,He is in hospital.,subject,1,593f2fd7-598d-5cb6-8d32-983e55158248,80824816-25ae-5549-9895-01b4d7a547d6,
+places,2638841,nancy,3410597,Plusquamperfekt,Nos gusta ir al museo.,We like going to the museum.,infinitive,1,fff4622d-9161-5a38-bfa8-25b896d9fbf0,a48a5f51-535f-5e1b-a423-7f1a64fc2ae3,73e7e728-3bbe-5971-81e8-62c2fd5da0e8
+places,5342312,orge,1655876,gleki,¿Cómo llego a la biblioteca?,How do I get to the library?,question,1,bd9e96e6-567a-51b3-ae1c-dd89a027eb9a,476dcc2a-30af-5d54-b944-15c7238089ab,
+weather,4436136,cueyayotl,4436135,shekitten,El sol se pone.,The sun sets.,subject,3,9a19562f-4dc6-5c71-8126-542960987612,5d9ff0fc-9a52-583c-9102-45e357c8b18a,
+weather,566126,Shishir,434604,lukaszpp,¿Te gusta la lluvia?,Do you like rain?,question,1,fbdbb06c-9cf3-58c0-ab03-21ba2d833778,a48a5f51-535f-5e1b-a423-7f1a64fc2ae3,
+weather,1813435,Shishir,1075751,CK,No me importa el calor.,I don't mind the heat.,negative,2,119d742f-5cee-5f7d-b627-21005d0edfd6,bd6e5584-5a5c-592d-b684-3b8cbd2aa020,
+weather,1715790,marcelostockle,51951,CK,Mira la nube por allá.,Look at the cloud over there.,other,0,457bf376-558f-5430-8173-92e31ae240f2,e97bd781-f970-566e-affb-33ba0868ade6,a5cdba65-d8af-5162-abe5-eb2d60bfdfd8
+weather,1068730,hayastan,9365977,DJ_Saidez,El clima está horrible.,The weather's terrible.,copula,2,1a39b862-4373-5ddb-bb81-694b96e6f3ea,80824816-25ae-5549-9895-01b4d7a547d6,e9c03a86-1255-5b2a-a6e1-bbc6bd3c6949
+sports,1446360,marcelostockle,51618,adamtrousers,Me gusta el deporte.,I like sport.,subject,1,2725346f-4ed6-5c6b-9599-97843e34236f,a48a5f51-535f-5e1b-a423-7f1a64fc2ae3,
+sports,1283490,hayastan,1481582,marcelostockle,Confío en la victoria.,I'm confident of victory.,other,0,220df78a-96f2-55e3-a65f-9c6dd3049910,ccda68b9-22fd-5fd5-8bec-840aa6024d81,
+sports,2050768,Alba,2050589,CK,¿En qué equipo juegas?,What team do you play for?,question,3,e8139a0a-38df-5fa0-afa8-a2ac42114e0c,99b125ba-fcd0-549a-8abb-0f321b832eb6,
+sports,5566664,swyter,5088066,CK,No somos los campeones.,We're not the champions.,negative,1,e203ed30-b458-5921-b409-c49bee29ceaf,75540273-ff63-5012-b06b-a9d31334e017,
+sports,10363112,Seael,253859,CK,Sé jugar al fútbol.,I can play soccer.,infinitive,0,32932897-dd0a-5a75-8116-229cce79ba79,3d606908-0887-5bb7-bc9f-cad59374c514,99b125ba-fcd0-549a-8abb-0f321b832eb6
+city,5322341,baudelaire,5324880,Amittai,Voy a la plaza.,I'm going to the square.,other,0,ef1c3291-8ed6-55c1-9f64-9d1c976ad200,73e7e728-3bbe-5971-81e8-62c2fd5da0e8,
+city,13695561,mervert1,12203090,Miktsoanit,Él está en el parque.,He's at the park.,subject,1,42dff874-3598-5b18-8a8f-6302b672b9ad,80824816-25ae-5549-9895-01b4d7a547d6,
+city,6694997,arh,6694823,CK,¿Cuándo cierra el museo?,What time does this museum close?,question,1,fff4622d-9161-5a38-bfa8-25b896d9fbf0,0e080454-541b-5953-b538-5b3aa433d001,
+city,493272,darinmex,297817,CK,Él no vive en mi barrio.,He doesn't live in my neighborhood.,negative,2,6dc4e5f8-b2e2-56a0-9ea6-8449f58dd1b5,e710ef17-443e-58ea-9840-ab6a91f085ab,
+city,2002630,bichodebola,2002553,bichodebola,El puente es bajo.,The bridge is low.,copula,2,b8730caa-b546-521e-8528-b156d59dade9,75540273-ff63-5012-b06b-a9d31334e017,a1ab43c2-1423-5b0a-940c-9aeb49ffce61
+health,531721,Shishir,20125,CK,Usted es un médico.,You are a doctor.,copula,1,577f90bb-2326-50f1-8ebc-5627055c59a8,75540273-ff63-5012-b06b-a9d31334e017,
+health,1803718,marcelostockle,278300,CK,No soporto el dolor.,I can't bear the pain.,negative,1,32b8df8e-5008-5e6c-8b7f-0852bda889b1,03ef4f33-96a5-5794-a3dc-b46e08f107b9,
+health,1458086,marcelostockle,6488913,spudrucket,¿Cómo está tu salud?,How is your health?,question,1,71b2bc1c-4824-5526-bd12-49f303efd096,80824816-25ae-5549-9895-01b4d7a547d6,
+health,13035404,ecorralest101,12083517,CK,Quiero ir al hospital.,I want to go to the hospital.,infinitive,0,593f2fd7-598d-5cb6-8d32-983e55158248,d30e82b9-ecca-5799-b944-43ec47a88013,73e7e728-3bbe-5971-81e8-62c2fd5da0e8
+health,2926602,betigre,2800119,mervert1,Odio los exámenes de sangre.,I hate blood tests.,other,0,3c7a7539-0082-571d-85aa-ed763fc83d93,0bedca22-87a4-574e-a7e4-5af2a6a8567f,c4a5a2dc-c8bd-579c-a9b9-9e87b584c8d0
+colors,1281296,marcelostockle,17538,CK,El verde te queda.,Green suits you.,subject,3,766c3978-ea39-5118-825d-45d987d5be18,189aa764-5d10-5535-88a6-9eb3221b7204,
+colors,3667145,Seael,2396999,Hayabusa,El mar es azul.,The sea is blue.,copula,2,83630e21-0406-53aa-9ee4-75ac323d44a6,75540273-ff63-5012-b06b-a9d31334e017,866d0570-b8cc-5702-bbd2-1f0426e4101b
+colors,13519627,EugeneGS,3058028,CK,Tengo un carro rojo.,I have a red car.,other,0,336f5819-ce4f-596f-acf6-ef0dcc19695b,be337cd2-8bd0-5e48-9522-9be5eb5780dc,100d8c6b-9a0a-575b-986e-f0ccfca8d11e
+colors,434611,lukaszpp,434610,lukaszpp,¿Te gusta el vino blanco?,Do you like white wine?,question,1,cc039243-c279-508b-abb9-7da5388db1c3,a48a5f51-535f-5e1b-a423-7f1a64fc2ae3,43df62ec-2c29-58a8-80d6-ac243b4cdf71
+colors,2828743,marcelostockle,2325143,CK,Yo ando en un auto negro.,I drive a black car.,subject,1,acab733b-26cb-560b-a2f5-c34e10b690b2,9aabe707-0079-5ba0-a879-e4430840e9d2,63156c95-3eb1-5b29-abf2-d071d1e41ada
+travel,10308414,DJ_Saidez,2377657,CK,Vivo en un hotel.,I live in a hotel.,other,0,a422ad12-666a-517b-badd-b861f2b76291,e710ef17-443e-58ea-9840-ab6a91f085ab,
+travel,2716648,ramonj,2713679,CK,No está en el mapa.,It's not on the map.,negative,1,8ec0b0c0-e462-55c3-968c-0a70379fb0b7,80824816-25ae-5549-9895-01b4d7a547d6,
+travel,1417291,marcelostockle,1316311,CK,¿Te gustan los viajes?,Do you like trips?,question,1,77b90f07-42f3-5665-babc-77bf0abd15b7,a48a5f51-535f-5e1b-a423-7f1a64fc2ae3,
+travel,12963103,mexicanhere,8180864,Amastan,Él va a ir al aeropuerto.,He will go to the airport.,infinitive,1,2c993db9-6b38-5e85-baf6-2428aedd095b,73e7e728-3bbe-5971-81e8-62c2fd5da0e8,
+travel,1296593,marcelostockle,42219,CK,¿Es un vuelo directo?,Is it a direct flight?,question,0,0b695d46-8ff3-5c43-8ecd-c390f05262e3,75540273-ff63-5012-b06b-a9d31334e017,0924ea79-dbed-5714-ab07-2a7b19fc76e4
+frequency,793010,Shishir,793005,Swift,Ella siempre me cree.,She always believes me.,subject,3,d0a8703d-df1f-58fa-ab59-31d9edd7dff6,8d5b4df9-d25e-555a-83f8-e8b5b8defc35,
+frequency,872273,japegon,871728,CM,¿Con qué frecuencia la ves?,How often do you see her?,question,4,1b5cbacb-2843-51b1-adcf-7b974817c280,80380520-161c-5818-83b4-3c68481f12fa,
+frequency,589014,Shishir,588278,Shoyren,Nunca hago la cama.,I never make my bed.,other,1,22388b85-e0b8-5e42-abf3-3b2174c553e2,7d7fe0bc-ad06-5ea8-be4d-c2c77256089e,74911cd9-c699-5783-bf77-816f43449f85
+frequency,7711429,arh,6818562,CK,Normalmente no cometo errores.,I usually don't make mistakes.,negative,2,7a41998f-76bc-5cbb-9adb-a9d0eaf491fe,0633824c-9a52-5848-a5c0-15a43d089866,5ca9541f-3948-5aad-af1f-a2d6a761c6c9
+frequency,1318214,alexmarcelo,311509,CK,Ella generalmente está en casa los domingos.,She is usually at home on Sundays.,copula,2,5e8de413-3c09-59f2-98af-0ee9446771bb,80824816-25ae-5549-9895-01b4d7a547d6,6e770994-9711-55be-b5e3-92e0fceb30c7 b7f90e45-96b1-543b-85eb-c2110a3437c0
+move,917145,aye1995,956779,Shishir,Yo no sé volar.,I can't fly.,negative,2,f53e494b-68c7-5ef3-b15f-9496965c1754,3d606908-0887-5bb7-bc9f-cad59374c514,
+move,9769862,Eremon,249646,Shiawase,Camina a mi lado.,Walk abreast of me.,other,0,b8cf2912-2631-594d-94f3-a32d6d1486d4,b8cf2912-2631-594d-94f3-a32d6d1486d4,0bc85623-9fbe-5982-85d9-2a881225eeb9
+move,4603139,Francisco_M,2280304,CK,Yo tengo que correr.,I have to run.,infinitive,1,da11c5ba-2b18-57f1-9b41-88de6183421f,be337cd2-8bd0-5e48-9522-9be5eb5780dc,
+move,10063048,manufrutos,10062886,Ricardo14,¿A dónde piensas viajar?,Where do you intend to travel to?,question,2,77283c25-a648-5c05-82f3-1b1b85ddb273,906a6023-d816-5a27-86bf-13aecf959cd4,
+move,1507113,hundo,7062853,yusufartuc,Los soldados saltan del barco.,The soldiers are jumping off the ship.,subject,2,760f922d-6bc5-5eb8-9e2e-19693911b4d2,760f922d-6bc5-5eb8-9e2e-19693911b4d2,d91470d3-976e-5373-90dd-198c7865fdbf 002c3835-b5b4-5ffb-9ea7-093d9405d871
+days,5769361,arh,3822336,CK,Te veo el lunes.,See you Monday.,other,1,3755a708-82f9-59d8-844f-a534e9e32edf,80380520-161c-5818-83b4-3c68481f12fa,
+days,2139080,Shishir,252313,CK,No trabajo el domingo.,I don't work on Sunday.,negative,1,b7f90e45-96b1-543b-85eb-c2110a3437c0,d8ede791-e13f-560a-adc9-fa0b73c04299,
+days,1056271,alexmarcelo,1358780,CK,¿Qué te parece el viernes?,How about Friday?,question,2,1b09788e-ec66-5893-944d-730cbb46359a,fd627ee1-2834-58b4-85e6-1ee3bc28059e,
+days,13460741,Seael,6179319,sundown,Pasado mañana es martes.,The day after tomorrow is Tuesday.,copula,2,82b5f34a-8f85-5061-b214-357f8a539b1d,75540273-ff63-5012-b06b-a9d31334e017,09eebd98-bd91-5fe9-b770-6dc80c3b7941 19817633-333a-5b2d-af75-bf6202df4320
+days,8688995,ajje,8688996,ajje,El jueves estoy aquí.,I'm here on Thursday.,other,2,43badde8-c733-5286-bad9-a4d3d832ed66,80824816-25ae-5549-9895-01b4d7a547d6,51b35e30-a916-5664-9d54-d2879e7379a5
+nature,12456449,opalandwoof,12456462,opalandwoof,Yo oigo el río.,I hear the river.,subject,1,c5f762d4-37dc-5546-a119-a5a6cef42352,0c2f8b0a-53b0-5cc6-b7a5-d0af461dd714,
+nature,2110643,marcelostockle,5990969,johnisprobablybored,Voy a la playa.,I'm going to the beach.,other,0,a63204ed-b088-5572-bd24-375214f34486,73e7e728-3bbe-5971-81e8-62c2fd5da0e8,
+nature,1656333,marcelostockle,1098356,cntrational,Estamos en el bosque.,We are in the forest.,copula,0,e39a287a-357d-5170-99c6-67ed6cd31338,80824816-25ae-5549-9895-01b4d7a547d6,
+nature,4219635,hayastan,4269626,Adelpa,Las flores no hablan.,Flowers do not talk.,negative,3,f4fd9481-7622-595d-8b05-ac594c2f5517,099acf11-d5ef-5ad4-9393-13f709a6e0a4,
+nature,5928264,baudelaire,3041973,ApAdAnA,¿El lago es profundo?,Is the lake deep?,question,2,8c76dc1d-7ceb-55d9-8874-599a3b4c3cf3,75540273-ff63-5012-b06b-a9d31334e017,4d9e9db5-8272-5ca9-9ebf-4624afc8553b
+shop,1771949,hayastan,1357342,sacredceltic,¿Quién va a pagar?,Who will pay?,question,1,703150fc-a95a-5a23-944f-fee584e1d81d,73e7e728-3bbe-5971-81e8-62c2fd5da0e8,
+shop,2142155,marcelostockle,1817072,Amastan,Él nos vende papel.,He sells us paper.,subject,2,21855a5e-d6f1-571f-a2d9-c466f9f821e4,21855a5e-d6f1-571f-a2d9-c466f9f821e4,ee39f678-5eca-5f8f-81cd-72a9b358ad4a
+shop,2300907,marcelostockle,2300635,CK,Yo puedo comprar uno.,I can buy one.,infinitive,1,ba4ad03f-6301-5449-8db0-35d0b594e84e,e20a452a-0f50-5955-bb23-274014709391,
+shop,13736046,ecorralest101,13736042,Babelball,No quiero gastar dinero.,I don't want to spend money.,negative,1,73bbd539-658c-5524-b576-8276ed54bbe4,d30e82b9-ecca-5799-b944-43ec47a88013,9e09de51-66e5-52ba-b519-dfd671992856
+shop,464597,lukaszpp,464596,lukaszpp,¿Cuánto cuesta por día?,What is the rate per day?,question,1,8beb9ec3-8f51-50f1-a7f6-8d5190df58c7,8beb9ec3-8f51-50f1-a7f6-8d5190df58c7,23f30321-0006-587d-aa20-aa0ac3e37bf1
+plan,9704108,Shishir,5850385,CK,Me gusta la idea.,I like the idea.,subject,1,b02d2111-c2e7-5112-be8a-5231da95d9cb,a48a5f51-535f-5e1b-a423-7f1a64fc2ae3,
+plan,2112166,teskmon,1897754,CK,No es mi problema.,That isn't my problem.,negative,1,eb062429-c775-5e4c-aad0-27bc4d7f7abe,75540273-ff63-5012-b06b-a9d31334e017,
+plan,1042666,darinmex,34058,CK,¿Cómo va tu proyecto?,How's your project coming along?,question,1,c1f981ef-376b-5ead-a2ac-21bfce158c05,73e7e728-3bbe-5971-81e8-62c2fd5da0e8,
+plan,1469724,marcelostockle,5964759,Joutsentaika,Debes realizar tus planes.,You have to carry out your plans.,infinitive,0,fc52fd33-00a8-5301-a6bb-20d0129bd707,c93bd139-c32b-518d-9d59-e7059f6b85f2,67da5e7e-d6b2-5054-826e-640fe24f6e5a
+plan,5651023,albrusgher,1517945,Spamster,Hay una solución sin embargo.,There is a solution though.,other,0,c032f4e6-a2c0-5ec7-9e01-4e7b90851cb7,96766624-8b00-55e7-bca0-4821440b6fd1,12f00e53-f14b-5ed8-846f-16a6afb204cb
+objects,710678,Shishir,710676,CM,No es un reloj.,It is not a watch.,negative,1,f1924d2e-bc6c-562c-8206-18fb731969ae,75540273-ff63-5012-b06b-a9d31334e017,
+objects,2061503,lazarus1907,63584,CM,¿Te llevo la bolsa?,Shall I carry your bag for you?,question,1,db15709e-a04f-5ce0-92a1-0b094b65ea9c,66b205b7-f363-5982-940d-d022c5cdefed,
+objects,2751719,cueyayotl,2751718,Dejo,Él recibe las llaves.,He receives the keys.,subject,1,82bed9a2-e0a6-5b25-91db-63643639254e,57d9f9cd-b309-5be8-8311-795fce60476a,
+objects,7274483,cueyayotl,2280346,CK,Estoy en el teléfono.,I'm on the phone.,other,0,19e43227-7ce3-5ce1-8ae9-486b05d75237,80824816-25ae-5549-9895-01b4d7a547d6,
+objects,9983362,Shishir,10367098,DJ_Saidez,Quiero abrir la caja.,I want to open the box.,infinitive,0,74692ce8-8eb5-5487-8d0e-b60a44c95a92,d30e82b9-ecca-5799-b944-43ec47a88013,b14b3a59-4ee3-591b-8870-f0b35ffa2a1c
+mind,811777,darinmex,260942,CK,Yo creo en él.,I believe in him.,subject,1,8d5b4df9-d25e-555a-83f8-e8b5b8defc35,8d5b4df9-d25e-555a-83f8-e8b5b8defc35,
+mind,1019258,hundo,288747,CK,Él no te entiende.,He doesn't understand you.,negative,3,7e207544-7b02-58ac-a411-1f2bfcf85684,7e207544-7b02-58ac-a411-1f2bfcf85684,
+mind,466083,mamat,465958,CH,¿Qué piensas de él?,What do you think of him?,question,1,906a6023-d816-5a27-86bf-13aecf959cd4,906a6023-d816-5a27-86bf-13aecf959cd4,
+mind,1509018,marcelostockle,1506989,CM,Él trabaja para olvidar.,He works in order to forget.,infinitive,1,bd40ddb8-aa54-5457-a9a2-bc6bba457a8a,d8ede791-e13f-560a-adc9-fa0b73c04299,
+mind,1004781,Shishir,507339,FeuDRenais,Recuerdo el calor de sus brazos.,I remember the warmth of her arms.,other,0,d1d9e919-3866-5f3b-8540-f85955195d36,d1d9e919-3866-5f3b-8540-f85955195d36,119d742f-5cee-5f7d-b627-21005d0edfd6 76c93190-8141-55ec-84d4-cd5d138cde68
+change,2599414,marcelostockle,2276649,CK,La vida no mejora.,Life doesn't get any better.,negative,3,46d5604b-1706-5109-a8f1-0d100450f368,46d5604b-1706-5109-a8f1-0d100450f368,b7e61a1f-ae88-5328-bc07-88f97c2f4ffc
+change,1005370,hundo,1005359,ellasevia,La educación empieza en casa.,Education begins at home.,subject,2,fa559d10-cb5d-577d-a5fc-ac89d6711654,fa559d10-cb5d-577d-a5fc-ac89d6711654,b6b2d0c4-5301-5ff0-8a06-9cc6115cff93 6e770994-9711-55be-b5e3-92e0fceb30c7
+change,3666749,Seael,2376456,CK,Sé por dónde empezar.,I know where to start.,infinitive,0,fa559d10-cb5d-577d-a5fc-ac89d6711654,3d606908-0887-5bb7-bc9f-cad59374c514,
+change,1335561,marcelostockle,325464,CK,La moda cambia rápidamente.,Fashions change quickly.,subject,2,98b33e95-ffd1-51f7-b89a-7a2d7f1c613b,98b33e95-ffd1-51f7-b89a-7a2d7f1c613b,82a22ba4-2561-5b8f-89a0-f79790727d7f 60fdf74a-2e91-51bb-96d4-83d90e8b78cb
+change,1172804,marcelostockle,1172803,CK,El show debe continuar.,The show must go on.,infinitive,2,b37352ed-3f79-586a-894f-1568f1947c5f,c93bd139-c32b-518d-9d59-e7059f6b85f2,b565d4cb-30a8-52be-8621-d81207288f51
+language,1515258,marcelostockle,1514918,gleki,Me gusta mi idioma.,I like my language.,subject,1,6e199c4b-501a-545c-9f0b-b1113a3b85cf,a48a5f51-535f-5e1b-a423-7f1a64fc2ae3,
+language,3847372,rajulbat,2281801,CK,No sabemos la letra.,We don't know the lyrics.,negative,1,49e0b5a3-3622-57f6-84ef-7bc27ccd78bf,3d606908-0887-5bb7-bc9f-cad59374c514,
+language,4623270,Shishir,3129175,brad,¿Por qué aprende español?,Why is he learning Spanish?,question,2,459c0249-b668-5ce9-9161-df1f7edc4167,6e66289e-dbb5-59d3-98e9-b1387359bff4,
+language,1190131,marcelostockle,1098150,cntrational,El profesor es chino.,The teacher is Chinese.,copula,2,7f028dff-4530-5a1c-89a1-87dae31e2e6b,75540273-ff63-5012-b06b-a9d31334e017,82695a06-0dc2-5e3a-a725-d6de7f21bfa2
+language,5755825,arh,5430748,CK,Aquí se habla francés.,French is spoken here.,other,2,7e239a15-1325-5b9d-af98-1de339bf3e01,099acf11-d5ef-5ad4-9393-13f709a6e0a4,51b35e30-a916-5664-9d54-d2879e7379a5
+senses,2214158,Shishir,2214122,Hybrid,¿Por qué me miras?,Why are you looking at me?,question,3,e97bd781-f970-566e-affb-33ba0868ade6,e97bd781-f970-566e-affb-33ba0868ade6,
+senses,2269744,Shishir,2223784,Hybrid,Ella no me escucha.,She doesn't listen to me.,negative,3,30ff1540-1784-5b8f-9d9c-98c312937b23,30ff1540-1784-5b8f-9d9c-98c312937b23,
+senses,8017983,Seael,681055,Source_VOA,Me huele a gas.,I smell gas.,other,1,67fe5c57-2310-5c10-999b-faa12a296399,67fe5c57-2310-5c10-999b-faa12a296399,53c5b90c-b70e-51e2-b117-95a207148bdd
+senses,480349,quarzoliquido,299157,CK,Él se ve joven.,He looks young.,subject,2,80380520-161c-5818-83b4-3c68481f12fa,80380520-161c-5818-83b4-3c68481f12fa,eecb9c3c-01cd-5b96-9a1e-d07a3f09b669
+senses,8624896,cueyayotl,8541880,CK,Te voy a observar.,I'll watch you.,infinitive,1,9665657e-2139-5335-98c4-292de5836f07,73e7e728-3bbe-5971-81e8-62c2fd5da0e8,
+feelings,502366,claudirvz,515085,tamsanh,¿Qué es el amor?,What is love?,question,1,cdd53b8f-ea10-52af-9c5d-27ecf1469e43,75540273-ff63-5012-b06b-a9d31334e017,
+feelings,2857810,Besatnias,1895757,CK,No me das miedo.,You don't scare me.,negative,2,28e41b73-6a45-51fb-a37c-34ba4346054a,3b405d95-16aa-50be-a666-48f31bb28e30,
+feelings,4482178,cueyayotl,2245942,CK,Me gustan las sorpresas.,I like surprises.,subject,1,d3bc800c-4247-55b8-b8a2-98ebcbf99e84,a48a5f51-535f-5e1b-a423-7f1a64fc2ae3,
+feelings,1563061,marcelostockle,1807,Swift,Estoy lleno de alegría.,I'm beside myself with joy.,copula,0,23c82b0b-40e4-5e8a-9f48-9ddca7af8b44,80824816-25ae-5549-9895-01b4d7a547d6,61400151-7f92-552d-9d1f-093978641419
+feelings,12046961,JSKabylie15,12051637,DJ_Saidez,Solo te deseo felicidad.,I only wish you happiness.,other,2,77650c4f-4283-5141-b2bd-c0f67550cd7b,9a99a11a-2843-54d3-9a63-28ac486763a0,a8c494aa-920f-5047-97e1-77097f2a9ea5
+money,2224459,Shishir,1817019,Amastan,Él nos da dinero.,He gives us money.,subject,2,9e09de51-66e5-52ba-b519-dfd671992856,3b405d95-16aa-50be-a666-48f31bb28e30,
+money,2817645,marcelostockle,2549518,CK,Estoy en el banco.,I'm at the bank.,other,0,bb311303-0d2e-5b17-ba2e-48c13de41421,80824816-25ae-5549-9895-01b4d7a547d6,
+money,1619216,marcelostockle,65710,CK,Los precios son altos.,Prices are high.,copula,2,d89b15aa-8d65-5162-8ff0-80d0d6a2a837,75540273-ff63-5012-b06b-a9d31334e017,90700e8d-20ab-53b2-a8e5-7082b43ccc3f
+money,5952687,albrusgher,62762,CK,¿Puedo pagar a crédito?,Can I pay on credit?,question,0,8d7f7e91-b1c3-578d-b8a8-87d64bc0bfb2,e20a452a-0f50-5955-bb23-274014709391,703150fc-a95a-5a23-944f-fee584e1d81d
+money,2112011,teskmon,249978,CK,Tengo una deuda con él.,I owe him a debt.,other,0,f9392b82-bc0e-5e34-8b0d-d23b1c4b1f98,be337cd2-8bd0-5e48-9522-9be5eb5780dc,
+messages,331211,danilo,1786,CK,Te doy mi palabra.,I give you my word.,other,1,969ff9cb-bd47-5b0d-bb9c-8a28e4c14c6f,3b405d95-16aa-50be-a666-48f31bb28e30,
+messages,4780449,AucaCoyan,3725738,CM,No es una pregunta.,That's not a question.,negative,1,60204bdb-28f3-5828-86c2-0e4f33e87026,75540273-ff63-5012-b06b-a9d31334e017,
+messages,1831168,Shishir,9819413,DJ_Saidez,Me gusta tu teléfono.,I like your phone.,subject,1,19e43227-7ce3-5ce1-8ae9-486b05d75237,a48a5f51-535f-5e1b-a423-7f1a64fc2ae3,
+messages,11363528,carlosalberto,11363500,carlosalberto,¿Quién entrega la carta?,Who delivers the letter?,question,1,abbe11f2-bfcc-5945-8eb6-37b747ccb5da,446ed8ff-91c2-5554-bf19-339939dfc3e2,
+messages,4317620,pchamorro,2247666,CK,Voy a ser breve.,I'll be brief.,infinitive,0,895426dc-f25d-5153-804e-2c50d2c0275e,73e7e728-3bbe-5971-81e8-62c2fd5da0e8,75540273-ff63-5012-b06b-a9d31334e017
+friends,9285957,Javea,6022847,mailohilohi,No es mi amigo.,He's not my friend.,negative,1,11c74d90-0621-5854-a527-4d81b644ae67,75540273-ff63-5012-b06b-a9d31334e017,
+friends,4444183,Shishir,2981348,pne,Ama a tu vecino.,Love your neighbour.,other,0,6509cd54-3877-50b8-8cee-828fb0d54d21,1bb5244f-1390-5931-9a3b-e2d4723432be,
+friends,13888542,rul,13866623,rul,Estoy con mi novio.,I'm with my boyfriend.,copula,0,733c44f0-2548-5d8a-9857-ec52dfce756a,80824816-25ae-5549-9895-01b4d7a547d6,
+friends,1901096,marcelostockle,1898055,CK,La confianza se gana.,Trust is earned.,subject,3,31dc27a5-4df3-5d73-a5e2-6df806d851c1,fd338a89-034f-56e6-b811-32d451858ef8,
+friends,2081546,marcelostockle,2013484,CK,¿Quieres ser mi compañero?,Do you want to be my partner?,question,0,c785e31c-8eec-5dd9-86c2-4150a2314b05,d30e82b9-ecca-5799-b944-43ec47a88013,75540273-ff63-5012-b06b-a9d31334e017
+animals,11917242,Seael,11306959,shekitten,Mi gato me ama.,My cat loves me.,subject,3,4215c6ae-8e35-50b3-90af-d5e1d5fd5785,1bb5244f-1390-5931-9a3b-e2d4723432be,
+animals,13426524,frpzzd,13426517,frpzzd,Huye de los perros.,He's running away from the dogs.,other,0,56025cae-a497-51c9-aea8-017eef230e98,7befbb2c-b509-513d-af28-01361a61addf,
+animals,9704055,Shishir,3823730,CK,¿Dónde está mi caballo?,Where's my horse?,question,1,7cd0ac8d-0ee5-5c95-9270-068ba5e7144f,80824816-25ae-5549-9895-01b4d7a547d6,
+animals,4875307,zvzuibqx,4875305,zvzuibqx,No me gustan los animales.,I don't like animals.,negative,2,ef0efd1d-8b92-5e94-9631-9ce71b102a05,a48a5f51-535f-5e1b-a423-7f1a64fc2ae3,
+animals,1392517,marcelostockle,1392505,CM,El león es fuerte.,A lion is strong.,copula,2,97e3e26c-bd3a-596a-b6de-7240e3556a9d,75540273-ff63-5012-b06b-a9d31334e017,80dcb129-3789-59ec-b832-a6eb3f97d904
+routine,4767299,cueyayotl,4767440,rebeccadeho,No vas a comer.,You're not going to eat.,negative,1,1e7b6ef0-88a3-5531-a131-16f09396ffdf,73e7e728-3bbe-5971-81e8-62c2fd5da0e8,
+routine,435031,lukaszpp,435030,lukaszpp,Él lava el coche.,He washes the car.,subject,1,c3e40e3e-a9ce-53fd-a45f-b44591edae5e,c3e40e3e-a9ce-53fd-a45f-b44591edae5e,817e3631-8af9-5cf8-b577-d35d03b4c2fd
+routine,9462535,Shishir,2253864,CK,Despierta a los niños.,Wake the kids.,other,0,f1b85826-824c-5ebf-9092-56e5df4b6082,f1b85826-824c-5ebf-9092-56e5df4b6082,c7853d50-5aa1-5309-9b3e-d760084b3a5d
+routine,9006443,Shishir,9012093,jaydenms,¿Dónde duerme el gato?,Where does the cat sleep?,question,1,fc35fab3-fac9-58dc-93ae-698259eff85c,fc35fab3-fac9-58dc-93ae-698259eff85c,4215c6ae-8e35-50b3-90af-d5e1d5fd5785
+routine,1258259,Shishir,12912971,araneo,Él tiene que trabajar.,He has to work.,infinitive,1,d8ede791-e13f-560a-adc9-fa0b73c04299,be337cd2-8bd0-5e48-9522-9be5eb5780dc,
+body,750387,Shishir,642491,minshirui,Me duele el pie.,My foot is aching.,subject,1,b055e966-d4c1-548e-975a-e4e83043f8cd,11206aa5-857a-5aae-a82d-3a38503b2f7d,
+body,4520686,Shishir,1475810,CN,Estoy en tus manos.,I am in your hands.,copula,0,90c7e698-ef16-5eb5-9a88-092d76ebaba2,80824816-25ae-5549-9895-01b4d7a547d6,
+body,345807,tatoerique,249430,Eldad,Vemos con los ojos.,We see with our eyes.,other,0,07a8ad8f-2f9b-5d56-b038-4482bc9daa16,80380520-161c-5818-83b4-3c68481f12fa,
+body,6637158,arh,10241830,LimeGreenTeknii,No siento la espalda.,I can't feel my back.,negative,1,b2158a68-7223-5717-9d00-f4e581dadac2,c4a5dddb-f0ac-57d1-aa48-150b14d9a4dc,
+body,10738428,carlosalberto,9939174,Alairis,¿Qué tienes en la boca?,What do you have in your mouth?,question,1,e5a139e5-f6ee-5398-9a3d-0bdabe8036a7,be337cd2-8bd0-5e48-9522-9be5eb5780dc,
+work,8290184,GuidoW,12188700,Miktsoanit,No es mi jefe.,He's not my boss.,negative,1,5e9ea5a3-f629-5913-ab46-7fb1934e7c6b,75540273-ff63-5012-b06b-a9d31334e017,
+work,4603191,Francisco_M,2376093,CK,Yo sé mi trabajo.,I know my job.,subject,1,04be79ef-fb65-528e-b460-534e566aec39,3d606908-0887-5bb7-bc9f-cad59374c514,
+work,480039,Raimondi,70622,CM,¿Voy a tu oficina?,Shall I come to your office?,question,0,85231918-90d9-508c-a2af-4e40b0463a8c,73e7e728-3bbe-5971-81e8-62c2fd5da0e8,
+work,1606393,teskmon,237917,CK,Por favor firma el contrato.,Please sign your name on the contract.,other,2,d239ad73-f6f6-57dc-bc6b-84c71749f8b1,ed351743-2c33-5b7e-b327-7f281fbabe53,061e88b0-75a9-526b-a0d8-998bf768c825
+work,4025696,gianich73,2507332,corvard,El sistema está en mantenimiento.,The system is under maintenance.,copula,2,18c80f82-3c63-5ce0-bc2d-4b430ac64120,80824816-25ae-5549-9895-01b4d7a547d6,3af23d3a-0be1-5a66-a9ec-5c17644fcc79
+opposites,795930,Shishir,25029,CK,¿Qué hay de nuevo?,What's new?,question,1,4c9e9b38-0c82-56c3-8c94-8302d97b4a4a,96766624-8b00-55e7-bca0-4821440b6fd1,
+opposites,2944791,marcelostockle,302031,CK,Él se mueve rápido.,He moves quickly.,subject,2,14f22d47-08d3-5b8d-9c7e-afc507434c8f,25fc32fe-7649-546a-957b-223600605d64,
+opposites,6795694,arh,6196181,CK,Mi pelo es largo.,My hair is long.,copula,2,dc2b130b-d429-542d-930e-951a31063ec3,75540273-ff63-5012-b06b-a9d31334e017,c79f34ed-e7ab-5af0-a0b6-3614b7d1db14
+opposites,5537597,zvzuibqx,1495892,CK,Tengo un auto viejo.,I have an old car.,other,0,432f2515-ae91-54a8-9a73-12c4af6e9130,be337cd2-8bd0-5e48-9522-9be5eb5780dc,63156c95-3eb1-5b29-abf2-d071d1e41ada
+opposites,1129717,alexmarcelo,1129719,CM,Te voy a dar un pequeño consejo.,I'll give you a little tip.,infinitive,1,2eff30ad-12f5-526f-a997-c53eed4c2af8,73e7e728-3bbe-5971-81e8-62c2fd5da0e8,3b405d95-16aa-50be-a666-48f31bb28e30 019856b6-3bbf-536f-a0b0-0c1c158fe198
+study,12198936,megamanenm,12198931,megamanenm,No se puede leer.,It is illegible.,negative,2,065f14a0-b474-56a9-9591-78aef74689a8,e20a452a-0f50-5955-bb23-274014709391,
+study,6607915,arh,3188905,Theocracy,Me enseñan en casa.,I'm homeschooled.,other,1,7e898070-13d1-52bb-894e-9e80ad2c05f4,7e898070-13d1-52bb-894e-9e80ad2c05f4,6e770994-9711-55be-b5e3-92e0fceb30c7
+study,1509390,Shishir,1572976,Zaghawa,Él escribe una carta.,He writes a letter.,subject,1,c513a0d9-93e7-524e-a5ca-c1dee423f9ac,c513a0d9-93e7-524e-a5ca-c1dee423f9ac,abbe11f2-bfcc-5945-8eb6-37b747ccb5da
+study,9706873,Shishir,2245984,CK,Me tengo que concentrar.,I must concentrate.,infinitive,1,3b0ff146-4e11-5302-875f-599925a260f6,be337cd2-8bd0-5e48-9522-9be5eb5780dc,
+study,1368383,marcelostockle,70172,CK,¿En qué momento estudias?,When do you study?,question,3,b1acf89a-0dae-5ff3-b0bc-dbc1d2c1f5e8,b1acf89a-0dae-5ff3-b0bc-dbc1d2c1f5e8,8e505c37-fb5b-55d9-935d-19a1029680ed
+transport,4721926,alexmarcelo,2648998,CK,No es mi coche.,It's not my car.,negative,1,817e3631-8af9-5cf8-b577-d35d03b4c2fd,75540273-ff63-5012-b06b-a9d31334e017,
+transport,1490162,marco87,1490159,marco87,Está en el tren.,He's on the train.,copula,0,0cd7978e-8a25-5bb4-ae54-f4caed862cc1,80824816-25ae-5549-9895-01b4d7a547d6,
+transport,2684502,nancy,2621169,CC,Voy a ir en avión.,I will go there by plane.,infinitive,0,5859c804-eb0c-586e-b5db-3eed2dbd7fbc,73e7e728-3bbe-5971-81e8-62c2fd5da0e8,
+transport,1807494,marcelostockle,4508788,XenoKat,Me gusta tu camión.,I like your truck.,subject,1,a80b4a8a-1d85-55d5-ba4f-a52682a9166d,a48a5f51-535f-5e1b-a423-7f1a64fc2ae3,
+transport,676888,darinmex,264496,CK,¿No tienes una bicicleta?,Don't you have a bicycle?,question,1,e844423a-70bb-5ac9-9c43-6912928a1e91,be337cd2-8bd0-5e48-9522-9be5eb5780dc,
+food,4482654,cueyayotl,3254621,CK,Me gusta el pan.,I like bread.,subject,1,fc5e18f5-ac01-5f2f-a079-bf90097a7df9,a48a5f51-535f-5e1b-a423-7f1a64fc2ae3,
+food,1196005,alexmarcelo,436515,lukaszpp,Yo no bebo café.,I do not drink coffee.,negative,2,8be5927a-3304-5f31-9541-62de94cf3dfc,85e02283-6bde-56d6-bd9c-c0bf9521d004,
+food,9706613,Shishir,1983820,Spamster,¿Cómo está el agua?,How's the water?,question,1,c80220c7-d1f8-5772-bd39-31486ff8468f,80824816-25ae-5549-9895-01b4d7a547d6,
+food,9628643,dpcossio,9562763,shekitten,Nos quedamos sin queso.,We've run out of cheese.,other,1,474bbfc2-04cd-5071-96cf-04332ed82fd3,189aa764-5d10-5535-88a6-9eb3221b7204,
+food,9462479,ignacio,2486742,Hybrid,La carne es cara.,Meat is expensive.,copula,2,dbb406f7-796f-5260-8364-deb9aa0af139,75540273-ff63-5012-b06b-a9d31334e017,7d1a27b9-f6ea-571d-82d7-155d39464b7d
+talk,2246922,Shishir,2223783,Hybrid,Él no me escucha.,He doesn't listen to me.,negative,3,30ff1540-1784-5b8f-9d9c-98c312937b23,30ff1540-1784-5b8f-9d9c-98c312937b23,
+talk,4791527,DarkHollow,3181295,CK,¿Por qué me hablas?,Why are you talking to me?,question,3,099acf11-d5ef-5ad4-9393-13f709a6e0a4,099acf11-d5ef-5ad4-9393-13f709a6e0a4,
+talk,5147482,Kary,393490,blay_paul,Me pregunto por qué.,I wonder why.,other,1,31866fdb-6d12-5271-9ab8-9c4eadec3d91,31866fdb-6d12-5271-9ab8-9c4eadec3d91,
+talk,2014576,Joseshka,1920456,Spamster,Me niego a responder.,I refuse to answer.,infinitive,1,69676437-763d-5e58-8158-35849d9e336c,aabfa711-ab93-591a-8f51-9d7b4ca1d270,
+talk,1330036,AMIKEMA,1330035,sundown,Ella canta de manera increíble.,She sings in an unbelievable way.,subject,1,221f47d1-7a36-5d34-ac73-0580ff7290dd,221f47d1-7a36-5d34-ac73-0580ff7290dd,d31856ce-f016-5b9c-9c27-752b1ccd971d 66948f70-3a12-5b27-8fb9-5e2d5217c79f
+time,12881465,ecorralest101,3636378,CK,¿Cómo va tu día?,How's your day going?,question,1,23f30321-0006-587d-aa20-aa0ac3e37bf1,73e7e728-3bbe-5971-81e8-62c2fd5da0e8,
+time,4413094,mervert1,2546105,CK,Vuelvo en un mes.,I'll be back in a month.,other,0,36203e70-ebb9-5afc-9462-67c5ddce21e2,949e8173-bfa0-5b8f-a990-050dee5ec8f6,
+time,3353663,cueyayotl,2548436,CK,Tú tienes una hora.,You've got an hour.,subject,1,5685aa08-aeba-5db8-9a72-87cfa8953d4b,be337cd2-8bd0-5e48-9522-9be5eb5780dc,
+time,5714202,arh,5697129,Hybrid,Es el final del año.,It's the end of the year.,copula,0,7005f0d9-5eb2-5f38-90da-5e6a467de848,75540273-ff63-5012-b06b-a9d31334e017,800dcd2f-b1e0-59a3-80e3-7c6df0fab2ad
+time,1955474,Shishir,1955117,CK,No podemos esperar dos semanas.,We can't wait two weeks.,negative,1,dfe47b44-f9a6-5d23-a030-8a195acebe56,e20a452a-0f50-5955-bb23-274014709391,7a86ffdf-2637-55df-837c-51975c67bbda
+school,2220605,Shishir,812551,Zaphod,Te doy un libro.,I give you a book.,other,1,1f72e469-d0b2-5e60-87fd-34eaeb720a31,3b405d95-16aa-50be-a666-48f31bb28e30,
+school,1528819,marcelostockle,297929,CK,Él es mi profesor.,He is my teacher.,copula,1,82695a06-0dc2-5e3a-a725-d6de7f21bfa2,75540273-ff63-5012-b06b-a9d31334e017,
+school,4989286,Shishir,4980034,CK,Me gusta la escuela.,I like school.,subject,1,6560f15f-1b9a-5462-8001-9d4526609b7c,a48a5f51-535f-5e1b-a423-7f1a64fc2ae3,
+school,10364172,Seael,10367770,Seael,¿Me ayudas con la tarea?,Will you help me with the task?,question,1,10b6f891-f52e-5673-a8cb-7357128aece0,cd649518-51fd-5f36-b39d-1011c6e63e62,
+school,5258995,baudelaire,5259761,kanbutsu,Tengo que hacer un examen.,I have to take an exam.,infinitive,0,c4a5a2dc-c8bd-579c-a9b9-9e87b584c8d0,be337cd2-8bd0-5e48-9522-9be5eb5780dc,7d7fe0bc-ad06-5ea8-be4d-c2c77256089e
+when,687465,lukaszpp,408906,CM,¿A qué estamos hoy?,What's the date today?,question,2,05701239-3df5-5729-932d-331066ceead0,80824816-25ae-5549-9895-01b4d7a547d6,
+when,4613398,Francisco_M,2388239,CK,Yo nunca me preocupo.,I never worry.,subject,3,22388b85-e0b8-5e42-abf3-3b2174c553e2,c86b4383-560a-5629-abe6-c7266d3bc1f8,
+when,1743464,marcelostockle,1633481,GeeZ,Ella siempre dice no.,She always says no.,negative,2,d0a8703d-df1f-58fa-ab59-31d9edd7dff6,c0e97b07-24f1-5e79-9ebb-52751f2a94a3,
+when,9685240,stormy_clau,247851,CK,Nos vamos a ir mañana.,We are going to leave tomorrow.,infinitive,1,19817633-333a-5b2d-af75-bf6202df4320,73e7e728-3bbe-5971-81e8-62c2fd5da0e8,
+when,1646046,siglepri,52115,CK,Voy a volver pronto.,I'll be back soon.,infinitive,0,dd0a7b2e-d3ad-5a6d-b292-886aa3b177c2,73e7e728-3bbe-5971-81e8-62c2fd5da0e8,949e8173-bfa0-5b8f-a990-050dee5ec8f6
+position,6610233,UsuarioX,4442366,CK,Voy a ir allí.,I'm going to go there.,infinitive,0,1e916ab0-04a2-588c-8a97-5a2843283c08,73e7e728-3bbe-5971-81e8-62c2fd5da0e8,
+position,1387629,enteka,1387647,enteka,No soy de aquí.,I'm not from here.,negative,1,51b35e30-a916-5664-9d54-d2879e7379a5,75540273-ff63-5012-b06b-a9d31334e017,
+position,1100834,Shishir,882923,CH,Vivimos cerca de ella.,We live near her.,other,0,3267093e-eb6d-5200-87ad-30fff404cfa9,e710ef17-443e-58ea-9840-ab6a91f085ab,
+position,13900331,mervert1,619764,ulyssemc1,¿Cómo de lejos estamos?,How far away are we?,question,3,568bce03-1f7f-5be8-aab2-8c9330276873,80824816-25ae-5549-9895-01b4d7a547d6,
+position,2807610,nancy,2807614,Max101,Ella duerme boca arriba.,She sleeps on her back.,subject,1,b17ebb18-1e9e-54e9-98d6-26bfbcac4216,fc35fab3-fac9-58dc-93ae-698259eff85c,e5a139e5-f6ee-5398-9a3d-0bdabe8036a7
+house,989207,Shishir,9091544,CK,Me voy a casa.,I'm going to my place.,other,1,6e770994-9711-55be-b5e3-92e0fceb30c7,73e7e728-3bbe-5971-81e8-62c2fd5da0e8,
+house,2032455,Shishir,1871551,Asma,Está en la mesa.,It's on the table.,copula,0,ea9bf7bd-c574-508f-8e97-c1b54ba674e8,80824816-25ae-5549-9895-01b4d7a547d6,
+house,11119436,carlosalberto,3100577,mhenderson5,¿No ves mi jardín?,Don't you see my garden?,question,1,69b4ef3f-1f3a-5f56-861d-2cb309978670,80380520-161c-5818-83b4-3c68481f12fa,
+house,1172684,marcelostockle,39122,CK,La puerta no abre.,The door won't open.,negative,3,f6194215-d631-5996-9305-e027e9e905c6,b14b3a59-4ee3-591b-8870-f0b35ffa2a1c,
+house,1807487,marcelostockle,3410263,konrad509,Me gusta tu espejo.,I like your mirror.,subject,1,e113cd36-f3b3-5b06-abb5-8896106be529,a48a5f51-535f-5e1b-a423-7f1a64fc2ae3,
+family,1249591,Shishir,297898,CK,Él es mi tío.,He is my uncle.,copula,1,166f7c29-5f1e-5dd6-ba94-234e4727381d,75540273-ff63-5012-b06b-a9d31334e017,
+family,5023374,don_ramon,1875780,Asma,Veo a la niña.,I see the girl.,other,0,17059290-4142-53b8-8e00-4e08c6a7071d,80380520-161c-5818-83b4-3c68481f12fa,
+family,2100155,marcelostockle,1895543,CK,Tu padre te ama.,Your father loves you.,subject,3,436d654b-96fa-5d41-bab3-7efc5dd4be51,1bb5244f-1390-5931-9a3b-e2d4723432be,
+family,6601691,arh,533746,CK,¿Cómo va tu madre?,How's your mother?,question,1,34d26d29-1b36-5351-a1af-f7cdfc5e0c24,73e7e728-3bbe-5971-81e8-62c2fd5da0e8,
+family,474301,Shishir,284815,CK,Él no tiene hijos.,He has no children.,negative,2,b4db1a69-41ff-5693-a446-fec522d04866,be337cd2-8bd0-5e48-9522-9be5eb5780dc,
+common,2476439,hayastan,1891048,CK,No voy a ir.,I'm not going.,negative,1,73e7e728-3bbe-5971-81e8-62c2fd5da0e8,73e7e728-3bbe-5971-81e8-62c2fd5da0e8,
+common,5030087,don_ramon,5042310,rmdas,¿Te gusta o no?,Do you like it or not?,question,1,a48a5f51-535f-5e1b-a423-7f1a64fc2ae3,a48a5f51-535f-5e1b-a423-7f1a64fc2ae3,
+common,2519740,BoriQa,1258628,CK,Yo confío en él.,I trust him.,subject,1,ccda68b9-22fd-5fd5-8bec-840aa6024d81,ccda68b9-22fd-5fd5-8bec-840aa6024d81,
+common,8796343,carlosalberto,8796339,carlosalberto,Ella está con él.,She is with him.,copula,1,80824816-25ae-5549-9895-01b4d7a547d6,80824816-25ae-5549-9895-01b4d7a547d6,
+common,812487,darinmex,260874,minshirui,Conozco a los dos.,I know both of them.,other,0,b9d0b3eb-fb0b-589e-bc7f-ccc17b3e1de7,b9d0b3eb-fb0b-589e-bc7f-ccc17b3e1de7,

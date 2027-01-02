@@ -7,7 +7,7 @@ Each doc here is one ladder: a table of stages, each `done`, `current`, `next`, 
 | Ladder | Status | Current stage |
 |---|---|---|
 | [Reflex Arena — Spanish pilot](Reflex%20Arena%20%E2%80%94%20Initial%20Implementation%2C%20Spanish%20Pilot.md) | [Stages 1–4.5 complete locally](arena-acceptance.md) | [Deployment](arena-deployment.md) `current` · V2 persistence sampled on Neon · hosted checks still block Stage 5 |
-| [Track A — Core loop](Track%20A%20%E2%80%94%20Initial%20Implementation%2C%20Core%20Loop.md) | TA-1 to TA-3.5 done · [decisions](../Foundational/design-notes.md#track-a-immersion-v1-core-loop-ta-1-to-ta-3) | [TA-4](../Proposal/track-a-v1/ta-4.md) `current` · Spanish Food and drink pilot, G2 review pending · TA-3.5 done for development, pre-release testing pending |
+| [Track A — Core loop](Track%20A%20%E2%80%94%20Initial%20Implementation%2C%20Core%20Loop.md) | TA-1 through TA-4 done for development · [decisions](../Foundational/design-notes.md#track-a-immersion-v1-core-loop-ta-1-to-ta-3) | [TA-4](../Proposal/track-a-v1/ta-4.md) G2 and learner checks pending · TA-5 in progress (placement and pronunciation planning) |
 | [`out-of-scope-for-v1/`](out-of-scope-for-v1/README.md) | directory — stages 1–6 of Identity & Auth shipped and retired to `Foundational/design-notes.md`; what's left (rate limiting, guest mode, GitHub OAuth) lives here, not started | see directory |
 
 **Rules for this folder**

@@ -86,6 +86,7 @@ onMounted(() => run("open"));
       <p v-if="error" role="alert">{{ error }} <button class="secondary" @click="run('open')">Reload</button></p>
       <p v-if="!data && busy">Loading practice…</p>
       <template v-if="data">
+        <p v-if="data.preferences.experimental" class="eyebrow mb-3">Experimental · Spanish sentence practice</p>
         <template v-if="!current">
           <button v-if="data.due" class="secondary" :disabled="busy" @click="review(topic?.key)">Review due words</button>
           <h2 class="mt-8">Sentence practice</h2>
@@ -101,12 +102,19 @@ onMounted(() => run("open"));
           <button class="mt-6 underline" @click="emit('leave')">Back to topic</button>
         </template>
         <template v-else>
-          <p class="eyebrow">{{ current.mode }} · {{ current.mode === "cloze" ? "Type the missing verb" : "Build the sentence, time word first" }}</p>
+          <p class="eyebrow">{{ current.mode }} · {{ current.mode === "cloze" ? "Type the missing verb" : data.preferences.experimental ? "Rebuild the example using the tiles" : "Build the sentence, time word first" }}</p>
           <h2 class="my-6">{{ current.translation }}</h2>
           <div v-if="current.result" role="status">
             <p>{{ current.result.correct ? "Correct" : "Compare your answer with this example" }}</p>
             <p v-if="!current.result.correct && answer" class="mt-3 break-words">Your answer · {{ answer }}</p>
             <p :lang="language" class="my-4 text-2xl">{{ current.result.solution }}</p>
+            <p v-if="current.credits?.length" class="mb-4 text-sm text-muted">
+              Tatoeba ·
+              <a v-for="(credit, i) in current.credits" :key="credit.id"
+                class="underline mr-2" :href="'https://tatoeba.org/en/sentences/show/' + credit.id"
+                target="_blank" rel="noopener noreferrer">{{ i === 0 ? "Spanish" : "English" }} by {{ credit.author }}</a>
+              <a class="underline" href="https://creativecommons.org/licenses/by/2.0/fr/" target="_blank" rel="noopener noreferrer">CC BY 2.0 FR</a>
+            </p>
             <button class="primary" :disabled="busy" @click="run('next')">{{ data.eligible ? "Next sentence" : "Return to topic" }}</button>
           </div>
           <form v-else @submit.prevent="!busy && answer.trim() && (current.mode === 'cloze' || selected.length === current.chunks.length) && run('grade')">

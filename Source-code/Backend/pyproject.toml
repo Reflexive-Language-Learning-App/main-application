@@ -74,3 +74,6 @@ asyncio_mode = "auto"
 # opened in the fixture's loop — errors with "attached to a different
 # loop" the moment the app tries to use it mid-test.
 asyncio_default_fixture_loop_scope = "function"
+
+[tool.setuptools.package-data]
+"app.modules.content" = ["retrieval_es.csv"]

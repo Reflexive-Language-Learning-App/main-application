@@ -27,6 +27,14 @@ class Example:
         return " ".join(self.chunks)
 
     @property
+    def solution(self):
+        return self.sentence + "."
+
+    @property
+    def prompt(self):
+        return f"{self.chunks[0]} ___ {self.chunks[2]} {self.chunks[3]}."
+
+    @property
     def required(self):
         return {self.vocabulary, self.target, *(uid for _, uid in self.support)}
 

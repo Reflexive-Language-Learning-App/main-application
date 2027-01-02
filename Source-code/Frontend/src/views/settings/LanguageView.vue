@@ -36,10 +36,15 @@ async function change(key: keyof Preferences, event: Event) {
   error.value = message.value = "";
   try {
     const result = await sentenceRequest({ action: "save", language: language.value, preferences: next });
+    if (key === "experimental" && result.preferences.experimental !== next.experimental) {
+      input.checked = previous.experimental ?? false;
+      error.value = "The server couldn't switch sentence engines. Please try again later.";
+      return;
+    }
     prefs.value = result.preferences;
     message.value = "Saved to your account.";
   } catch {
-    input.checked = previous[key];
+    input.checked = previous[key] ?? false;
     error.value = "Couldn’t save this change. Check your connection and try again.";
   } finally {
     saving.value = false;
@@ -68,6 +73,13 @@ watch(language, code => { languagePreference(code); void load(); }, { immediate:
         <input type="checkbox" :checked="prefs.unrestricted" @change="change('unrestricted', $event)" />
         <span>Unrestricted learning
           <small>Skip vocabulary locks and preparation popups. Your progress and review dates stay the same.</small>
+        </span>
+      </label>
+      <label class="setting">
+        <input type="checkbox" role="switch" :checked="prefs.experimental ?? false"
+          @change="change('experimental', $event)" />
+        <span>Experimental sentence engine
+          <small>Practise Spanish with a small set of translated examples from Tatoeba. Each engine keeps its own place. Switch back anytime.</small>
         </span>
       </label>
     </fieldset>
